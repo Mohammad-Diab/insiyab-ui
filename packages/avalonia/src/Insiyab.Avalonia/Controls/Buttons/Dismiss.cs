@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace Insiyab.Avalonia.Controls;
@@ -24,10 +25,11 @@ public static class Dismiss
 
     static Dismiss()
     {
+        // The target is found now, while the button is in the tree, and closed once the click's own work is done: a class handler runs before the button's Click handlers and its Command, and closing a popup at once took its content out of the tree, so a binding-fed Command or link was cleared before it ran (a pop card's row that did nothing but close).
         Button.ClickEvent.AddClassHandler<Button>((b, _) =>
         {
             var target = GetTarget(b) ?? (GetNearest(b) ? FindNearest(b) : null);
-            if (target is not null) Close(target);
+            if (target is not null) Dispatcher.UIThread.Post(() => Close(target));
         });
     }
 

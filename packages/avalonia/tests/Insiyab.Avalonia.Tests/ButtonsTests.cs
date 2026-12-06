@@ -344,6 +344,38 @@ public class ButtonsTests
         Assert.False(closed);
     }
 
+    // A row of a pop card whose action is bound (a Command, a link) runs it, then the card closes; closing first took the row out of the tree and its binding with it, so the press only closed the card
+    [AvaloniaFact]
+    public void Dismiss_in_a_pop_card_runs_the_row_s_bound_command_before_the_card_closes()
+    {
+        var ran = 0;
+        var inside = new Button { Content = "افتح" };
+        inside.Bind(Button.CommandProperty, new global::Avalonia.Data.Binding(nameof(CommandHolder.Command)));
+        Dismiss.SetNearest(inside, true);
+        var card = new PopCard { Content = inside };
+        var opener = new Button { Content = "المجموعات", Flyout = card };
+        var window = Show(new StackPanel { Margin = new Thickness(20), Children = { opener }, DataContext = new CommandHolder(() => ran++) });
+
+        card.ShowAt(opener);
+        Settle();
+        Assert.True(card.IsOpen);
+        Click(inside, window);
+        Assert.Equal(1, ran);
+        Assert.False(card.IsOpen);
+    }
+
+    public sealed class CommandHolder(Action run)
+    {
+        public System.Windows.Input.ICommand Command { get; } = new Relay(run);
+
+        private sealed class Relay(Action run) : System.Windows.Input.ICommand
+        {
+            public event EventHandler? CanExecuteChanged { add { } remove { } }
+            public bool CanExecute(object? parameter) => true;
+            public void Execute(object? parameter) => run();
+        }
+    }
+
     [AvaloniaFact]
     public void Radio_selects_one_and_shows_its_dot()
     {
