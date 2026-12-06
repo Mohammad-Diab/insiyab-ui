@@ -116,12 +116,16 @@
   <Style Selector="ctl|NumberList Button.current:not(.done):not(.right):not(.wrong) TextBlock.number-text">
     <Setter Property="Foreground" Value="{DynamicResource InsOnPrimaryMid}" />
   </Style>
-  <!-- the flag: solid, in the badge's top right corner on the screen (either direction), inside the badge so no edge clips it; the number makes room for it. It reads on every badge (331zr): a halo of the surface's colour around it sets it apart from the badge's fill and ring (the same glyph under it, its stroke about 1.5 px wider on each side at this size); on the current badge's brand fill the flag is light, outlined in the brand's darker shade -->
+  <!-- the flag: solid, in the badge's top right corner on the screen (either direction), inside the strip's badge so no edge clips it, on the list's smaller badge on its corner; the number never moves for it. It reads on every badge (331zr): a halo of the surface's colour around it sets it apart from the badge's fill and ring (the same glyph under it, its stroke about 1.5 px wider on each side at this size); on the current badge's brand fill the flag is light, outlined in the brand's darker shade -->
   <Style Selector="ctl|NumberList ctl|Icon.number-flag, ctl|NumberList ctl|Icon.number-flag-halo">
     <Setter Property="Size" Value="11" />
     <Setter Property="StrokeThickness" Value="1.6" />
     <Setter Property="Margin" Value="0,3,3,0" />
     <Setter Property="Foreground" Value="{DynamicResource InsToneWarn}" />
+  </Style>
+  <!-- the list's badge is too small to hold the flag clear of its number: the flag sits on the badge's corner, half outside it (in the cell's own padding) -->
+  <Style Selector="ctl|NumberList:not(:horizontal) ctl|Icon.number-flag, ctl|NumberList:not(:horizontal) ctl|Icon.number-flag-halo">
+    <Setter Property="Margin" Value="0,-4,-4,0" />
   </Style>
   <Style Selector="ctl|NumberList ctl|Icon.number-flag-halo">
     <Setter Property="StrokeThickness" Value="8" />
@@ -133,9 +137,6 @@
   <Style Selector="ctl|NumberList Button.current:not(.done):not(.right):not(.wrong) ctl|Icon.number-flag-halo">
     <Setter Property="Foreground" Value="{DynamicResource InsPrimaryDarker}" />
     <Setter Property="StrokeThickness" Value="6" />
-  </Style>
-  <Style Selector="ctl|NumberList Button.flagged TextBlock.number-text">
-    <Setter Property="Margin" Value="0,5,7,0" />
   </Style>
 
   <!-- the press layer over the badge: none until the strip's number is pressed -->

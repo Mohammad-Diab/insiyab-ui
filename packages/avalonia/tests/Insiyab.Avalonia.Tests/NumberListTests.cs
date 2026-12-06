@@ -80,7 +80,7 @@ public class NumberListTests
     [InlineData("ltr", false)]
     [InlineData("rtl", true)]
     [InlineData("ltr", true)]
-    public void The_flag_is_solid_and_sits_inside_the_badges_right_corner(string dir, bool strip)
+    public void The_flag_is_solid_and_sits_on_the_badges_right_corner(string dir, bool strip)
     {
         var list = Make(orientation: strip ? Orientation.Horizontal : Orientation.Vertical);
         var w = Show(new Border { Height = 300, Width = 260, Child = list }, Dir(dir));
@@ -91,12 +91,71 @@ public class NumberListTests
         Assert.False(list.CellAt(0)!.GetVisualDescendants().OfType<Icon>().Single(i => i.Classes.Contains("number-flag")).IsVisible);
         var badge = Box(Badge(flagged), w);
         var mark = Box(flag, w);
-        Assert.True(badge.Contains(mark), $"the flag {mark} inside its badge {badge}");
+        // inside the strip's badge; on the list's smaller badge, on its corner (its middle over the badge, the rest in the cell's padding)
+        if (strip)
+            Assert.True(badge.Contains(mark), $"the flag {mark} inside its badge {badge}");
+        else
+        {
+            Assert.True(badge.Contains(mark.Center) || Math.Abs(mark.Center.X - badge.Right) <= 2, $"the flag {mark} on its badge's corner {badge}");
+            Assert.True(Box(flagged, w).Contains(mark), "inside its cell");
+        }
         Assert.True(mark.Center.X > badge.Center.X, "on the badge's right on the screen");
         Assert.True(mark.Center.Y < badge.Center.Y, "at its top");
-        // the number keeps clear of it
+        // the number stays in the badge's middle (a flag never moves it)
         var number = Box(flagged.GetVisualDescendants().OfType<TextBlock>().First(t => t.Classes.Contains("number-text")), w);
-        Assert.True(number.Center.X < badge.Center.X, "the number makes room for the flag");
+        Assert.True(Math.Abs(number.Center.X - badge.Center.X) < 0.75 && Math.Abs(number.Center.Y - badge.Center.Y) < 0.75, $"the number {number} in its badge's middle {badge}");
+    }
+
+    // a flag coming or going never moves the number: the badge and its number keep their boxes, in the list and the strip, either direction, a finger's size too; the flag keeps off the number's figures (one, two and three of them)
+    [AvaloniaTheory]
+    [InlineData("rtl", false, false)]
+    [InlineData("ltr", false, false)]
+    [InlineData("rtl", true, false)]
+    [InlineData("ltr", true, false)]
+    [InlineData("rtl", true, true)]
+    [InlineData("rtl", false, true)]
+    public void A_flag_coming_or_going_never_moves_the_number(string dir, bool strip, bool touch)
+    {
+        var list = Make(orientation: strip ? Orientation.Horizontal : Orientation.Vertical);
+        list.Items[0].Number = 7;
+        list.Items[1].Number = 88;
+        list.Items[2].Number = 188;
+        foreach (var item in list.Items)
+            item.IsFlagged = false;
+        var host = new Border { Height = 300, Width = 420, Child = list };
+        if (touch)
+            host.Classes.Add("touch");
+        var w = Show(host, Dir(dir));
+        TextBlock Number(int i) => list.CellAt(i)!.GetVisualDescendants().OfType<TextBlock>().First(t => t.Classes.Contains("number-text"));
+        foreach (var i in new[] { 0, 1, 2, 4 }) // one, two and three figures, and the current one
+        {
+            var badge = Box(Badge(list.CellAt(i)!), w);
+            var number = Box(Number(i), w);
+            var cell = Box(list.CellAt(i)!, w);
+            list.Items[i].IsFlagged = true;
+            Settle(100);
+            Assert.Equal(badge, Box(Badge(list.CellAt(i)!), w));
+            Assert.Equal(number, Box(Number(i), w));
+            Assert.Equal(cell, Box(list.CellAt(i)!, w));
+            // the flag's ink (Lucide's flag spans 4..20 across and 2..22 down its 24 grid) keeps off the figures' ink (their advance, from the cap's top to the baseline)
+            var flag = list.CellAt(i)!.GetVisualDescendants().OfType<Icon>().Single(x => x.Classes.Contains("number-flag"));
+            var f = Box(flag, w);
+            var ink = new Rect(f.X + f.Width * 4 / 24, f.Y + f.Height * 2 / 24, f.Width * 16 / 24, f.Height * 20 / 24);
+            var text = Number(i);
+            var cap = text.FontSize * 0.72;
+            var baseline = number.Y + (number.Height + cap) / 2;
+            var figures = new Rect(number.X, baseline - cap, number.Width, cap);
+            Assert.False(ink.Intersects(figures), $"item {i}: the flag {ink} over the number {figures}");
+            list.Items[i].IsFlagged = false;
+            Settle(100);
+            Assert.Equal(number, Box(Number(i), w));
+        }
+        if (Environment.GetEnvironmentVariable("INS_SHOTS_DIR") is not null)
+        {
+            foreach (var i in new[] { 0, 1, 2, 4 })
+                list.Items[i].IsFlagged = true;
+            Capture(w, $"numberlist-flag-{(strip ? "strip" : "list")}-{dir}{(touch ? "-touch" : "")}");
+        }
     }
 
     // the flag reads on every badge (331zr): a halo of the surface's colour sets it apart from each badge's fill; on the current badge's brand fill it is light, outlined in the brand's darker shade
