@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -90,4 +91,50 @@ public class PopFrameTests
         menu.Hide();
         Settle(100);
     }
+
+    // The popups Avalonia places itself (a tooltip, a date picker's calendar, the bell's card, a tags input's list) stood 13 px off inside the frame
+    [AvaloniaTheory]
+    [InlineData("rtl", Margin)]
+    [InlineData("ltr", Margin)]
+    [InlineData("rtl", 0)]
+    [InlineData("ltr", 0)]
+    public void A_popup_avalonia_places_sits_under_its_anchor_and_stays_whole_inside_the_frame(string dir, double margin)
+    {
+        var middle = new Button { Content = "m", Width = 60, Height = 30, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        var edge = new Button
+        {
+            Content = "e", Width = 60, Height = 30, VerticalAlignment = VerticalAlignment.Top,
+            HorizontalAlignment = dir == "rtl" ? HorizontalAlignment.Left : HorizontalAlignment.Right,
+        };
+        Border Body() => new() { Width = 200, Height = 80, Background = Brushes.Gray };
+        var (atMiddle, atEdge) = (Body(), Body());
+        var first = new Popup { PlacementTarget = middle, Placement = PlacementMode.BottomEdgeAlignedLeft, ShouldUseOverlayLayer = true, Child = atMiddle };
+        var second = new Popup { PlacementTarget = edge, Placement = PlacementMode.Bottom, ShouldUseOverlayLayer = true, Child = atEdge };
+        var (_, inside) = Framed(new Panel { Children = { middle, edge, first, second } }, dir, margin);
+
+        first.IsOpen = true;
+        Settle();
+        var anchor = Screen(middle);
+        var body = Screen(atMiddle);
+        Near(anchor.Bottom, body.Top, "right under its anchor");
+        Near(dir == "rtl" ? anchor.Right : anchor.Left, dir == "rtl" ? body.Right : body.Left, "on its anchor's start edge");
+        first.IsOpen = false;
+
+        second.IsOpen = true;
+        Settle();
+        body = Screen(atEdge);
+        Assert.True(body.Left >= inside.Left - 1.5 && body.Right <= inside.Right + 1.5 && body.Top >= inside.Top - 1.5 && body.Bottom <= inside.Bottom + 1.5,
+            $"popup {body} inside {inside}");
+        Near(Screen(edge).Bottom, body.Top, "right under its anchor at the edge");
+        second.IsOpen = false;
+        Settle(100);
+    }
+
+    [Theory]
+    [InlineData(100, 13, 600, 200, 87)]    // room left: moved back by the corner, exact
+    [InlineData(0, 13, 600, 200, 0)]       // slid to the near edge: stays there
+    [InlineData(400, 13, 600, 200, 400)]   // slid to the far edge: flush there, whole
+    [InlineData(395, 13, 600, 200, 382)]
+    public void A_place_is_moved_back_by_the_corner_and_kept_inside(double at, double corner, double room, double size, double expected)
+        => Assert.Equal(expected, FramedPopups.Place(at, corner, room, size), 3);
 }

@@ -174,6 +174,7 @@ internal static class Pop
         flyout.Placement = PlacementMode.Custom;
         flyout.CustomPopupPlacementCallback = place => Place(flyout, place, entrance);
         flyout.Popup.ShouldUseOverlayLayer = true;
+        FramedPopups.SetOwnPlace(flyout.Popup, true); // its offsets count the frame's corner already (Offset, Put)
         flyout.Opening += (_, _) => Opening(flyout, entrance);
         flyout.Opened += (_, _) =>
         {

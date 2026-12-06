@@ -32,6 +32,7 @@ internal sealed class WindowFrame : Decorator
     static WindowFrame()
     {
         AffectsRender<WindowFrame>(LineBrushProperty);
+        FramedPopups.Init(); // the popups Avalonia places itself keep inside the frame (they do nothing where there is no margin)
     }
 
     public IBrush? LineBrush
