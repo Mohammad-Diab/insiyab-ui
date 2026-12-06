@@ -1,9 +1,9 @@
 using Avalonia;
-using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -112,33 +112,53 @@ public class Alert : ContentControl, IWords
     private void OnCloseClick(object? sender, RoutedEventArgs e) => Dismiss();
 
     /// <summary>Fades the alert, closes its space and hides it; <c>IsVisible = true</c> brings it back.</summary>
-    public async void Dismiss()
+    public void Dismiss()
     {
         if (_going || !IsVisible) return;
         _going = true;
         var height = Bounds.Height;
         var exit = this.TryFindResource("InsTExit", ActualThemeVariant, out var t) && t is TimeSpan span ? span : TimeSpan.FromMilliseconds(180);
         var ease = this.TryFindResource("InsEase", ActualThemeVariant, out var e) && e is Easing found ? found : new SplineEasing(0.22, 1, 0.36, 1);
-        if (height > 0 && IsEffectivelyVisible && Seen.Now(this) && !Motion.IsStill(this))
+        if (height > 0 && IsEffectivelyVisible && Seen.Now(this) && !Motion.IsStill(this) && TopLevel.GetTopLevel(this) is { } top)
+            Fold(top, height, (exit * 2).TotalMilliseconds, ease);
+        else
+            Hide();
+    }
+
+    // It fades over the first 45% of the time, then its space closes. The motion is stepped from the window's frames, its values laid over the alert's own at animation priority; in its last frame the alert is hidden first and its values let go after, so it is never drawn back at rest in between. (Avalonia's Animation let its values go in its last frame and the awaited code hid the alert a dispatcher turn later: that frame drew the whole alert again.)
+    private void Fold(TopLevel top, double height, double length, Easing ease)
+    {
+        IDisposable? opacity = null, size = null;
+        var start = double.NaN;
+        void Hold(double o, double h)
         {
-            var animation = new Animation
-            {
-                Duration = exit * 2,
-                Easing = ease,
-                Children =
-                {
-                    new KeyFrame { Cue = new Cue(0), Setters = { new Setter(OpacityProperty, 1d), new Setter(HeightProperty, height) } },
-                    new KeyFrame { Cue = new Cue(0.45), Setters = { new Setter(OpacityProperty, 0d), new Setter(HeightProperty, height) } },
-                    new KeyFrame { Cue = new Cue(1), Setters = { new Setter(OpacityProperty, 0d), new Setter(HeightProperty, 0d) } },
-                },
-            };
-            SetCurrentValue(OpacityProperty, 0d);
-            SetCurrentValue(HeightProperty, 0d);
-            await animation.RunAsync(this);
+            opacity?.Dispose();
+            size?.Dispose();
+            opacity = SetValue(OpacityProperty, o, BindingPriority.Animation);
+            size = SetValue(HeightProperty, h, BindingPriority.Animation);
         }
+        void Frame(TimeSpan now)
+        {
+            if (double.IsNaN(start)) start = now.TotalMilliseconds;
+            var t = (now.TotalMilliseconds - start) / length;
+            if (t >= 1 || TopLevel.GetTopLevel(this) is null)
+            {
+                Hide();
+                opacity?.Dispose();
+                size?.Dispose();
+                return;
+            }
+            var p = ease.Ease(Math.Max(0, t));
+            Hold(p < 0.45 ? 1 - p / 0.45 : 0, p < 0.45 ? height : height * (1 - (p - 0.45) / 0.55));
+            top.RequestAnimationFrame(Frame);
+        }
+        Hold(1, height);
+        top.RequestAnimationFrame(Frame);
+    }
+
+    private void Hide()
+    {
         SetCurrentValue(IsVisibleProperty, false);
-        ClearValue(OpacityProperty);
-        ClearValue(HeightProperty);
         _going = false;
         RaiseEvent(new RoutedEventArgs(DismissedEvent, this));
     }

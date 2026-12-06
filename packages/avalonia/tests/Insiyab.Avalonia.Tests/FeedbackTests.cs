@@ -152,6 +152,72 @@ public class FeedbackTests
         Assert.Equal(1, alert.Opacity);
     }
 
+    private sealed class Shown : System.ComponentModel.INotifyPropertyChanged
+    {
+        private bool _on = true;
+
+        public bool On
+        {
+            get => _on;
+            set { _on = value; PropertyChanged?.Invoke(this, new(nameof(On))); }
+        }
+
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+    }
+
+    [AvaloniaFact]
+    public void Alert_close_never_draws_the_alert_again_between_its_fold_and_hiding()
+    {
+        // an app's band: shown by a binding its Dismissed handler turns off, between other content
+        var source = new Shown();
+        var alert = new Alert { Classes = { "warn" }, Content = "تعذر الاتصال بالموقع الآن.", IsDismissible = true, DataContext = source };
+        alert.Bind(Visual.IsVisibleProperty, new global::Avalonia.Data.Binding(nameof(Shown.On)));
+        alert.Dismissed += (_, _) => source.On = false;
+        var window = Show(new StackPanel { Margin = new Thickness(20), Spacing = 12, Children = { alert, new TextBlock { Text = "بعده" } } });
+        var message = Part<Border>(alert, "PART_Message");
+        var inside = message.TranslatePoint(new Point(message.Bounds.Width / 2, 4), window)!.Value;
+        static Color Drawn(Window window, Point at)
+        {
+            var shot = new global::Avalonia.Media.Imaging.RenderTargetBitmap(new PixelSize((int)window.Width, (int)window.Height));
+            shot.Render(window);
+            using var png = new MemoryStream();
+            shot.Save(png, global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+            png.Position = 0;
+            using var frame = global::Avalonia.Media.Imaging.WriteableBitmap.Decode(png);
+            using var buffer = frame.Lock();
+            return PixelAt(buffer, (int)at.X, (int)at.Y);
+        }
+        var tint = Drawn(window, inside);
+
+        // every layout pass from the moment the fold has faded it until it is hidden: what that pass hands the renderer, and that frame drawn
+        bool closing = false, faded = false, dismissed = false;
+        var drawnAgain = new List<string>();
+        var passes = new List<string>(); // opacity/height/visible of each pass, for the failure's message
+        alert.Dismissed += (_, _) => dismissed = true;
+        alert.LayoutUpdated += (_, _) =>
+        {
+            if (!closing || dismissed) return;
+            passes.Add($"{alert.Opacity:0.00}/{alert.Bounds.Height:0}/{alert.IsVisible}");
+            if (alert.Opacity == 0)
+            {
+                faded = true;
+                return;
+            }
+            if (!faded || !alert.IsEffectivelyVisible || alert.Bounds.Height <= 0) return;
+            var pixel = Drawn(window, inside);
+            drawnAgain.Add($"{(pixel == tint ? "drawn at rest" : "pixel " + pixel)}: opacity {alert.Opacity}, height {alert.Bounds.Height}");
+        };
+
+        closing = true;
+        Click(Part<Button>(alert, "PART_Close"), window);
+        Settle(600);
+
+        Assert.True(faded, "the fold ran");
+        Assert.True(dismissed);
+        Assert.False(alert.IsVisible);
+        Assert.True(drawnAgain.Count == 0, $"{string.Join(" | ", drawnAgain)}; passes: {string.Join(" ", passes)}");
+    }
+
     [AvaloniaFact]
     public void Alert_close_is_hidden_unless_dismissible()
     {
