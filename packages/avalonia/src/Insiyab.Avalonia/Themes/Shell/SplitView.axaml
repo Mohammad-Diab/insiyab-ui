@@ -400,7 +400,10 @@
           <Style Selector="^ /template/ :is(Border)#PART_Marker">
             <Setter Property="RenderTransform" Value="scaleY(1)" />
           </Style>
-
+          <!-- The current link does not nudge: its marker rides the link, so it landed nudged and slid back once the pointer left, after its flight had ended -->
+          <Style Selector="^:pointerover">
+            <Setter Property="RenderTransform" Value="none" />
+          </Style>
         </Style>
         <!-- In a window that is not the active one the current link loses the brand at once; the hover nudge keeps its ease -->
         <Style Selector="^:selected[(ins|WindowActivity.IsInactive)=True]">

@@ -18,6 +18,10 @@
   <Style Selector=":is(TopLevel):ins-still ListBox.shell-nav ListBoxItem:pointerover ins|Icon, :is(TopLevel):ins-still ListBox.nav ListBoxItem:pointerover ins|Icon, :is(TopLevel):ins-still Button.shell-link:pointerover ins|Icon">
     <Setter Property="RenderTransform" Value="none" />
   </Style>
+  <!-- The sidebar's marker stands on the chosen link at once, without growing -->
+  <Style Selector=":is(TopLevel):ins-still ListBox.shell-nav ListBoxItem /template/ :is(Border)#PART_Marker, :is(TopLevel):ins-still ListBox.nav ListBoxItem /template/ :is(Border)#PART_Marker">
+    <Setter Property="Transitions" Value="{x:Null}" />
+  </Style>
   <Style Selector=":is(TopLevel):ins-still :is(Button):pointerover ins|Icon.toolbar-icon, :is(TopLevel):ins-still :is(Button):pressed ins|Icon.toolbar-icon">
     <Setter Property="RenderTransform" Value="none" />
   </Style>

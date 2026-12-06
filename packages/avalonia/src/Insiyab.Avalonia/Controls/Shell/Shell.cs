@@ -321,10 +321,10 @@ public static class Shell
         Fly(list, from, to);
     }
 
-    // The marker's rectangle in the flight layer: 3px wide on the item's start edge, inset 8px top and bottom.
+    // The marker's rectangle in the flight layer: 3px wide on the item's start edge, inset 8px top and bottom. From the item's place in its panel, not its drawn place: a link chosen under the pointer is still easing out of its hover nudge, and the bar must land where the link settles.
     private static Rect MarkerRect(Control item, Visual layer)
     {
-        var p = item.TranslatePoint(new Point(0, 8), layer) ?? default;
+        var p = (item.GetVisualParent() is { } panel ? panel.TranslatePoint(item.Bounds.Position + new Point(0, 8), layer) : null) ?? default;
         return new Rect(p.X, p.Y, 3, Math.Max(0, item.Bounds.Height - 16));
     }
 
