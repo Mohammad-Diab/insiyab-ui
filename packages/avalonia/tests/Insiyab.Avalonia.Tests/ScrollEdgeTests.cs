@@ -212,12 +212,17 @@ public class ScrollEdgeTests
             var seen = false;
             for (var i = 0; i < 20; i++)
             {
-                Dispatcher(12);
                 if (rail.Bounds.Width > thin + 0.5 && rail.Bounds.Width < grown - 0.5) seen = true;
+                Dispatcher(12);
             }
             return seen;
         }
 
+        // one grow and thin first, so the first pointer move's JIT does not eat the short ease
+        w.MouseMove(new Point(c.Right - 8, c.Top + c.Height / 2));
+        Settle(300);
+        w.MouseMove(new Point(c.Left + 20, c.Top + c.Height / 2));
+        Settle(300);
         Assert.True(Between(() => w.MouseMove(new Point(c.Right - 8, c.Top + c.Height / 2))), "a width between thin and grown on the way up");
         Settle(300);
         Assert.Equal(grown, rail.Bounds.Width, 0.5);
