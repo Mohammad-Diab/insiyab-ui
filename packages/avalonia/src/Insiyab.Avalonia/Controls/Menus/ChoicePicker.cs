@@ -112,8 +112,13 @@ public class ChoicePicker : TemplatedControl
     private double _rowHeight;
     private double _headingHeight;
 
+    // How far a highlighted row slides toward its end edge (the select's item: translateX(3px)).
+    private const double HoverNudge = 3;
+
     public ChoicePicker()
     {
+        // room inside the list (it clips to its bounds) at the rows' end edge for the highlighted row's slide: flush with the list's edge, beside the scroll bar, the slide went past the clip and cut that row's rounded end corners
+        _list.Padding = new Thickness(0, 0, HoverNudge, 0);
         _scroll.Content = _list;
         _list.PointerMoved += OnListMoved;
         _list.AddHandler(PointerPressedEvent, OnListPressed, RoutingStrategies.Bubble, handledEventsToo: true);

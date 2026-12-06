@@ -304,6 +304,30 @@ public class ChoicePickerTests
         Assert.InRange(y, 0, dialog.Bounds.Height);
     }
 
+    [AvaloniaTheory]
+    [InlineData(FlowDirection.RightToLeft)]
+    [InlineData(FlowDirection.LeftToRight)]
+    public void The_highlighted_row_s_slide_stays_inside_the_list_s_clip(FlowDirection dir)
+    {
+        // a scrolling list beside its bar: the highlighted row slides toward its end edge, and the list clips to its bounds
+        var items = Enumerable.Range(1, 30).Select(i => (object)new Product($"منتج {i}", $"S{i:000}", "")).ToArray();
+        var picker = Picker(items);
+        picker.MaxRows = 5;
+        var (window, dialog, _) = OpenDialog(picker, dir);
+        Press(window, Key.Down);
+        Settle(400);
+        var hot = Assert.Single(Rows(dialog), r => r.Classes.Contains(":ins-hot"));
+        var list = hot.GetVisualAncestors().OfType<ItemsControl>().First();
+        Assert.True(list.ClipToBounds);
+        // the row's drawn corners in the list's space (its slide included)
+        var toList = hot.TransformToVisual(list)!.Value;
+        var a = new Point(0, 0).Transform(toList);
+        var b = new Point(hot.Bounds.Width, hot.Bounds.Height).Transform(toList);
+        Assert.NotEqual(0, hot.RenderTransform?.Value.M31 ?? 0, 0.1);
+        Assert.InRange(Math.Min(a.X, b.X), -0.01, list.Bounds.Width);
+        Assert.InRange(Math.Max(a.X, b.X), 0, list.Bounds.Width + 0.01);
+    }
+
     [AvaloniaFact]
     public void Max_rows_caps_the_list_for_a_pop()
     {
