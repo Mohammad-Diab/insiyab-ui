@@ -209,4 +209,21 @@ public class PictureViewerTests
         Assert.Contains(dialog.GetVisualDescendants().OfType<Button>(), b => b.Content as string == "الحجم الأصلي");
         Assert.Equal(FlowDirection.LeftToRight, Zoom(dialog).FlowDirection);
     }
+
+    [AvaloniaFact]
+    public void Under_a_finger_the_frame_has_no_zoom_buttons()
+    {
+        var (window, owner) = Host();
+        var spot = new Point(900, 700);
+        using (var finger = window.TouchBegin(spot))
+            window.TouchEnd(finger, spot);
+        Settle(60);
+        _ = PictureViewer.ShowAsync(owner, Picture(2000, 1000));
+        Settle();
+        var dialog = Viewer(window);
+        Assert.Equal(new Size(500, 400), Zoom(dialog).Bounds.Size);
+        Assert.DoesNotContain(dialog.GetVisualDescendants().OfType<Button>(), b => AutomationProperties.GetName(b) is "Zoom in" or "Zoom out");
+        Assert.DoesNotContain(dialog.GetVisualDescendants().OfType<TextBlock>(), t => t.Text?.EndsWith('%') == true);
+        dialog.Close();
+    }
 }

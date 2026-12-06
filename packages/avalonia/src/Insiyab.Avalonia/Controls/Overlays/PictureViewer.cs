@@ -12,7 +12,7 @@ using Avalonia.Threading;
 
 namespace Insiyab.Avalonia.Controls;
 
-/// <summary>A picture in a dialog of its own. By default a fixed frame of half the window each way that the picture fits inside (never past its own size), zoom by the wheel about the pointer, + and − (or the buttons), 0 to fit and 1 for its own size, and a drag or the arrows to move it while it is larger than the frame. With fillWindow (or <see cref="FillWindowProperty"/> on a button) it takes the window's room instead (all of a phone's, less the dialog's edges), with no buttons: the picture fits the whole of it, a tap (a click) zooms in about the point tapped and a second one fits it again, two fingers pinch it about their middle, a finger or a drag moves it. Esc, a press outside and the cross close it.</summary>
+/// <summary>A picture in a dialog of its own. By default a fixed frame of half the window each way that the picture fits inside (never past its own size), zoom by the wheel about the pointer, + and − (or the buttons), 0 to fit and 1 for its own size, and a drag or the arrows to move it while it is larger than the frame. With fillWindow (or <see cref="FillWindowProperty"/> on a button) it takes the window's room instead (all of a phone's, less the dialog's edges): the picture fits the whole of it, a tap (a click) zooms in about the point tapped and a second one fits it again, two fingers pinch it about their middle, a finger or a drag moves it. The zoom buttons show for a mouse in both; under a finger (the last pointer on the window was one) they are left out, a pinch zooms. Esc, a press outside and the cross close it.</summary>
 public static class PictureViewer
 {
     /// <summary>On a button: the picture it opens; while null the button is no door at all (no press, no focus, no tip), so a press goes through to what is under it.</summary>
@@ -93,6 +93,58 @@ public static class PictureViewer
         frame.Bind(Border.CornerRadiusProperty, frame.GetResourceObservable("InsRMd"));
         frame.Bind(Border.BackgroundProperty, frame.GetResourceObservable("InsWash1"));
 
+        var tools = Tools(owner, view, words);
+
+        var dialog = new Dialog
+        {
+            Title = titled ? title : null,
+            Content = tools is null ? frame : new StackPanel { Spacing = 12, Children = { frame, tools } },
+            ClosedBy = DialogClosedBy.Any,
+            GrowsFromAnchor = true,
+            MaxHeight = Math.Max(704, room.Height - WindowMargin),
+            MaxWidth = Math.Min(Math.Max(SmallDialog, view.Room.Width + Chrome), Math.Max(SmallDialog, room.Width - WindowMargin)),
+        };
+        AutomationProperties.SetName(dialog, titled ? title : words["picture.title"]);
+
+        return Show(owner, dialog, view);
+    }
+
+    private static Task ShowFilling(Control owner, IImage picture, string? title)
+    {
+        var words = Words.Of(owner);
+        var room = TopLevel.GetTopLevel(owner)?.Bounds.Size ?? new Size(1024, 768);
+        var titled = !string.IsNullOrWhiteSpace(title);
+        var wide = room.Width >= WideFrom;
+        var view = new PictureZoom(picture);
+        AutomationProperties.SetName(view, titled ? title : words["picture.title"]);
+        var tools = Tools(owner, view, words);
+        if (tools is not null)
+        {
+            tools.Margin = new Thickness(0, Gutter, 0, 0);
+            DockPanel.SetDock(tools, Dock.Bottom);
+        }
+
+        var dialog = new Dialog
+        {
+            // with no words of its own the head is still drawn (an empty title), for its cross
+            Title = titled ? title : "",
+            Content = tools is null ? view : new DockPanel { Children = { tools, view } },
+            Classes = { "picture" },
+            Padding = new Thickness(Gutter),
+            VerticalContentAlignment = VerticalAlignment.Stretch,
+            ClosedBy = DialogClosedBy.Any,
+            GrowsFromAnchor = true,
+            MaxWidth = wide ? Math.Max(SmallDialog, room.Width - WindowMargin) : double.PositiveInfinity,
+            MaxHeight = wide ? Math.Max(SmallDialog, room.Height - WindowMargin) : double.PositiveInfinity,
+        };
+        AutomationProperties.SetName(dialog, titled ? title : words["picture.title"]);
+        return Show(owner, dialog, view);
+    }
+
+    // The zoom buttons under the picture, for a mouse: zoom out, the zoom in percent, zoom in, and fit or its own size; none under a finger, which pinches.
+    private static StackPanel? Tools(Control owner, PictureZoom view, Speech words)
+    {
+        if (Touch.IsTouch(owner)) return null;
         Button Tool(string icon, string tip, Action act)
         {
             var icon1 = new Icon();
@@ -112,18 +164,6 @@ public static class PictureViewer
             if (view.IsFitted) view.ShowActual();
             else view.Fit();
         };
-        var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Center, Children = { zoomOut, percent, zoomIn, reset } };
-
-        var dialog = new Dialog
-        {
-            Title = titled ? title : null,
-            Content = new StackPanel { Spacing = 12, Children = { frame, tools } },
-            ClosedBy = DialogClosedBy.Any,
-            GrowsFromAnchor = true,
-            MaxHeight = Math.Max(704, room.Height - WindowMargin),
-            MaxWidth = Math.Min(Math.Max(SmallDialog, view.Room.Width + Chrome), Math.Max(SmallDialog, room.Width - WindowMargin)),
-        };
-        AutomationProperties.SetName(dialog, titled ? title : words["picture.title"]);
 
         void Follow()
         {
@@ -135,33 +175,7 @@ public static class PictureViewer
         }
         view.ZoomChanged += Follow;
         Follow();
-        return Show(owner, dialog, view);
-    }
-
-    private static Task ShowFilling(Control owner, IImage picture, string? title)
-    {
-        var words = Words.Of(owner);
-        var room = TopLevel.GetTopLevel(owner)?.Bounds.Size ?? new Size(1024, 768);
-        var titled = !string.IsNullOrWhiteSpace(title);
-        var wide = room.Width >= WideFrom;
-        var view = new PictureZoom(picture);
-        AutomationProperties.SetName(view, titled ? title : words["picture.title"]);
-
-        var dialog = new Dialog
-        {
-            // with no words of its own the head is still drawn (an empty title), for its cross
-            Title = titled ? title : "",
-            Content = view,
-            Classes = { "picture" },
-            Padding = new Thickness(Gutter),
-            VerticalContentAlignment = VerticalAlignment.Stretch,
-            ClosedBy = DialogClosedBy.Any,
-            GrowsFromAnchor = true,
-            MaxWidth = wide ? Math.Max(SmallDialog, room.Width - WindowMargin) : double.PositiveInfinity,
-            MaxHeight = wide ? Math.Max(SmallDialog, room.Height - WindowMargin) : double.PositiveInfinity,
-        };
-        AutomationProperties.SetName(dialog, titled ? title : words["picture.title"]);
-        return Show(owner, dialog, view);
+        return new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Center, Children = { zoomOut, percent, zoomIn, reset } };
     }
 
     // the viewer's keys go to the picture while its dialog is the top one, and the picture takes the focus as it opens

@@ -42,9 +42,14 @@ public class PictureViewerFillTests
     private static Point At(PictureZoom zoom, Window window, double x, double y) => zoom.TranslatePoint(new Point(x, y), window)!.Value;
 
     [AvaloniaFact]
-    public void The_picture_takes_the_dialogs_whole_room_with_a_small_gutter_and_no_buttons_but_the_cross()
+    public void The_picture_takes_the_dialogs_whole_room_with_a_small_gutter_and_under_a_finger_no_buttons_but_the_cross()
     {
         var (window, owner) = Host();
+        // a finger was the last pointer on the window
+        var spot = new Point(900, 700);
+        using (var finger = window.TouchBegin(spot))
+            window.TouchEnd(finger, spot);
+        Settle(60);
         _ = PictureViewer.ShowAsync(owner, Picture(2000, 1000), "الواجهة", fillWindow: true);
         Settle();
         var dialog = Viewer(window);
@@ -68,6 +73,29 @@ public class PictureViewerFillTests
         dialog = Viewer(window);
         Assert.Equal("View picture", AutomationProperties.GetName(dialog));
         Assert.True(Part<Button>(dialog, "PART_Close").IsEffectivelyVisible);
+        dialog.Close();
+    }
+
+    [AvaloniaFact]
+    public void With_a_mouse_the_zoom_buttons_sit_under_the_picture_and_zoom_it()
+    {
+        var (window, owner) = Host();
+        _ = PictureViewer.ShowAsync(owner, Picture(2000, 1000), fillWindow: true);
+        Settle();
+        var dialog = Viewer(window);
+        var zoom = Zoom(dialog);
+        var zoomIn = dialog.GetVisualDescendants().OfType<Button>().Single(b => AutomationProperties.GetName(b) == "Zoom in");
+        var zoomOut = dialog.GetVisualDescendants().OfType<Button>().Single(b => AutomationProperties.GetName(b) == "Zoom out");
+        Assert.True(zoomIn.IsEffectivelyVisible);
+        Assert.False(zoomOut.IsEnabled);
+        Assert.True(zoomIn.TranslatePoint(default, dialog)!.Value.Y > zoom.TranslatePoint(new Point(0, zoom.Bounds.Height), dialog)!.Value.Y, "under the picture");
+        Assert.True(zoom.Bounds.Height > dialog.Bounds.Height - 160, "the picture still takes the rest of the room");
+        Assert.Contains(dialog.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == Math.Round(zoom.Zoom * 100) + "%");
+        var fit = zoom.Zoom;
+        Click(zoomIn, window);
+        Settle(60);
+        Assert.Equal(fit * 1.25, zoom.Zoom, 4);
+        Assert.True(zoomOut.IsEnabled);
         dialog.Close();
     }
 
