@@ -31,6 +31,7 @@ public partial class InsiyabTheme : Styles
         Controls.TextDirection.Register();
         Controls.Words.Register();
         Controls.ClassTheme.Register(this);
+        Controls.ShadowCache.Register(this);
     }
 
     partial void OnLoadingFonts();

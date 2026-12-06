@@ -28,7 +28,7 @@ public class ApiSurfaceTests
         "Controls.PicturePlace", "Controls.PictureWindow",
         "Controls.PlayPauseIcon", "Controls.SlidePages",
         "Controls.Marquee",
-        "Controls.BrushFade",
+        "Controls.BrushFade", "Controls.ShadowFade",
         "Controls.PickerField", "Controls.TouchTarget",
         "Controls.Meter", "Controls.MeterPart",
         "Controls.DirectionFlip",

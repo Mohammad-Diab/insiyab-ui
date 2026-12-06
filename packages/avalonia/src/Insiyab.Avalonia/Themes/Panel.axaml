@@ -212,13 +212,13 @@
           <Setter Property="CornerRadius" Value="{DynamicResource InsRLg}" />
           <Setter Property="Padding" Value="16" />
         </Style>
-        <!-- Only a surface that opted in moves under the pointer -->
+        <!-- Only a surface that opted in moves under the pointer; its shadow fades with ShadowFade, as a surface with none at rest (glass-inner) would get its lifted shadow only at the fade's last frame with Avalonia's own BoxShadowsTransition -->
         <Style Selector="^.hoverable">
           <Setter Property="ctl:HoverLift.IsEnabled" Value="True" />
           <Setter Property="Transitions">
             <Transitions>
               <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.22" Easing="0.22,1,0.36,1" />
-              <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.22" Easing="0.22,1,0.36,1" />
+              <ctl:ShadowFade Property="BoxShadow" Duration="0:0:0.22" Easing="0.22,1,0.36,1" />
               <ctl:BrushFade Property="BorderBrush" Duration="0:0:0.22" Easing="0.22,1,0.36,1" />
             </Transitions>
           </Setter>
@@ -228,7 +228,7 @@
           <Setter Property="Transitions">
             <Transitions>
               <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.22" Easing="0.22,1,0.36,1" />
-              <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.22" Easing="0.22,1,0.36,1" />
+              <ctl:ShadowFade Property="BoxShadow" Duration="0:0:0.22" Easing="0.22,1,0.36,1" />
               <ctl:BrushFade Property="BorderBrush" Duration="0:0:0.22" Easing="0.22,1,0.36,1" />
             </Transitions>
           </Setter>
