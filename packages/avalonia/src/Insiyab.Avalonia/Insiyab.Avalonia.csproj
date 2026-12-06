@@ -18,16 +18,29 @@
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-    <PackageReleaseNotes>0.5.1
+    <PackageReleaseNotes>0.5.2
 
 Added
-- Wizard: `EnterFillsFields` makes Enter in a field go to the step's next empty required field before it moves on or finishes, and gives the step's one-line text fields a touch keyboard's "next" key (the last one "done"). `KeyboardEcho` ignores the Enter that a touch keyboard sends right after its "next" key moved the focus, as Android's keyboard does.
-- Pull to refresh: `RefreshProgress.Value` on the `RefreshContainer` (0 to 1) turns the turning ring of a refresh under way into a ring that fills to the work done; `NaN` (the default) keeps the turning ring.
-- The `warning` class on the message under a field: the error line's look in the warn tone, with the warn alert's triangle.
+- `NumberList`: numbered items to move between, each with its state (open, done, right, wrong) and a flag, as a vertical list that folds or a horizontal strip. A flag coming or going never moves the number.
+- Choice tiles: a tile takes `ok` or `bad` once judged, and `dense` for less room (still a finger's row high).
+- The picture viewer can fill the window: `PictureViewer.ShowAsync(..., fillWindow: true)`, or `PictureViewer.FillWindow` on a button. A tap zooms in about the point and a second one fits it again, two fingers pinch it, and a finger or a drag moves it to every edge. The framed viewer stays the default.
+- Both picture viewers show their zoom buttons when the last pointer on the window was a mouse; under a finger they are left out and a pinch zooms.
+- `ShadowFade`, the library's shadow transition: a shadow one end lacks is that end's own shadow made clear, so a surface with no shadow at rest grows its lifted one through the whole fade.
+- Linux: `NotifyAreaIcon` works as a StatusNotifierItem with its menu handed to the desktop; `Taskbar.Badge` reaches the docks that read Unity's launcher entry API, named by `Taskbar.LinuxDesktopFile`; `Motion` follows the desktop's reduced-motion setting and raises `Motion.SystemChanged`; a window with a drawn title bar gets a shadow, a hairline and rounded corners.
+- `ScrollEdge.Card` runs a list's scroll bar along its card's own edge.
+
+Changed
+- Scroll bars grow to 12px with their track under the pointer and stay grown while their thumb or track is held, easing both ways; the `thin-scroll` class keeps them thin.
+- A progress ring that fills to its work (`ProgressIcon`, `RefreshProgress`) keeps turning at a steady pace while the work runs: the arc eases to each new value and never shrinks.
+- A dialog whose first field is a `Segmented` or a `ListBox` puts its first focus on the chosen item.
 
 Fixed
-- A menu or select row no longer shakes when the pointer rests on its start edge, where the hover nudge slid the row from under the pointer.
-- A menu's items rise in through their template, so their entrance no longer fights the hover nudge when the pointer crosses a menu that is still opening; a row could keep the entrance's 6px drop.
+- On Windows a control's shadow is drawn into its own cache, so a partly redrawn frame no longer leaves a dark line in a neighbour's shadow.
+- Linux: a tooltip, a date picker's calendar or any popup that places itself no longer stands off its anchor by the frame's shadow margin or reaches past the window's visible edge.
+- The sidebar's marker lands on a link chosen under the pointer without sliding after it.
+- A pop card row with a bound `Command` or link runs it before the card closes.
+- An alert no longer flashes back for a frame between its closing fold and being hidden.
+- A choice picker's highlighted row keeps its rounded end corners beside the scroll bar.
 
 The full list of 0.5.0 changes is on the 0.5.0 release.</PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
