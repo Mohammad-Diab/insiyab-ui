@@ -251,3 +251,19 @@
 }
 .ins-chip-x:hover { background: var(--ins-tone-bad-bg); color: var(--ins-tone-bad); }
 .ins-chip-x:focus-visible { outline: 0; box-shadow: var(--ins-focus-ring); }
+
+/* The new-item dot (data-ins-dot): at the element's top end corner, over it, so it never changes its size or takes a press. */
+:where([data-ins-dot]) { position: relative; }
+.ins-dot {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: #DC2626;
+  box-shadow: 0 0 0 1.5px var(--ins-wash-1);
+  pointer-events: none;
+  animation: ins-pop var(--ins-t-pop) var(--ins-ease-spring);
+}

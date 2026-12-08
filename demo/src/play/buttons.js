@@ -30,6 +30,7 @@ SitePlay.define({
     { key: 'text', label: 'النص', type: 'text', value: 'حفظ' },
     { key: 'full', label: 'بعرض الحاوية', type: 'switch', name: 'ins-btn--full', desc: 'يمد الزر على عرض حاويته كله.' },
     { key: 'lift', label: 'يرتفع تحت المؤشر', type: 'switch', name: 'ins-btn--lift', desc: 'يرفع الزر قليلًا إذا مر عليه المؤشر.' },
+    { key: 'busy', label: 'مشغول', type: 'switch', group: 'زر مشغول', name: 'aria-busy="true"', desc: 'للزر وعمله جارٍ: تصير أيقونته الأولى مؤشر تحميل يدور، أو يدور المؤشر فوق نصه إن لم تكن له أيقونة، ولا يتغير مقاسه. ولا يقبل ضغطة حتى ينتهي العمل، ويبقى التركيز عليه.' },
     { key: 'link', label: 'رابط بهيئة زر', type: 'switch', name: 'a.ins-btn', kind: 'element', desc: 'ضع الكلاس على `<a>` فيصير الرابط في هيئة زر، ويبقى رابطًا.' },
     { key: 'disabled', label: 'معطل', type: 'switch', name: 'disabled', desc: 'يعطل الزر، فلا يُنقر ولا يصل إليه التنقل بلوحة المفاتيح.' },
     { key: 'toggle', label: 'زر تبديل', group: 'زر تبديل', type: 'switch', level: 'advanced', name: 'data-ins-toggle', desc: 'يحفظ حالة الزر في `aria-pressed` عند كل ضغطة، ويطلق حدث `ins:toggle`.' }
@@ -37,7 +38,8 @@ SitePlay.define({
   extra: [
     { group: 'الأساس', first: true, name: 'ins-btn', desc: 'أساس كل زر، على `<button>` أو `<a>`، ومعه كلاس للنمط.' },
     { group: 'زر تبديل', name: 'aria-pressed="true"', level: 'advanced', desc: 'الزر مضغوط، فيأخذ لون نمطه، وهو رمادي ما دام غير مضغوط. ضعها بنفسك ليبدأ الزر مضغوطًا.' },
-    { group: 'زر تبديل', name: 'ins:toggle', kind: 'event', level: 'advanced', desc: 'يُطلق عند كل ضغطة، وفي `detail` الزر نفسه `el` وحالته `pressed`.' }
+    { group: 'زر تبديل', name: 'ins:toggle', kind: 'event', level: 'advanced', desc: 'يُطلق عند كل ضغطة، وفي `detail` الزر نفسه `el` وحالته `pressed`.' },
+    { group: 'زر مشغول', name: 'data-ins-busy-press', desc: 'يبقي الزر المشغول قابلًا للضغط، لزر يوقف العمل الجاري.' },
   ],
   events: ['ins:toggle'],
   disable: function (s) { return s.link ? ['disabled', 'toggle'] : []; },
@@ -48,6 +50,7 @@ SitePlay.define({
     var tag = s.link ? 'a' : 'button';
     var attrs = s.link ? ' href="/orders"' : (s.disabled ? ' disabled' : '') + (s.toggle ? ' data-ins-toggle aria-pressed="false"' : '');
     if (s.icon === 'only') attrs += ' aria-label="' + s.text + '"';
+    if (s.busy) attrs += ' aria-busy="true"';
     var ico = s.icon ? '<svg class="ico"><use href="#i-check"/></svg>' : '';
     return '<' + tag + ' class="' + cls + '"' + attrs + '>' + ico + (s.icon === 'only' ? '' : s.text) + '</' + tag + '>';
   },
@@ -57,6 +60,7 @@ SitePlay.define({
     if (s.lift) out.push('مرر المؤشر على الزر، فيرتفع قليلًا.');
     if (s.link) out.push('الرابط لا يُعطَّل ولا يكون زر تبديل، فهذان الخياران للأزرار وحدها.');
     if (s.toggle && !s.link) out.push('يبدو الزر هنا مضغوطًا، فاضغطه يرجع رماديًا ويظهر هنا الحدث الذي يطلقه.');
+    if (s.busy) out.push('اضغط الزر فلا يستجيب ما دام مشغولًا. ومن جافاسكربت: `Insiyab.busy(btn, true)` ثم `Insiyab.busy(btn, false)`.');
     return out;
   }
 });

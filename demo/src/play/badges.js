@@ -124,3 +124,27 @@ SitePlay.define({
     return '<p>رقم المرجع <span class="ins-num">' + s.text + '</span></p>';
   }
 });
+
+SitePlay.define({
+  id: 'dot',
+  title: 'نقطة الجديد',
+  owns: 'ins-dot',
+  controls: [
+    { key: 'on', label: 'العنصر', type: 'seg', value: 'icon', choices: [
+      { value: 'icon', label: 'زر أيقونة' },
+      { value: 'text', label: 'زر بنص' }
+    ] },
+    { key: 'shown', label: 'ظاهرة', type: 'switch', value: true, name: 'data-ins-dot', desc: 'على أي عنصر يحوي غيره، كزر أو رابط: نقطة حمراء صغيرة في زاويته العليا من جهة النهاية، مرسومة فوقه فلا تغير مقاسه ولا تأخذ ضغطة. أزل السمة حين يُرى الجديد، أو اجعلها `"false"`.' }
+  ],
+  extra: [
+    { group: 'الأساس', first: true, name: 'ins-dot', desc: 'النقطة نفسها، يضعها السكربت داخل العنصر ويزيلها معه، فلا تكتبها بنفسك.' }
+  ],
+  html: function (s) {
+    var dot = s.shown ? ' data-ins-dot' : '';
+    if (s.on === 'icon') {
+      return '<button class="ins-btn ins-btn--ghost ins-btn--icon" aria-label="' + (s.shown ? 'الإشعارات، فيها جديد' : 'الإشعارات') + '"' + dot + '><svg class="ico"><use href="#i-bell"/></svg></button>';
+    }
+    return '<button class="ins-btn ins-btn--secondary"' + dot + '>الرسائل' + (s.shown ? '<span class="ins-sr-only">، فيها جديد</span>' : '') + '</button>';
+  },
+  notes: function (s) { return s.shown ? ['النقطة لا يسمعها قارئ الشاشة، فاذكر الجديد في اسم الزر، كما في الشيفرة.'] : []; }
+});

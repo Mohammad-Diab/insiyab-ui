@@ -4669,8 +4669,82 @@
     }
   });
 
+  // The icon a button leads with: its first child, when only white space comes before it.
+  function leadIcon(btn) {
+    for (var n = btn.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 3) { if (n.nodeValue.trim()) return null; continue; }
+      if (n.nodeType !== 1 || n.classList.contains('ins-btn-spin')) continue;
+      var icon = n.tagName.toLowerCase() === 'svg' || n.classList.contains('ins-ico');
+      return icon && !n.classList.contains('ins-ico--trail') ? n : null;
+    }
+    return null;
+  }
+
+  // A busy button: a spinner in its leading icon's box (or over its words) and aria-disabled while it waits.
+  function busySync(btn) {
+    var on = btn.getAttribute('aria-busy') === 'true', spin = btn.__insSpin;
+    if (on && !spin) {
+      var ico = leadIcon(btn);
+      spin = el('span', ico ? 'ins-btn-spin' : 'ins-btn-spin ins-btn-spin--over');
+      spin.setAttribute('aria-hidden', 'true');
+      if (ico) {
+        var r = ico.getBoundingClientRect();
+        if (r.width && r.height) { spin.style.inlineSize = r.width + 'px'; spin.style.blockSize = r.height + 'px'; }
+        ico.parentNode.insertBefore(spin, ico);
+        ico.setAttribute('data-ins-busy-icon', '');
+      } else btn.appendChild(spin);
+      btn.__insSpin = spin;
+      btn.__insSpinIcon = ico;
+      if (!btn.hasAttribute('data-ins-busy-press')) {
+        btn.__insAria = btn.getAttribute('aria-disabled');
+        btn.setAttribute('aria-disabled', 'true');
+        btn.__insHeld = true;
+      }
+    } else if (!on && spin) {
+      if (spin.parentNode) spin.parentNode.removeChild(spin);
+      if (btn.__insSpinIcon) btn.__insSpinIcon.removeAttribute('data-ins-busy-icon');
+      if (btn.__insHeld) {
+        if (btn.__insAria == null) btn.removeAttribute('aria-disabled'); else btn.setAttribute('aria-disabled', btn.__insAria);
+      }
+      btn.__insSpin = btn.__insSpinIcon = btn.__insAria = null;
+      btn.__insHeld = false;
+    }
+  }
+
+  // The new-item dot: one span inside the element while data-ins-dot is on it and not "false".
+  function dotSync(host) {
+    if (!host.querySelector) return;
+    var on = host.hasAttribute('data-ins-dot') && host.getAttribute('data-ins-dot') !== 'false';
+    var dot = host.querySelector(':scope > .ins-dot');
+    if (on && !dot) {
+      dot = el('span', 'ins-dot');
+      dot.setAttribute('aria-hidden', 'true');
+      host.appendChild(dot);
+    } else if (!on && dot) dot.parentNode.removeChild(dot);
+  }
+
+  define('busy', function (scope) {
+    var nodes = scope.querySelectorAll('.ins-btn[aria-busy="true"]');
+    for (var i = 0; i < nodes.length; i++) busySync(nodes[i]);
+    if (scope !== document && scope.matches && scope.matches('.ins-btn[aria-busy="true"]')) busySync(scope);
+  });
+
+  define('dot', function (scope) {
+    var nodes = scope.querySelectorAll('[data-ins-dot]');
+    for (var i = 0; i < nodes.length; i++) dotSync(nodes[i]);
+    if (scope !== document && scope.matches && scope.matches('[data-ins-dot]')) dotSync(scope);
+  });
+
+  // A busy button takes no press unless it says so: the click is stopped before any handler, a form's submit with it.
+  document.addEventListener('click', function (event) {
+    var b = event.target.closest ? event.target.closest('.ins-btn[aria-busy="true"]') : null;
+    if (!b || b.hasAttribute('data-ins-busy-press')) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+
   /* Values from attributes: data-ins-size, data-ins-col and data-ins-height each set the variable of the same name, and a ring's aria-valuenow sets how full it is. A bare number is pixels. */
-  var VALUE_ATTRS = ['data-ins-size', 'data-ins-col', 'data-ins-height', 'aria-valuenow', 'aria-valuemin', 'aria-valuemax'];
+  var VALUE_ATTRS = ['data-ins-size', 'data-ins-col', 'data-ins-height', 'aria-valuenow', 'aria-valuemin', 'aria-valuemax', 'aria-busy', 'data-ins-dot'];
   var valuesWatched = false;
 
   function setValues(el) {
@@ -4696,7 +4770,12 @@
     if (valuesWatched || !window.MutationObserver) return;
     valuesWatched = true;
     new MutationObserver(function (list) {
-      for (var j = 0; j < list.length; j++) setValues(list[j].target);
+      for (var j = 0; j < list.length; j++) {
+        var t = list[j].target, a = list[j].attributeName;
+        if (a === 'aria-busy') { if (t.classList && t.classList.contains('ins-btn')) busySync(t); }
+        else if (a === 'data-ins-dot') dotSync(t);
+        else setValues(t);
+      }
     }).observe(root, { attributes: true, subtree: true, attributeFilter: VALUE_ATTRS });
   });
 
@@ -5379,6 +5458,15 @@
       },
       labelFor: labelFor
     },
-    scrollTop: scrollTop
+    scrollTop: scrollTop,
+    /* Whether a button is busy, or make it so: true or false. */
+    busy: function (target, on) {
+      var btn = resolve(target);
+      if (!btn) return null;
+      if (on === undefined) return btn.getAttribute('aria-busy') === 'true';
+      if (on) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy');
+      busySync(btn);
+      return !!on;
+    },
   };
 }(window, document));
