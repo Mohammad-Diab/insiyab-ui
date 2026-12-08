@@ -1,0 +1,25 @@
+/* Insiyab · picture viewer plugin: the framed dialog, the fill-window dialog, the stage and its zoom buttons. */
+.ins-dialog.ins-picture { inline-size: fit-content; max-inline-size: calc(100vw - 2rem); max-block-size: calc(100dvh - 2rem); }
+.ins-picture-stage { position: relative; flex: 0 1 auto; max-inline-size: 100%; min-block-size: 0; overflow: hidden; background: var(--ins-wash-1); touch-action: none; user-select: none; -webkit-user-select: none; outline-offset: -3px; }
+.ins-picture-stage.is-larger { cursor: grab; }
+.ins-picture-stage.is-larger:active { cursor: grabbing; }
+.ins-picture--fill .ins-picture-stage:not(.is-larger) { cursor: zoom-in; }
+/* Physical left and top: the picture is placed by a transform, which has no logical form. */
+.ins-picture-img { position: absolute; top: 0; left: 0; max-inline-size: none; transform-origin: 0 0; opacity: 0; transition: opacity var(--ins-t-enter) var(--ins-ease); }
+.ins-picture.is-ready .ins-picture-img { opacity: 1; }
+.ins-picture-img.is-gliding { transition: opacity var(--ins-t-enter) var(--ins-ease), transform .2s var(--ins-ease); }
+[data-ins-fx="off"] .ins-picture-img, [data-ins-fx="off"] .ins-picture-img.is-gliding { transition: none; }
+.ins-picture-wait { position: absolute; inset: 0; margin: auto; }
+.ins-picture.is-ready .ins-picture-wait { display: none; }
+.ins-picture-stage.is-failed { display: grid; place-items: center; padding: 1rem; color: var(--ins-text-2); font-size: var(--ins-fs-sm); }
+.ins-picture-zoom { display: flex; align-items: center; justify-content: center; gap: .25rem; padding: .5rem var(--ins-dlg-pad); border-block-start: 1px solid var(--ins-line); }
+.ins-picture-pct { min-inline-size: 3.5rem; font-family: var(--ins-font-body-en); font-size: var(--ins-fs-sm); font-variant-numeric: tabular-nums; color: var(--ins-text-2); text-align: center; direction: ltr; }
+.ins-picture-zoom svg { inline-size: 1.125rem; block-size: 1.125rem; }
+.ins-picture-zoom .ins-btn { block-size: var(--ins-ctl-sm-h); padding-block: 0; }
+.ins-picture--touch .ins-picture-zoom { display: none; }
+.ins-dialog.ins-picture--fill { inline-size: calc(100vw - 96px); block-size: calc(100dvh - 96px); max-inline-size: none; max-block-size: none; }
+.ins-picture--fill .ins-picture-stage { flex: 1 1 auto; min-block-size: 0; }
+@media (max-width: 37.5rem) {
+  .ins-dialog.ins-picture--fill { inline-size: 100vw; block-size: 100dvh; border: 0; border-radius: 0; }
+}
+button[data-ins-picture=""] { pointer-events: none; }

@@ -1,0 +1,36 @@
+<link rel="stylesheet" href="../dist/plugins/insiyab-picture.css">
+<script src="../dist/plugins/insiyab-picture.js" defer></script>
+
+<h2 id="install">التثبيت</h2>
+<p>إضافة مستقلة عن المكتبة: ملف أنماط وملف سكربت تضعهما بعد ملفاتها.</p>
+<demo-code lang="html">
+<link rel="stylesheet" href="insiyab/plugins/insiyab-picture.css">
+<script src="insiyab/insiyab-boot.js"></script>
+<script src="insiyab/insiyab.js" defer></script>
+<script src="insiyab/plugins/insiyab-picture.js" defer></script>
+</demo-code>
+
+<h2 id="viewer">العارض</h2>
+<p>
+  ضع <code>data-ins-picture</code> على زر وفيها رابط الصورة، فيفتحها الزر في نافذة حوار إطارها نصف الشاشة طولًا وعرضًا، تسع الصورة كلها ولا تكبرها فوق حجمها.
+  تكبرها عجلة الفأرة حول المؤشر، أو أزرار التكبير تحتها، وتحركها بالسحب ما دامت أكبر من إطارها، ولا يتغير مقاس النافذة وأنت تكبر.
+  وفي الشاشات الضيقة تملأ النافذة الشاشة، وتختفي أزرار التكبير تحت الإصبع لأن إصبعين يغنيان عنها.
+</p>
+<demo-play of="picture"></demo-play>
+
+<h2 id="link">على رابط</h2>
+<p>وعلى رابط إلى الصورة تكفي السمة فارغة، فيبقى الرابط يفتح الصورة حيث لا يعمل السكربت.</p>
+<demo-code lang="html">
+<a href="photo.jpg" data-ins-picture data-ins-picture-title="منظر">منظر</a>
+</demo-code>
+
+<h2 id="keys">لوحة المفاتيح</h2>
+<p>
+  تأخذ الصورة التركيز حين تفتح، فتكبرها <kbd class="ins-kbd">+</kbd> وتصغرها <kbd class="ins-kbd">−</kbd>، وتعيدها <kbd class="ins-kbd">0</kbd> إلى إطارها و<kbd class="ins-kbd">1</kbd> إلى حجمها،
+  وتحركها الأسهم في جهاتها على الشاشة. ويغلقها Esc أو النقر خارجها أو زر الإغلاق، فيعود التركيز إلى الزر الذي فتحها.
+  ومن جافاسكربت: <code>Insiyab.viewPicture(src, { title, fill })</code>، وتعيد وعدًا (Promise) يتحقق عند الإغلاق.
+</p>
+
+<h2 id="options">الخيارات</h2>
+<p>كل ما في عارض الصور من سمات، في صندوق يفتح بالنقر.</p>
+<demo-options></demo-options>
