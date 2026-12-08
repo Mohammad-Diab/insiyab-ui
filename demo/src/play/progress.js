@@ -65,3 +65,84 @@ SitePlay.define({
       '" aria-valuemin="0" aria-valuemax="100">' + s.value + '%</div>';
   }
 });
+
+SitePlay.define({
+  id: 'icon',
+  title: 'أيقونة التقدم',
+  owns: 'ins-progress-icon',
+  controls: [
+    { key: 'state', label: 'الحالة', type: 'seg', value: 'value', choices: [
+      { value: 'idle', label: 'لا عمل' },
+      { value: 'wait', label: 'نسبة غير معروفة' },
+      { value: 'value', label: 'بنسبة' }
+    ] },
+    { key: 'value', label: 'النسبة', type: 'text', value: '40' },
+    { key: 'button', label: 'داخل زر', type: 'switch' }
+  ],
+  extra: [
+    { group: 'الأساس', first: true, name: 'ins-progress-icon', desc: 'يحيط بأيقونة، فتصغر داخل حلقة رفيعة حين يجري لها عمل. والحلقة خارج الأيقونة بأربعة بكسل ولا تأخذ مكانًا، فلا يتغير مقاس ما يحملها.' },
+    { group: 'الأساس', name: 'aria-busy="true"', desc: 'العمل جارٍ، فتظهر الحلقة. أزلها حين ينتهي، فتعود الأيقونة إلى حجمها.' },
+    { group: 'الأساس', name: 'role="progressbar"', desc: 'ضعها ما دام العمل جاريًا، ليقرأ قارئ الشاشة النسبة.' },
+    { group: 'الأساس', name: 'aria-valuenow="40"', desc: 'النسبة من 0 إلى 100، ومنها تمتلئ الحلقة وتنساب إلى كل قيمة جديدة. أغفلها لعمل لم تُعرف نسبته، فيدور قوس قصير.' },
+    { group: 'الأساس', name: 'data-ins-size="32"', desc: 'مقاس الأيقونة إن أردت غير 24 بكسل.' }
+  ],
+  disable: function (s) { return s.state !== 'value' ? ['value'] : []; },
+  html: function (s) {
+    var busy = s.state !== 'idle', alone = !s.button;
+    var attrs = busy ? (alone ? ' role="progressbar" aria-label="تنزيل الملف"' : '') + ' aria-busy="true"' : '';
+    if (s.state === 'value') attrs += ' aria-valuenow="' + s.value + '"' + (alone ? ' aria-valuemin="0" aria-valuemax="100"' : '');
+    var icon = '<span class="ins-progress-icon"' + attrs + '><svg class="ico"><use href="#i-download"/></svg></span>';
+    if (alone) return icon;
+    return '<button class="ins-btn ins-btn--ghost ins-btn--icon" aria-label="' + (busy ? 'تنزيل الملف، جارٍ' : 'تنزيل الملف') + '">\n  ' + icon + '\n</button>';
+  },
+  notes: function (s) {
+    var out = [];
+    if (s.state === 'value') out.push('في صفحتك تنساب الحلقة إلى النسبة الجديدة وهي تدور، وهنا تظهر فورًا لتقارن.');
+    if (s.state === 'wait') out.push('لا نسبة بعد، فيدور قوس قصير مكان الحلقة.');
+    if (s.button) out.push('داخل الزر لا يُقرأ الشريط، فاذكر الحالة في اسم الزر. ولا يتغير مقاس الزر حين تظهر الحلقة.');
+    return out;
+  }
+});
+
+SitePlay.define({
+  id: 'meter',
+  title: 'شريط الأجزاء',
+  owns: 'ins-meter',
+  wide: true,
+  controls: [
+    { key: 'tone', label: 'لون الجزء الأول', type: 'select', value: 'ok', choices: [
+      { value: '', label: 'الافتراضي' },
+      { value: 'ok', label: 'نجاح', name: 'ins-meter-part--ok', desc: 'أخضر.' },
+      { value: 'brand', label: 'العلامة', name: 'ins-meter-part--brand', desc: 'لون العلامة الأعمق، يبقى متميزًا عن الأخضر والرمادي بجانبه.' },
+      { value: 'info', label: 'معلومة', name: 'ins-meter-part--info', desc: 'أزرق.' },
+      { value: 'warn', label: 'تحذير', name: 'ins-meter-part--warn', desc: 'كهرماني.' },
+      { value: 'bad', label: 'خطر', name: 'ins-meter-part--bad', desc: 'أحمر.' },
+      { value: 'mute', label: 'هادئ', name: 'ins-meter-part--mute', desc: 'رمادي، لجزء لا يستحق الانتباه.' }
+    ] },
+    { key: 'size', label: 'المقاس', type: 'seg', value: '', choices: [
+      { value: '', label: 'عادي' },
+      { value: 'lg', label: 'كبير', name: 'ins-meter--lg', desc: 'شريط أغلظ: 12 بكسل بدل 8.' }
+    ] },
+    { key: 'max', label: 'مساحة باقية', type: 'switch', value: true, name: 'data-ins-max', desc: 'على `.ins-meter`: قيمة الكل. فإن زادت على مجموع الأجزاء بقي الفرق فارغًا في آخر الشريط.' },
+    { key: 'hide', label: 'إخفاء جزء', type: 'switch', name: 'hidden', desc: 'على جزء: يخرج من الشريط ومن القائمة معًا.' }
+  ],
+  extra: [
+    { group: 'الأساس', first: true, name: 'ins-meter', desc: 'كل مقسم أجزاءً، كمساحة تخزين. يرسم السكربت الشريط من أجزاء القائمة التي فيه ويعيد رسمه كلما تغيرت.' },
+    { group: 'الأساس', name: 'ins-meter-legend', desc: 'قائمة `<ul>` بالأجزاء تحت الشريط، يلتف ما لا يتسع منها إلى سطر جديد.' },
+    { group: 'الأساس', name: 'ins-meter-part', desc: 'جزء في القائمة: نقطة بلونه، ثم اسمه، ثم رقمه.' },
+    { group: 'الأساس', name: 'data-ins-value="40"', desc: 'على الجزء: قيمته، ومنها طوله في الشريط. والجزء الذي قيمته صفر يبقى في القائمة ولا يأخذ من الشريط شيئًا.' },
+    { group: 'الأساس', name: 'ins-meter-figure', desc: 'رقم الجزء كما تريد أن يُقرأ، بخط عريض.' }
+  ],
+  html: function (s) {
+    var part = function (cls, value, name, figure, hide) {
+      return '    <li class="ins-meter-part' + (cls ? ' ins-meter-part--' + cls : '') + '" data-ins-value="' + value + '"' + (hide ? ' hidden' : '') + '>' + name + ' <span class="ins-meter-figure">' + figure + '</span></li>';
+    };
+    return '<div class="ins-meter' + (s.size ? ' ins-meter--lg' : '') + '"' + (s.max ? ' data-ins-max="128"' : '') + ' role="group" aria-label="مساحة التخزين">\n' +
+      '  <ul class="ins-meter-legend">\n' +
+      part(s.tone, 25, 'الصور', '25 GB', false) + '\n' +
+      part('brand', 40, 'التطبيقات', '40 GB', s.hide) + '\n' +
+      part('mute', 15, 'الملفات', '15 GB', false) + '\n' +
+      '  </ul>\n</div>';
+  },
+  notes: function (s) { return s.max ? ['الكل 128، ومجموع الأجزاء الظاهرة ' + (s.hide ? 40 : 80) + '، فبقي آخر الشريط فارغًا.'] : []; }
+});

@@ -4735,6 +4735,47 @@
     if (scope !== document && scope.matches && scope.matches('[data-ins-dot]')) dotSync(scope);
   });
 
+  // A meter's bar, drawn from its legend's parts: each part's data-ins-value its share, a hidden or empty part none, data-ins-max leaving the rest as track.
+  function meterDraw(m) {
+    var bar = m.querySelector(':scope > .ins-meter-bar');
+    if (!bar) {
+      bar = el('div', 'ins-meter-bar');
+      bar.setAttribute('aria-hidden', 'true');
+      m.insertBefore(bar, m.firstChild);
+    }
+    bar.textContent = '';
+    var parts = m.querySelectorAll('.ins-meter-part'), sum = 0;
+    for (var i = 0; i < parts.length; i++) {
+      var v = parseFloat(parts[i].getAttribute('data-ins-value'));
+      if (parts[i].hidden || !(v > 0)) continue;
+      var tone = (parts[i].className.match(/\bins-meter-part--[a-z]+\b/) || [''])[0];
+      var piece = el('span', 'ins-meter-piece' + (tone ? ' ' + tone : ''));
+      piece.style.setProperty('--ins-meter-share', String(v));
+      bar.appendChild(piece);
+      sum += v;
+    }
+    var max = parseFloat(m.getAttribute('data-ins-max'));
+    if (max > sum) {
+      var rest = el('span', 'ins-meter-piece ins-meter-piece--rest');
+      rest.style.setProperty('--ins-meter-share', String(max - sum));
+      bar.appendChild(rest);
+    }
+  }
+
+  define('meter', function (scope) {
+    var nodes = [].slice.call(scope.querySelectorAll('.ins-meter'));
+    if (scope !== document && scope.matches && scope.matches('.ins-meter')) nodes.push(scope);
+    for (var i = 0; i < nodes.length; i++) {
+      var m = nodes[i];
+      meterDraw(m);
+      if (m.__insMeter || !window.MutationObserver) continue;
+      m.__insMeter = new MutationObserver((function (meter) { return function () { meterDraw(meter); }; })(m));
+      var legend = m.querySelector('.ins-meter-legend');
+      if (legend) m.__insMeter.observe(legend, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-ins-value', 'hidden', 'class'] });
+      m.__insMeter.observe(m, { attributes: true, attributeFilter: ['data-ins-max'] });
+    }
+  });
+
   // A busy button takes no press unless it says so: the click is stopped before any handler, a form's submit with it.
   document.addEventListener('click', function (event) {
     var b = event.target.closest ? event.target.closest('.ins-btn[aria-busy="true"]') : null;
@@ -4754,7 +4795,7 @@
       el.style.setProperty(prop, /^-?[\d.]+$/.test(v) ? v + 'px' : v);
       (el.__insValues = el.__insValues || {})[prop] = true;
     }
-    if (el.classList && el.classList.contains('ins-ring') && el.hasAttribute('aria-valuenow')) {
+    if (el.classList && (el.classList.contains('ins-ring') || el.classList.contains('ins-progress-icon')) && el.hasAttribute('aria-valuenow')) {
       var now = parseFloat(el.getAttribute('aria-valuenow')), min = parseFloat(el.getAttribute('aria-valuemin')) || 0;
       var max = parseFloat(el.getAttribute('aria-valuemax'));
       if (isNaN(max)) max = 100;
@@ -4763,7 +4804,7 @@
   }
 
   define('values', function (scope) {
-    var sel = '[data-ins-size], [data-ins-col], [data-ins-height], .ins-ring[aria-valuenow]';
+    var sel = '[data-ins-size], [data-ins-col], [data-ins-height], .ins-ring[aria-valuenow], .ins-progress-icon[aria-valuenow]';
     if (scope !== document && scope.matches && scope.matches(sel)) setValues(scope);
     var nodes = scope.querySelectorAll(sel);
     for (var i = 0; i < nodes.length; i++) setValues(nodes[i]);

@@ -354,7 +354,7 @@
   [data-ins-size] { --ins-size: attr(data-ins-size type(<length>)); }
   [data-ins-height] { --ins-height: attr(data-ins-height type(<length>)); }
   [data-ins-col] { --ins-col: attr(data-ins-col type(<length>)); }
-  .ins-ring[aria-valuenow] {
+  :is(.ins-ring, .ins-progress-icon)[aria-valuenow] {
     --ins-value: calc((attr(aria-valuenow type(<number>), 0) - attr(aria-valuemin type(<number>), 0)) * 100 / (attr(aria-valuemax type(<number>), 100) - attr(aria-valuemin type(<number>), 0)));
   }
 }

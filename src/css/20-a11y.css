@@ -104,6 +104,9 @@
 /* The spinner keeps spinning -- it is the one thing whose animation IS its meaning.
    It loses only the fade it arrives on. */
 [data-ins-fx="off"] :is(.ins-spinner, .ins-btn-spin) { animation: ins-spin .7s linear infinite; }
+[data-ins-fx="off"] .ins-progress-icon[aria-valuenow]::before { animation: none; }
+[data-ins-fx="off"] .ins-progress-icon > *,
+[data-ins-fx="off"] .ins-progress-icon::before { transition: none; }
 /* The toast keeps both animations -- they are what hides it -- and loses only the
    distance they cover. `animation: none` here would strand it on screen for ever. */
 [data-ins-fx="off"] .ins-toast { animation-duration: .001s, .001s; }
