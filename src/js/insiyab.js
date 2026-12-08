@@ -894,12 +894,18 @@
   }
 
   /* -------------------------------------------------------------- dismiss */
+  // A link that leads somewhere: not empty, not a bare "#" and not script.
+  function linkGoes(a) {
+    var h = (a.getAttribute('href') || '').trim();
+    return !!h && h !== '#' && !/^javascript:/i.test(h);
+  }
+
   /* `data-ins-dismiss` closes whatever the control sits in — the nearest dialog,
      drawer, popover, menu, open navbar, alert or toast — or the one it names:
      `data-ins-dismiss="#notice"`. One attribute, so a close button does not need to
      know what kind of thing it is closing. An alert is hidden rather than removed,
      so a page that wants it back only has to clear `hidden`. */
-  function dismiss(from) {
+  function dismiss(from, follow) {
     var el = resolve(from);
     if (!el) return null;
     var named = el.getAttribute && el.getAttribute('data-ins-dismiss');
@@ -911,6 +917,8 @@
     // A menu's body is a popover now, but it is the menu that closes; any other open layer closes as its owner closes it.
     if (target.classList.contains('ins-pop-body') && target.parentNode.matches && target.parentNode.matches(POP)) target = target.parentNode;
     var at = layerAt(target);
+    // A followed link takes the page where it points, so the closing modal hands focus back to nobody.
+    if (follow && at !== -1 && layers[at].kind === 'modal') layers[at].from = null;
 
     if (at !== -1 && layers[at].kind === 'popup') layers[at].o.close('dismiss');
     else if (target.tagName === 'DIALOG') dialog(target, 'close');
@@ -1249,6 +1257,24 @@
     return d.classList.contains('ins-drawer') ? 'any' : 'closerequest';
   }
 
+  // A dialog that opens on a choice starts at the chosen item, as Tab would enter it.
+  function chosenFocus(d) {
+    var f = document.activeElement, to = null;
+    if (!f || f === d || !d.contains(f) || f.hasAttribute('autofocus')) return;
+    if (f.tagName === 'INPUT' && f.type === 'radio' && f.name && !f.checked) {
+      var radios = (f.form || d).querySelectorAll('input[type="radio"]');
+      for (var i = 0; i < radios.length; i++) {
+        if (radios[i].name === f.name && radios[i].checked && !radios[i].disabled && d.contains(radios[i])) { to = radios[i]; break; }
+      }
+    } else if (f.parentNode && f.parentNode.classList && f.parentNode.classList.contains('ins-seg') && !f.classList.contains('is-active')) {
+      to = f.parentNode.querySelector(':scope > .is-active');
+    } else if (f.getAttribute('role') === 'tab' && f.getAttribute('aria-selected') !== 'true') {
+      var list = f.closest('[role="tablist"]');
+      to = list && list.querySelector('[role="tab"][aria-selected="true"]');
+    }
+    if (to && to !== f && !to.disabled) to.focus();
+  }
+
   function modalOpened(d) {
     if (layerAt(d) !== -1) return;
     var from = d._insFrom;
@@ -1262,6 +1288,7 @@
     }
     layers.push({ el: d, kind: 'modal', from: from });
     if (tipOwner && !d.contains(tipOwner)) hideTip();
+    chosenFocus(d);
   }
 
   function modalClosed(d) {
@@ -3952,8 +3979,9 @@
     }
 
     if (el.hasAttribute('data-ins-dismiss')) {
-      dismiss(el);
-      if (el.tagName === 'A') event.preventDefault();
+      var goes = el.tagName === 'A' && linkGoes(el);
+      dismiss(el, goes);
+      if (el.tagName === 'A' && !goes) event.preventDefault();
       return;
     }
 
