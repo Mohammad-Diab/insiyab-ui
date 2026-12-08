@@ -152,6 +152,8 @@ export const NAV = [
       lead: 'قائمة منسدلة (dropdown) على عنصر details، تتنقل فيها بالأسهم وتغلقها بـ Esc، وفيها عناصر يمكن تحديدها.' },
     { slug: 'steps', title: 'الخطوات والمعالج', en: 'Steps & wizard', icon: 'steps',
       lead: 'المعالج (Wizard) نموذج مقسم إلى خطوات، لا يغادر خطوة حتى يتحقق منها.' },
+    { slug: 'numlist', title: 'البنود المرقمة', en: 'Numbered list', icon: 'list', fresh: true,
+      lead: 'بنود مرقمة تنتقل بينها، يبين كل رقم حال بنده: الحالي، وما أُنجز، وما حُكم عليه بالصواب أو الخطأ، وما عُلّم للرجوع إليه.' },
     { slug: 'pagination', title: 'ترقيم الصفحات', en: 'Pagination', icon: 'pages',
       lead: 'روابط صفحات حقيقية، وأسهمها تتبع اتجاه النص.' },
     { slug: 'page-head', title: 'رأس الصفحة والمسار', en: 'Page header & breadcrumb', icon: 'route',

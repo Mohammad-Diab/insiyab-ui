@@ -5389,6 +5389,106 @@
     }
   });
 
+  /* ------------------------------------------------------ numbered list */
+  function numItems(list) { return [].slice.call(list.querySelectorAll('.ins-numlist-item')); }
+
+  // One Tab stop: the given item, else the current one, else the first.
+  function numRove(list, to) {
+    var items = numItems(list);
+    to = to || list.querySelector('.ins-numlist-item[aria-current]') || items[0];
+    for (var i = 0; i < items.length; i++) items[i].tabIndex = items[i] === to ? 0 : -1;
+  }
+
+  // The item in view with the next one whole and a little of the one after it; only the list's own scroller moves.
+  function numReveal(list, item, smooth) {
+    var box = list.querySelector('.ins-numlist-items'), li = item.closest('li') || item;
+    if (!box) return;
+    var across = list.classList.contains('ins-numlist--strip') && !list.classList.contains('ins-numlist--wrap');
+    var next = li.nextElementSibling || li, after = next.nextElementSibling;
+    var s = box.getBoundingClientRect(), a = li.getBoundingClientRect(), z = (after || next).getBoundingClientRect();
+    var how = smooth && !motionless() ? 'smooth' : 'auto', d = 0;
+    if (!across) {
+      var far = after ? z.top + 12 : z.bottom;
+      if (a.top < s.top) d = a.top - s.top - 4;
+      else if (far > s.bottom) d = Math.min(far - s.bottom, a.top - s.top - 4);
+      if (d) box.scrollBy({ top: d, behavior: how });
+    } else if (getComputedStyle(box).direction !== 'rtl') {
+      var farR = after ? z.left + 12 : z.right;
+      if (a.left < s.left) d = a.left - s.left - 4;
+      else if (farR > s.right) d = Math.min(farR - s.right, a.left - s.left - 4);
+      if (d) box.scrollBy({ left: d, behavior: how });
+    } else {
+      var farL = after ? z.right - 12 : z.left;
+      if (a.right > s.right) d = a.right - s.right + 4;
+      else if (farL < s.left) d = Math.max(farL - s.left, a.right - s.right + 4);
+      if (d) box.scrollBy({ left: d, behavior: how });
+    }
+  }
+
+  function numSelect(list, item, smooth) {
+    var items = numItems(list);
+    for (var i = 0; i < items.length; i++) {
+      if (items[i] === item) items[i].setAttribute('aria-current', 'step');
+      else items[i].removeAttribute('aria-current');
+    }
+    numRove(list, item);
+    numReveal(list, item, smooth);
+  }
+
+  define('numlist', function (scope) {
+    var lists = [].slice.call(scope.querySelectorAll('.ins-numlist'));
+    if (scope !== document && scope.matches && scope.matches('.ins-numlist')) lists.push(scope);
+    for (var i = 0; i < lists.length; i++) {
+      numRove(lists[i]);
+      var cur = lists[i].querySelector('.ins-numlist-item[aria-current]');
+      if (cur) numReveal(lists[i], cur, false);
+      var fold = lists[i].querySelector('.ins-numlist-fold');
+      if (fold) fold.setAttribute('aria-expanded', String(!lists[i].classList.contains('is-folded')));
+    }
+  });
+
+  // A press on an item makes it current (a link to another page only reports it); the fold button folds the list to itself.
+  document.addEventListener('click', function (event) {
+    var t = event.target;
+    if (!t || !t.closest) return;
+    var fold = t.closest('.ins-numlist-fold'), nl = fold && fold.closest('.ins-numlist');
+    if (nl) {
+      var shut = !nl.classList.contains('is-folded');
+      nl.classList.toggle('is-folded', shut);
+      fold.setAttribute('aria-expanded', String(!shut));
+      var shown = !shut && nl.querySelector('.ins-numlist-item[aria-current]');
+      if (shown) numReveal(nl, shown, false);
+      emit('ins:numlist-fold', { el: nl, open: !shut });
+      return;
+    }
+    var item = t.closest('.ins-numlist-item'), list = item && item.closest('.ins-numlist');
+    if (!list) return;
+    var href = item.getAttribute('href');
+    if (item.tagName !== 'A' || !href || href.charAt(0) === '#') numSelect(list, item, true);
+    emit('ins:numlist', { el: item, index: numItems(list).indexOf(item) });
+  }, false);
+
+  // Arrows move the focus along the list (in a strip, the reading direction's way), Home and End to its ends; Enter or Space picks.
+  document.addEventListener('keydown', function (event) {
+    var item = event.target.closest ? event.target.closest('.ins-numlist-item') : null;
+    var list = item && item.closest('.ins-numlist');
+    if (!list || event.altKey || event.ctrlKey || event.metaKey) return;
+    var items = numItems(list), at = items.indexOf(item), to = -1, k = event.key;
+    var across = list.classList.contains('ins-numlist--strip'), rtl = getComputedStyle(list).direction === 'rtl';
+    if (k === 'Home') to = 0;
+    else if (k === 'End') to = items.length - 1;
+    else if (!across && k === 'ArrowDown') to = at + 1;
+    else if (!across && k === 'ArrowUp') to = at - 1;
+    else if (across && k === (rtl ? 'ArrowLeft' : 'ArrowRight')) to = at + 1;
+    else if (across && k === (rtl ? 'ArrowRight' : 'ArrowLeft')) to = at - 1;
+    else return;
+    event.preventDefault();
+    to = Math.max(0, Math.min(items.length - 1, to));
+    numRove(list, items[to]);
+    items[to].focus({ preventScroll: true });
+    numReveal(list, items[to], true);
+  }, false);
+
   function ready() {
     init(document);
     watchScroll();
@@ -5508,6 +5608,16 @@
       if (on) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy');
       busySync(btn);
       return !!on;
+    },
+    /* The current item's index of a numbered list, or make another one current. */
+    numlist: function (target, index) {
+      var list = resolve(target);
+      if (list && !list.classList.contains('ins-numlist')) list = list.closest('.ins-numlist');
+      if (!list) return null;
+      var items = numItems(list);
+      if (index === undefined) return items.indexOf(list.querySelector('.ins-numlist-item[aria-current]'));
+      if (items[index]) numSelect(list, items[index], true);
+      return index;
     },
   };
 }(window, document));

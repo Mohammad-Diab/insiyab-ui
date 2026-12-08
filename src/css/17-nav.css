@@ -804,3 +804,112 @@ html[dir="ltr"] .ins-page-title {
 :root[data-ins-js] .ins-wizard:not([data-ins-last]) .ins-wizard-finish,
 :root[data-ins-js] .ins-wizard[data-ins-last] [data-ins-wizard="next"] { display: none; }
 :root[data-ins-js] .ins-wizard[data-ins-first] [data-ins-wizard="prev"] { visibility: hidden; }
+/* --------------------------------------------------------------- numbered list */
+/* Numbered items to move between, each showing where it stands: a side list that folds, or a strip (--strip, wrapping with --wrap). */
+.ins-numlist { --ins-numlist-h: var(--ins-height, 24rem); display: flex; flex-direction: column; gap: 8px; min-inline-size: 0; }
+.ins-numlist-head { display: flex; align-items: center; gap: 8px; }
+.ins-numlist-title { flex: 1 1 auto; min-inline-size: 0; font-weight: 700; color: var(--ins-text-1); }
+.ins-numlist-fold { --ins-numlist-fold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM9 3v18M16 15l-3-3 3-3'/%3E%3C/svg%3E"); margin-inline-start: auto; }
+.ins-numlist-fold[aria-expanded="false"] { --ins-numlist-fold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM9 3v18M14 9l3 3-3 3'/%3E%3C/svg%3E"); }
+.ins-numlist-fold-ico { display: block; inline-size: 1.125rem; block-size: 1.125rem; background: currentColor; -webkit-mask: var(--ins-numlist-fold) center / contain no-repeat; mask: var(--ins-numlist-fold) center / contain no-repeat; }
+[dir="rtl"] .ins-numlist-fold-ico { transform: scaleX(-1); }
+.ins-numlist.is-folded > :not(.ins-numlist-head),
+.ins-numlist.is-folded .ins-numlist-title { display: none; }
+.ins-numlist-items { display: flex; flex-direction: column; gap: 2px; max-block-size: var(--ins-numlist-h); margin: 0; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.ins-numlist-items > li { display: flex; }
+.ins-numlist-item {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+  min-block-size: 36px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--ins-r-sm);
+  background: none;
+  font: inherit;
+  font-size: var(--ins-fs-sm);
+  color: var(--ins-text-2);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--ins-t-pop) var(--ins-ease), color var(--ins-t-pop) var(--ins-ease);
+}
+.ins-numlist-item:hover:not([aria-current]) { background: var(--ins-ctl-bg-hover); }
+.ins-numlist-item[aria-current] { background: var(--ins-tone-brand-bg); color: var(--ins-text-1); }
+.ins-numlist-item:focus-visible { outline-offset: -2px; }
+.ins-numlist-text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ins-numlist-num {
+  --ins-numlist-num: 28px;
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: var(--ins-numlist-num);
+  block-size: var(--ins-numlist-num);
+  border: 1px solid var(--ins-ctl-bd);
+  border-radius: var(--ins-r-sm);
+  background: var(--ins-ctl-bg);
+  font-size: var(--ins-fs-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ins-text-1);
+}
+.ins-numlist-item--done .ins-numlist-num { background: var(--ins-tone-brand-bg); border-color: var(--ins-primary-mid); color: var(--ins-tone-brand); }
+.ins-numlist-item--right .ins-numlist-num { background: var(--ins-tone-ok-bg); border-color: var(--ins-tone-ok-bd); color: var(--ins-tone-ok); }
+.ins-numlist-item--wrong .ins-numlist-num { background: var(--ins-tone-bad-bg); border-color: var(--ins-tone-bad-bd); color: var(--ins-tone-bad); }
+.ins-numlist-item[aria-current] .ins-numlist-num { border-color: var(--ins-primary-mid); box-shadow: inset 0 0 0 1px var(--ins-primary-mid); }
+.ins-numlist-item[aria-current]:not(.ins-numlist-item--done, .ins-numlist-item--right, .ins-numlist-item--wrong) .ins-numlist-num { background: var(--ins-primary-mid); color: var(--ins-on-primary-mid); }
+/* The flag and its halo: physical top right, since a number reads the same both ways; absolutely placed, so the number never moves for them. */
+.ins-numlist-item--flag .ins-numlist-num::before,
+.ins-numlist-item--flag .ins-numlist-num::after { content: ""; position: absolute; pointer-events: none; }
+.ins-numlist-item--flag .ins-numlist-num::before {
+  top: -6px;
+  right: -6px;
+  inline-size: 15px;
+  block-size: 15px;
+  background: var(--ins-surface);
+  -webkit-mask: var(--ins-numlist-halo) center / contain no-repeat;
+          mask: var(--ins-numlist-halo) center / contain no-repeat;
+}
+.ins-numlist-item--flag .ins-numlist-num::after {
+  top: -4px;
+  right: -4px;
+  inline-size: 11px;
+  block-size: 11px;
+  background: var(--ins-tone-warn);
+  -webkit-mask: var(--ins-numlist-flag) center / contain no-repeat;
+          mask: var(--ins-numlist-flag) center / contain no-repeat;
+}
+.ins-numlist-item--flag {
+  --ins-numlist-flag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7'/%3E%3C/svg%3E");
+  --ins-numlist-halo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 32 32' fill='black' stroke='black' stroke-width='17.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7'/%3E%3C/svg%3E");
+}
+.ins-numlist-item--flag[aria-current]:not(.ins-numlist-item--done, .ins-numlist-item--right, .ins-numlist-item--wrong) {
+  --ins-numlist-halo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 32 32' fill='black' stroke='black' stroke-width='13' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7'/%3E%3C/svg%3E");
+}
+.ins-numlist-item--flag[aria-current]:not(.ins-numlist-item--done, .ins-numlist-item--right, .ins-numlist-item--wrong) .ins-numlist-num::before { background: var(--ins-primary-darker); }
+.ins-numlist-item--flag[aria-current]:not(.ins-numlist-item--done, .ins-numlist-item--right, .ins-numlist-item--wrong) .ins-numlist-num::after { background: var(--ins-on-primary-mid); }
+/* The strip: a row of numbers that scrolls sideways, each cell its number alone. */
+.ins-numlist--strip .ins-numlist-head,
+.ins-numlist--strip .ins-numlist-foot,
+.ins-numlist--strip .ins-numlist-text { display: none; }
+.ins-numlist--strip .ins-numlist-items { flex-direction: row; gap: 6px; max-block-size: none; padding: 6px 2px; overflow-x: auto; overflow-y: hidden; }
+.ins-numlist--strip.ins-numlist--wrap .ins-numlist-items { flex-wrap: wrap; overflow-x: visible; }
+.ins-numlist--strip .ins-numlist-item { flex: 0 0 auto; min-block-size: 0; padding: 0; }
+.ins-numlist--strip .ins-numlist-item,
+.ins-numlist--strip .ins-numlist-item[aria-current],
+.ins-numlist--strip .ins-numlist-item:hover { background: none; }
+.ins-numlist--strip .ins-numlist-num { --ins-numlist-num: 40px; }
+.ins-numlist--strip .ins-numlist-item--flag .ins-numlist-num::before { top: 1px; right: 1px; }
+.ins-numlist--strip .ins-numlist-item--flag .ins-numlist-num::after { top: 3px; right: 3px; }
+.ins-numlist--strip .ins-numlist-item:hover .ins-numlist-num { background-image: linear-gradient(rgba(15, 23, 42, .04), rgba(15, 23, 42, .04)); }
+.ins-numlist--strip .ins-numlist-item:active .ins-numlist-num { background-image: linear-gradient(rgba(15, 23, 42, .08), rgba(15, 23, 42, .08)); }
+:root[data-ins-theme="dark"] .ins-numlist--strip .ins-numlist-item:hover .ins-numlist-num { background-image: linear-gradient(rgba(255, 255, 255, .06), rgba(255, 255, 255, .06)); }
+:root[data-ins-theme="dark"] .ins-numlist--strip .ins-numlist-item:active .ins-numlist-num { background-image: linear-gradient(rgba(255, 255, 255, .12), rgba(255, 255, 255, .12)); }
+@media (pointer: coarse) {
+  .ins-numlist-item { min-block-size: var(--ins-field-h); }
+  .ins-numlist--strip .ins-numlist-num { --ins-numlist-num: var(--ins-field-h); }
+}

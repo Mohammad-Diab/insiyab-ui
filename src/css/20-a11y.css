@@ -107,6 +107,7 @@
 [data-ins-fx="off"] .ins-progress-icon[aria-valuenow]::before { animation: none; }
 [data-ins-fx="off"] .ins-progress-icon > *,
 [data-ins-fx="off"] .ins-progress-icon::before { transition: none; }
+[data-ins-fx="off"] .ins-numlist-item { transition: none; }
 /* The toast keeps both animations -- they are what hides it -- and loses only the
    distance they cover. `animation: none` here would strand it on screen for ever. */
 [data-ins-fx="off"] .ins-toast { animation-duration: .001s, .001s; }
