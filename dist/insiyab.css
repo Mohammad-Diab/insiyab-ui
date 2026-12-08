@@ -1218,7 +1218,9 @@ html[data-ins-gutter]:has(dialog:modal) { scrollbar-gutter: stable; }
   align-items: center;
   gap: .625rem;
   min-block-size: 44px;
-  padding: .625rem .75rem;
+  --ins-nudge: 0px;
+  padding-block: .625rem;
+  padding-inline: calc(.75rem + var(--ins-nudge)) calc(.75rem - var(--ins-nudge));
   border-radius: var(--ins-r-md);
   color: var(--ins-text-2);
   font-size: .875rem;
@@ -1228,7 +1230,7 @@ html[data-ins-gutter]:has(dialog:modal) { scrollbar-gutter: stable; }
   overflow: hidden;
   transition: background var(--ins-t-pop) var(--ins-ease),
               color var(--ins-t-pop) var(--ins-ease),
-              transform var(--ins-t-pop) var(--ins-ease),
+              padding var(--ins-t-pop) var(--ins-ease),
               box-shadow var(--ins-t-pop) var(--ins-ease);
 }
 .ins-shell-link .ins-ico,
@@ -1269,10 +1271,8 @@ html[data-ins-gutter]:has(dialog:modal) { scrollbar-gutter: stable; }
 .ins-shell-link:hover { background: var(--ins-glass-inner); color: var(--ins-primary-darker); }
 .ins-shell-link:hover .ins-ico,
 .ins-shell-link:hover svg { color: var(--ins-primary-darker); transform: scale(1.12); }
-/* A directional gesture — it nudges *toward the content* — and a transform has no
-   logical form, so the sign is flipped by hand per direction. */
-[dir="rtl"] .ins-shell-link:hover { transform: translateX(-2px); }
-[dir="ltr"] .ins-shell-link:hover { transform: translateX(2px); }
+/* The content nudges toward the page while the link's box stays put; the current link does not nudge. */
+.ins-shell-link:hover:not(.is-active) { --ins-nudge: 2px; }
 
 .ins-shell-link.is-active {
   background: var(--ins-surface-hover);
@@ -1438,6 +1438,9 @@ html[data-ins-scrollbar="lead"]:has(.ins-topbar) > body {
   box-shadow: var(--ins-sh-md), var(--ins-bevel);
 }
 .ins-island:where(a, button, [role="button"]):active { transform: scale(.97); }
+/* The strip a lifted island leaves under itself still belongs to it, so a pointer resting on its foot does not make it bounce. */
+.ins-island:where(a, button, [role="button"]) { position: relative; }
+.ins-island:where(a, button, [role="button"]):hover::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: -2px; block-size: 2px; }
 
 /* Square variant — one icon, no label. */
 .ins-island--icon {
@@ -1718,6 +1721,95 @@ html[data-ins-scrollbar="lead"]:has(.ins-topbar) > body {
 /* The subtitle is explanatory rather than load-bearing, and truncated to a few words
    it reads as a defect. It goes, rather than growing a sticky bar to two lines. */
 @media (max-width: 34rem) { .ins-shell-sub { display: none; } }
+
+/* --------------------------------------------------------------- bottom navigation */
+/* A phone's main pages at the foot of the screen: equal columns, an icon over its label, the current one on a brand pill that flies to the next choice. */
+:root { --ins-bottomnav-h: 0px; }
+.ins-bottomnav {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1010;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left));
+  border-block-start: 1px solid var(--ins-line);
+  background: var(--ins-glass-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .40), 0 -4px 16px rgba(15, 23, 42, .06);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .ins-bottomnav { backdrop-filter: var(--ins-blur); -webkit-backdrop-filter: var(--ins-blur); }
+}
+:root[data-ins-theme="dark"] .ins-bottomnav { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 -4px 16px rgba(0, 0, 0, .38); }
+/* The rule above, for an OS set to dark — emitted by build.mjs. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-ins-theme="light"]) .ins-bottomnav {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 -4px 16px rgba(0, 0, 0, .38);
+  }
+}
+.ins-bottomnav-item {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-inline-size: 0;
+  min-block-size: 68px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: var(--ins-r-md);
+  background: none;
+  font: inherit;
+  font-size: var(--ins-fs-xs);
+  font-weight: 600;
+  color: var(--ins-text-2);
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--ins-t-pop) var(--ins-ease);
+}
+.ins-bottomnav-ico { display: grid; place-items: center; inline-size: 64px; block-size: 32px; border-radius: 16px; transition: background var(--ins-t-pop) var(--ins-ease); }
+.ins-bottomnav-ico > svg { inline-size: 24px; block-size: 24px; }
+.ins-bottomnav-label { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ins-bottomnav-item:hover { color: var(--ins-primary-darker); }
+:root[data-ins-theme="dark"] .ins-bottomnav-item:hover { color: var(--ins-text-1); }
+/* The rule above, for an OS set to dark — emitted by build.mjs. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-ins-theme="light"]) .ins-bottomnav-item:hover {
+    color: var(--ins-text-1);
+  }
+}
+.ins-bottomnav-item:hover .ins-bottomnav-ico,
+.ins-bottomnav-item:active .ins-bottomnav-ico { background: var(--ins-ctl-bg-hover); }
+.ins-bottomnav-item[aria-current],
+.ins-bottomnav-item[aria-current]:hover { color: var(--ins-tone-brand); }
+.ins-bottomnav-item[aria-current] .ins-bottomnav-ico { background: var(--ins-tone-brand-bg); }
+.ins-bottomnav-item:focus-visible { outline-offset: -4px; }
+.ins-bottomnav-badge {
+  position: absolute;
+  inset-block-start: 6px;
+  left: calc(50% + 3px);
+  box-sizing: border-box;
+  min-inline-size: 16px;
+  block-size: 16px;
+  padding-inline: 4px;
+  border-radius: 8px;
+  background: #DC2626;
+  box-shadow: 0 0 0 1.5px var(--ins-surface);
+  color: #fff;
+  font-family: var(--ins-font-body-en);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  direction: ltr;
+}
+[dir="rtl"] .ins-bottomnav-badge { left: auto; right: calc(50% + 3px); }
+.ins-bottomnav-item > .ins-dot { inset-block-start: 10px; inset-inline-start: calc(50% + 6px); inset-inline-end: auto; }
+.ins-bottomnav-flight { position: absolute; z-index: 0; border-radius: 16px; background: var(--ins-tone-brand-bg); pointer-events: none; }
+.ins-bottomnav-moving .ins-bottomnav-item[aria-current] .ins-bottomnav-ico { background: none; }
 
 /* ==========================================================================
    Insiyab · layout
@@ -3581,6 +3673,25 @@ html[dir="ltr"] .ins-table-wrap--pin .ins-table :is(th, td):first-child { positi
 /* The lift, for a button that is the page's one action rather than one of five. */
 .ins-btn--lift:hover:not(:disabled) { transform: translateY(-2px); }
 
+/* A busy button (aria-busy="true"): presses wait, its leading icon turns into a spinner of the same box, or a spinner turns over its faded words. */
+.ins-btn[aria-busy="true"] { cursor: progress; opacity: .75; }
+.ins-btn[aria-busy="true"] > [data-ins-busy-icon] { display: none; }
+.ins-btn[aria-busy="true"]:hover svg,
+.ins-btn[aria-busy="true"]:hover .ins-ico { transform: none; }
+.ins-btn-spin {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  inline-size: 1em;
+  block-size: 1em;
+  border: 2px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-block-start-color: currentColor;
+  border-radius: 50%;
+  animation: ins-spin .7s linear infinite, ins-fade-in var(--ins-t-pop) var(--ins-ease);
+}
+.ins-btn-spin--over { position: absolute; inset: 0; margin: auto; }
+.ins-btn[aria-busy="true"]:has(> .ins-btn-spin--over) { -webkit-text-fill-color: transparent; }
+.ins-btn[aria-busy="true"]:has(> .ins-btn-spin--over) > :not(.ins-btn-spin) { opacity: 0; }
+
 /* ------------------------------------------------------------------ sizes */
 .ins-btn--sm {
   min-block-size: var(--ins-ctl-sm-h);
@@ -3681,6 +3792,27 @@ html[dir="ltr"] .ins-table-wrap--pin .ins-table :is(th, td):first-child { positi
 .ins-btn--ghost-success::before,
 .ins-btn--ghost-warning::before,
 .ins-btn--ghost-info::before { background: var(--ins-shimmer-dark); }
+
+/* A floating action button: round, its look's fill, a drop that lifts it, fixed at the end of the screen's foot above the safe area and a visible bottom nav. */
+.ins-btn--fab {
+  position: fixed;
+  z-index: 1030;
+  inset-block-end: calc(1rem + max(env(safe-area-inset-bottom), var(--ins-bottomnav-h)));
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  inline-size: 56px;
+  block-size: 56px;
+  min-block-size: 0;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, .18), 0 2px 4px rgba(15, 23, 42, .12);
+}
+[dir="rtl"] .ins-btn--fab { inset-inline-end: max(1rem, env(safe-area-inset-left)); }
+/* The shell's content leaves the floating button's room at its foot, so the button never covers the last item. */
+:root:has(.ins-btn--fab:not([hidden])) .ins-shell-main { padding-block-end: calc(56px + 2rem); }
+.ins-btn--fab.ins-btn--sm { inline-size: 44px; block-size: 44px; }
+.ins-btn--fab > :is(svg, .ins-ico) { inline-size: 24px; block-size: 24px; }
+.ins-btn--fab.ins-btn--extended { inline-size: auto; min-inline-size: 56px; gap: 8px; padding-inline: 16px 20px; border-radius: var(--ins-r-pill); }
+[dir] .ins-btn--fab:not(.ins-btn--extended):hover:not(:disabled) :is(svg, .ins-ico) { transform: scale(1.1); }
 
 /* ---------------------------------------------------------------- the bare one */
 /* An action that is a word, not an object. No fill in any state, and no ring box
@@ -4342,6 +4474,10 @@ html[dir="ltr"] .ins-table-wrap--pin .ins-table :is(th, td):first-child { positi
                                 filter var(--ins-t-pop) var(--ins-ease); }
 .ins-switch:hover .ins-switch-track { border-color: rgba(var(--ins-primary-rgb), .40); }
 .ins-switch:hover > input:checked + .ins-switch-track { filter: brightness(1.08); }
+/* A switch whose "on" is destructive: the fill, its glow, the hover edge and the focus ring take the bad tone. */
+.ins-switch--danger > input:checked + .ins-switch-track { background: var(--ins-tone-bad); box-shadow: var(--ins-glow-bad), inset 0 1px 0 rgba(255, 255, 255, .20); }
+.ins-switch--danger:hover .ins-switch-track { border-color: color-mix(in srgb, var(--ins-tone-bad) 40%, transparent); }
+.ins-switch--danger > input:focus-visible + .ins-switch-track { outline-color: color-mix(in srgb, var(--ins-tone-bad) 45%, transparent); }
 
 /* A newly selected segment pops in on the overshoot curve. The class is toggled by
    the script, so the animation replays on every selection -- which is the point: the
@@ -4551,7 +4687,8 @@ html[dir="ltr"] .ins-table-wrap--pin .ins-table :is(th, td):first-child { positi
    script does that for you — or a screen reader hears the red border and nothing
    else. */
 .ins-error,
-.ins-success {
+.ins-success,
+.ins-warning {
   display: flex;
   align-items: flex-start;
   gap: .375rem;
@@ -4562,8 +4699,10 @@ html[dir="ltr"] .ins-table-wrap--pin .ins-table :is(th, td):first-child { positi
 }
 .ins-error { color: var(--ins-tone-bad); }
 .ins-success { color: var(--ins-tone-ok); }
+.ins-warning { color: var(--ins-tone-warn); }
 .ins-error::before,
-.ins-success::before {
+.ins-success::before,
+.ins-warning::before {
   content: "";
   flex: 0 0 auto;
   inline-size: .9375rem;
@@ -4579,8 +4718,12 @@ html[dir="ltr"] .ins-table-wrap--pin .ins-table :is(th, td):first-child { positi
 .ins-success {
   --ins-field-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12.5 2.5 2.5L16 9.5'/%3E%3C/svg%3E");
 }
+.ins-warning {
+  --ins-field-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 9v4m0 4h.01M10.3 3.9 2.4 17.1A2 2 0 0 0 4.1 20h15.8a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0Z'/%3E%3C/svg%3E");
+}
 .ins-error:empty,
-.ins-success:empty { display: none; }
+.ins-success:empty,
+.ins-warning:empty { display: none; }
 
 /* Client-side validation, opted into with `data-ins-validate` on the form: each
    message waits until its field is actually invalid. Without the attribute a
@@ -4849,6 +4992,53 @@ form[data-ins-validate] .ins-field:not(:has(:user-invalid, [data-ins-reported]:i
 .ins-tile:has(> input:checked) .ins-tile-title { color: var(--ins-tone-brand); }
 .ins-tile:has(> input:focus-visible) { outline: 2px solid var(--ins-tone-brand-soft); outline-offset: 2px; }
 .ins-tile:has(> input:disabled) { opacity: .5; cursor: not-allowed; }
+/* A judged choice: its verdict's tone and a tick or cross at the end; locked, it keeps full ink beside the dimmed others. */
+.ins-tile--ok {
+  --ins-tile-tone: var(--ins-tone-ok);
+  --ins-tile-tone-bg: var(--ins-tone-ok-bg);
+  --ins-tile-tone-bd: var(--ins-tone-ok-bd);
+  --ins-tile-verdict: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 4.5 6.75 12.75 3 9'/%3E%3C/svg%3E");
+}
+.ins-tile--bad {
+  --ins-tile-tone: var(--ins-tone-bad);
+  --ins-tile-tone-bg: var(--ins-tone-bad-bg);
+  --ins-tile-tone-bd: var(--ins-tone-bad-bd);
+  --ins-tile-verdict: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.5 4.5 4.5 13.5M4.5 4.5l9 9'/%3E%3C/svg%3E");
+}
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad),
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad):hover,
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad):has(> input:checked) {
+  padding-inline-end: 2.75rem;
+  border-color: var(--ins-tile-tone);
+  background: var(--ins-tile-tone-bg);
+}
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad):has(> input:checked) { box-shadow: inset 0 0 0 1px var(--ins-tile-tone); }
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad)::before { border-color: var(--ins-tile-tone); }
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad):has(> input:checked)::before { border-color: transparent; background: var(--ins-tile-tone); }
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad) .ins-tile-title,
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad):has(> input:checked) .ins-tile-title { color: var(--ins-tile-tone); }
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad):has(> input:focus-visible) { outline-color: var(--ins-tile-tone-bd); }
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad):has(> input:disabled) { opacity: 1; cursor: default; }
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad) > input + *::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 1rem;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin-block: auto;
+  background: var(--ins-tile-tone);
+  -webkit-mask: var(--ins-tile-verdict) center / contain no-repeat;
+          mask: var(--ins-tile-verdict) center / contain no-repeat;
+}
+/* Less room around the words and the mark, never under a finger's 48px row. */
+.ins-tile--dense { min-block-size: 3rem; padding-block: .6875rem; padding-inline: 2.5rem .875rem; }
+.ins-tile--dense::before,
+.ins-tile--dense::after { inset-block-start: .9375rem; inset-inline-start: .75rem; }
+.ins-tile--dense:is(.ins-tile--ok, .ins-tile--bad),
+.ins-tile--dense:is(.ins-tile--ok, .ins-tile--bad):hover,
+.ins-tile--dense:is(.ins-tile--ok, .ins-tile--bad):has(> input:checked) { padding-inline-end: 2.5rem; }
+.ins-tile--dense:is(.ins-tile--ok, .ins-tile--bad) > input + *::after { inset-inline-end: .75rem; }
 
 /* --------------------------------------------------------------- autocomplete */
 /* A text field that suggests from a list it carries:
@@ -5336,6 +5526,8 @@ html[dir] .ins-matrix--cards tbody tr > th:first-child { border-radius: var(--in
                         box-shadow var(--ins-t-pop) var(--ins-ease); }
 :where(a, button).ins-pill:hover { transform: translateY(-1px); box-shadow: var(--ins-sh-sm); }
 :where(a, button).ins-pill:active { transform: scale(.96); }
+:where(a, button).ins-pill { position: relative; }
+:where(a, button).ins-pill:hover::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: -2px; block-size: 2px; }
 
 /* The dot grows with the lift, on the same pressable pills only. It used to grow on
    every pill, on the theory that a dot says nothing about pressing; but anything
@@ -5443,6 +5635,22 @@ html[dir] .ins-matrix--cards tbody tr > th:first-child { border-radius: var(--in
 }
 .ins-chip-x:hover { background: var(--ins-tone-bad-bg); color: var(--ins-tone-bad); }
 .ins-chip-x:focus-visible { outline: 0; box-shadow: var(--ins-focus-ring); }
+
+/* The new-item dot (data-ins-dot): at the element's top end corner, over it, so it never changes its size or takes a press. */
+:where([data-ins-dot]) { position: relative; }
+.ins-dot {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: #DC2626;
+  box-shadow: 0 0 0 1.5px var(--ins-wash-1);
+  pointer-events: none;
+  animation: ins-pop var(--ins-t-pop) var(--ins-ease-spring);
+}
 
 /* ==========================================================================
    Insiyab · feedback
@@ -5764,6 +5972,92 @@ html[dir] .ins-matrix--cards tbody tr > th:first-child { border-radius: var(--in
           mask: radial-gradient(farthest-side, transparent calc(100% - .375rem), #000 calc(100% - .375rem + .5px));
 }
 .ins-ring--lg { --ins-ring: var(--ins-size, 5rem); font-size: var(--ins-fs-lg); }
+
+/* An icon with work running for it (aria-busy="true"): it shrinks inside a thin ring 4px outside its box that fills to aria-valuenow and keeps turning, or turns a short arc while no share is known. */
+@property --ins-progress-icon-v { syntax: '<number>'; inherits: false; initial-value: 0; }
+.ins-progress-icon {
+  --ins-value: 0;
+  --ins-progress-icon-size: var(--ins-size, 1.5rem);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+.ins-progress-icon > svg { inline-size: var(--ins-progress-icon-size); block-size: var(--ins-progress-icon-size); }
+.ins-progress-icon > * { transition: scale .28s var(--ins-ease); }
+.ins-progress-icon[aria-busy="true"] > * { scale: .6; }
+.ins-progress-icon::before {
+  --ins-progress-icon-v: max(12, var(--ins-value));
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: conic-gradient(var(--ins-primary-mid) calc(var(--ins-progress-icon-v) * 1%), var(--ins-ctl-bg-hover) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px + .5px));
+          mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px + .5px));
+  opacity: 0;
+  scale: .8;
+  pointer-events: none;
+  transition: opacity .28s var(--ins-ease), scale .28s var(--ins-ease), --ins-progress-icon-v .3s cubic-bezier(.4, 0, .2, 1);
+}
+.ins-progress-icon[aria-busy="true"]::before { opacity: 1; scale: 1; animation: ins-spin 1.6s linear infinite; }
+.ins-progress-icon[aria-busy="true"]:not([aria-valuenow])::before { --ins-progress-icon-v: 25; animation-duration: .7s; }
+
+/* A whole in parts, as a storage bar: the script draws the bar from the legend's parts, each as long as its share and 2px from the next. */
+.ins-meter {
+  --ins-meter-ok: #15893F;
+  --ins-meter-info: #2563EB;
+  --ins-meter-warn: #D97706;
+  --ins-meter-bad: #DC2626;
+  --ins-meter-brand: var(--ins-primary-dark);
+  --ins-meter-mute: #737D8C;
+  --ins-meter-h: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+:root[data-ins-theme="dark"] .ins-meter {
+  --ins-meter-ok: #8EF0B4;
+  --ins-meter-info: #60A5FA;
+  --ins-meter-warn: #FBBF24;
+  --ins-meter-bad: #F87171;
+  --ins-meter-brand: color-mix(in srgb, var(--ins-primary-mid) 80%, transparent);
+  --ins-meter-mute: #DDE3EB;
+}
+/* The rule above, for an OS set to dark — emitted by build.mjs. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-ins-theme="light"]) .ins-meter {
+    --ins-meter-ok: #8EF0B4;
+    --ins-meter-info: #60A5FA;
+    --ins-meter-warn: #FBBF24;
+    --ins-meter-bad: #F87171;
+    --ins-meter-brand: color-mix(in srgb, var(--ins-primary-mid) 80%, transparent);
+    --ins-meter-mute: #DDE3EB;
+  }
+}
+.ins-meter--lg { --ins-meter-h: 12px; }
+.ins-meter-bar {
+  display: flex;
+  gap: 2px;
+  block-size: var(--ins-meter-h);
+  border-radius: var(--ins-r-pill);
+  background: var(--ins-ctl-bg-hover);
+  overflow: hidden;
+}
+.ins-meter-piece { --ins-meter-share: 1; --ins-meter-c: var(--ins-primary-mid); flex: var(--ins-meter-share) 1 0; min-inline-size: 0; background: var(--ins-meter-c); }
+.ins-meter-piece--rest { background: transparent; }
+.ins-meter-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font-size: var(--ins-fs-sm); }
+.ins-meter-part { --ins-meter-c: var(--ins-primary-mid); display: inline-flex; align-items: center; gap: 6px; color: var(--ins-text-2); white-space: nowrap; }
+.ins-meter-part::before { content: ""; flex: 0 0 auto; inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--ins-meter-c); }
+.ins-meter-part[hidden] { display: none; }
+.ins-meter-figure { font-weight: 700; color: var(--ins-text-1); font-variant-numeric: tabular-nums; unicode-bidi: plaintext; }
+.ins-meter-part--ok { --ins-meter-c: var(--ins-meter-ok); }
+.ins-meter-part--info { --ins-meter-c: var(--ins-meter-info); }
+.ins-meter-part--warn { --ins-meter-c: var(--ins-meter-warn); }
+.ins-meter-part--bad { --ins-meter-c: var(--ins-meter-bad); }
+.ins-meter-part--brand { --ins-meter-c: var(--ins-meter-brand); }
+.ins-meter-part--mute { --ins-meter-c: var(--ins-meter-mute); }
 
 /* --------------------------------------------------------------- spinner */
 /* A ring of the brand tint with one quadrant in the brand colour. `infinite` is
@@ -6194,7 +6488,9 @@ dialog[open][data-ins-under]::backdrop { opacity: 0; transition-duration: var(--
   align-items: center;
   gap: .5rem;
   inline-size: 100%;
-  padding: .5rem .75rem;
+  --ins-nudge: 0px;
+  padding-block: .5rem;
+  padding-inline: calc(.75rem + var(--ins-nudge)) calc(.75rem - var(--ins-nudge));
   border: 0;
   background: none;
   border-radius: var(--ins-r-xs);
@@ -6284,14 +6580,11 @@ dialog[open][data-ins-under]::backdrop { opacity: 0; transition-duration: var(--
 .ins-pop--end[data-ins-flip~="inline"] > .ins-pop-body { inset-inline-end: auto; inset-inline-start: 0; }
 
 /* --------------------------------------------------------------- motion */
-/* A menu item indents toward the content on hover -- the same directional nudge the
-   sidebar's links make, so a list of destinations gestures the same way wherever it
-   turns up. The sign is flipped by hand, as every transform in this library is. */
+/* A menu row's content steps toward the end on hover while the row itself stays put, so a resting pointer never loses it. */
 .ins-pop-item { transition: background var(--ins-t-pop) var(--ins-ease),
                             color var(--ins-t-pop) var(--ins-ease),
-                            transform var(--ins-t-pop) var(--ins-ease); }
-[dir="ltr"] .ins-pop-item:hover { transform: translateX(3px); }
-[dir="rtl"] .ins-pop-item:hover { transform: translateX(-3px); }
+                            padding var(--ins-t-pop) var(--ins-ease); }
+.ins-pop-item:hover { --ins-nudge: 3px; }
 
 /* The items arrive just after the body does, so the menu opens and then fills rather
    than appearing whole -- which is most of what makes a 120ms popover feel
@@ -7428,6 +7721,127 @@ html[dir="ltr"] .ins-page-title {
 :root[data-ins-js] .ins-wizard:not([data-ins-last]) .ins-wizard-finish,
 :root[data-ins-js] .ins-wizard[data-ins-last] [data-ins-wizard="next"] { display: none; }
 :root[data-ins-js] .ins-wizard[data-ins-first] [data-ins-wizard="prev"] { visibility: hidden; }
+/* --------------------------------------------------------------- numbered list */
+/* Numbered items to move between, each showing where it stands: a side list that folds, or a strip (--strip, wrapping with --wrap). */
+.ins-numlist { --ins-numlist-h: var(--ins-height, 24rem); display: flex; flex-direction: column; gap: 8px; min-inline-size: 0; }
+.ins-numlist-head { display: flex; align-items: center; gap: 8px; }
+.ins-numlist-title { flex: 1 1 auto; min-inline-size: 0; font-weight: 700; color: var(--ins-text-1); }
+.ins-numlist-fold { --ins-numlist-fold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM9 3v18M16 15l-3-3 3-3'/%3E%3C/svg%3E"); margin-inline-start: auto; }
+.ins-numlist-fold[aria-expanded="false"] { --ins-numlist-fold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM9 3v18M14 9l3 3-3 3'/%3E%3C/svg%3E"); }
+.ins-numlist-fold-ico { display: block; inline-size: 1.125rem; block-size: 1.125rem; background: currentColor; -webkit-mask: var(--ins-numlist-fold) center / contain no-repeat; mask: var(--ins-numlist-fold) center / contain no-repeat; }
+[dir="rtl"] .ins-numlist-fold-ico { transform: scaleX(-1); }
+.ins-numlist.is-folded > :not(.ins-numlist-head),
+.ins-numlist.is-folded .ins-numlist-title { display: none; }
+.ins-numlist-items { display: flex; flex-direction: column; gap: 2px; max-block-size: var(--ins-numlist-h); margin: 0; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.ins-numlist-items > li { display: flex; }
+.ins-numlist-item {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+  min-block-size: 36px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--ins-r-sm);
+  background: none;
+  font: inherit;
+  font-size: var(--ins-fs-sm);
+  color: var(--ins-text-2);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--ins-t-pop) var(--ins-ease), color var(--ins-t-pop) var(--ins-ease);
+}
+.ins-numlist-item:hover:not([aria-current]) { background: var(--ins-ctl-bg-hover); }
+.ins-numlist-item[aria-current] { background: var(--ins-tone-brand-bg); color: var(--ins-text-1); }
+.ins-numlist-item:focus-visible { outline-offset: -2px; }
+.ins-numlist-text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ins-numlist-num {
+  --ins-numlist-num: 28px;
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: var(--ins-numlist-num);
+  block-size: var(--ins-numlist-num);
+  border: 1px solid var(--ins-ctl-bd);
+  border-radius: var(--ins-r-sm);
+  background: var(--ins-ctl-bg);
+  font-size: var(--ins-fs-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ins-text-1);
+}
+.ins-numlist-item--done .ins-numlist-num { background: var(--ins-tone-brand-bg); border-color: var(--ins-primary-mid); color: var(--ins-tone-brand); }
+.ins-numlist-item--right .ins-numlist-num { background: var(--ins-tone-ok-bg); border-color: var(--ins-tone-ok-bd); color: var(--ins-tone-ok); }
+.ins-numlist-item--wrong .ins-numlist-num { background: var(--ins-tone-bad-bg); border-color: var(--ins-tone-bad-bd); color: var(--ins-tone-bad); }
+.ins-numlist-item[aria-current] .ins-numlist-num { border-color: var(--ins-primary-mid); box-shadow: inset 0 0 0 1px var(--ins-primary-mid); }
+.ins-numlist-item[aria-current]:not(.ins-numlist-item--done, .ins-numlist-item--right, .ins-numlist-item--wrong) .ins-numlist-num { background: var(--ins-primary-mid); color: var(--ins-on-primary-mid); }
+/* The flag and its halo: physical top right, since a number reads the same both ways; absolutely placed, so the number never moves for them. */
+.ins-numlist-item--flag .ins-numlist-num::before,
+.ins-numlist-item--flag .ins-numlist-num::after { content: ""; position: absolute; pointer-events: none; }
+.ins-numlist-item--flag .ins-numlist-num::before {
+  top: -6px;
+  right: -6px;
+  inline-size: 15px;
+  block-size: 15px;
+  background: var(--ins-surface);
+  -webkit-mask: var(--ins-numlist-halo) center / contain no-repeat;
+          mask: var(--ins-numlist-halo) center / contain no-repeat;
+}
+.ins-numlist-item--flag .ins-numlist-num::after {
+  top: -4px;
+  right: -4px;
+  inline-size: 11px;
+  block-size: 11px;
+  background: var(--ins-tone-warn);
+  -webkit-mask: var(--ins-numlist-flag) center / contain no-repeat;
+          mask: var(--ins-numlist-flag) center / contain no-repeat;
+}
+.ins-numlist-item--flag {
+  --ins-numlist-flag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7'/%3E%3C/svg%3E");
+  --ins-numlist-halo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 32 32' fill='black' stroke='black' stroke-width='17.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7'/%3E%3C/svg%3E");
+}
+.ins-numlist-item--flag[aria-current]:not(.ins-numlist-item--done, .ins-numlist-item--right, .ins-numlist-item--wrong) {
+  --ins-numlist-halo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 32 32' fill='black' stroke='black' stroke-width='13' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7'/%3E%3C/svg%3E");
+}
+.ins-numlist-item--flag[aria-current]:not(.ins-numlist-item--done, .ins-numlist-item--right, .ins-numlist-item--wrong) .ins-numlist-num::before { background: var(--ins-primary-darker); }
+.ins-numlist-item--flag[aria-current]:not(.ins-numlist-item--done, .ins-numlist-item--right, .ins-numlist-item--wrong) .ins-numlist-num::after { background: var(--ins-on-primary-mid); }
+/* The strip: a row of numbers that scrolls sideways, each cell its number alone. */
+.ins-numlist--strip .ins-numlist-head,
+.ins-numlist--strip .ins-numlist-foot,
+.ins-numlist--strip .ins-numlist-text { display: none; }
+.ins-numlist--strip .ins-numlist-items { flex-direction: row; gap: 6px; max-block-size: none; padding: 6px 2px; overflow-x: auto; overflow-y: hidden; }
+.ins-numlist--strip.ins-numlist--wrap .ins-numlist-items { flex-wrap: wrap; overflow-x: visible; }
+.ins-numlist--strip .ins-numlist-item { flex: 0 0 auto; min-block-size: 0; padding: 0; }
+.ins-numlist--strip .ins-numlist-item,
+.ins-numlist--strip .ins-numlist-item[aria-current],
+.ins-numlist--strip .ins-numlist-item:hover { background: none; }
+.ins-numlist--strip .ins-numlist-num { --ins-numlist-num: 40px; }
+.ins-numlist--strip .ins-numlist-item--flag .ins-numlist-num::before { top: 1px; right: 1px; }
+.ins-numlist--strip .ins-numlist-item--flag .ins-numlist-num::after { top: 3px; right: 3px; }
+.ins-numlist--strip .ins-numlist-item:hover .ins-numlist-num { background-image: linear-gradient(rgba(15, 23, 42, .04), rgba(15, 23, 42, .04)); }
+.ins-numlist--strip .ins-numlist-item:active .ins-numlist-num { background-image: linear-gradient(rgba(15, 23, 42, .08), rgba(15, 23, 42, .08)); }
+:root[data-ins-theme="dark"] .ins-numlist--strip .ins-numlist-item:hover .ins-numlist-num { background-image: linear-gradient(rgba(255, 255, 255, .06), rgba(255, 255, 255, .06)); }
+/* The rule above, for an OS set to dark — emitted by build.mjs. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-ins-theme="light"]) .ins-numlist--strip .ins-numlist-item:hover .ins-numlist-num {
+    background-image: linear-gradient(rgba(255, 255, 255, .06), rgba(255, 255, 255, .06));
+  }
+}
+:root[data-ins-theme="dark"] .ins-numlist--strip .ins-numlist-item:active .ins-numlist-num { background-image: linear-gradient(rgba(255, 255, 255, .12), rgba(255, 255, 255, .12)); }
+/* The rule above, for an OS set to dark — emitted by build.mjs. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-ins-theme="light"]) .ins-numlist--strip .ins-numlist-item:active .ins-numlist-num {
+    background-image: linear-gradient(rgba(255, 255, 255, .12), rgba(255, 255, 255, .12));
+  }
+}
+@media (pointer: coarse) {
+  .ins-numlist-item { min-block-size: var(--ins-field-h); }
+  .ins-numlist--strip .ins-numlist-num { --ins-numlist-num: var(--ins-field-h); }
+}
 
 /* ==========================================================================
    Insiyab · motion
@@ -7546,6 +7960,10 @@ html[dir="ltr"] .ins-page-title {
 }
 :where(a, button, [role="button"], .ins-hoverable).ins-card:active,
 .ins-hoverable:active { transform: translateY(0) scale(.995); }
+/* The strip a lifted card leaves under itself still belongs to it, so a pointer resting on its bottom edge does not make it bounce. */
+:where(a, button, [role="button"]).ins-stat { position: relative; }
+:where(a, button, [role="button"], .ins-hoverable).ins-card:hover::after,
+:where(a, button, [role="button"]).ins-stat:hover::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: -3px; block-size: 3px; }
 
 /* ------------------------------------------------------------ theme sweep */
 /* Light to dark across the entire page, not just on the control.
@@ -7957,7 +8375,7 @@ html[dir="ltr"] .ins-page-title {
   [data-ins-size] { --ins-size: attr(data-ins-size type(<length>)); }
   [data-ins-height] { --ins-height: attr(data-ins-height type(<length>)); }
   [data-ins-col] { --ins-col: attr(data-ins-col type(<length>)); }
-  .ins-ring[aria-valuenow] {
+  :is(.ins-ring, .ins-progress-icon)[aria-valuenow] {
     --ins-value: calc((attr(aria-valuenow type(<number>), 0) - attr(aria-valuemin type(<number>), 0)) * 100 / (attr(aria-valuemax type(<number>), 100) - attr(aria-valuemin type(<number>), 0)));
   }
 }
@@ -8025,7 +8443,7 @@ html[dir="ltr"] .ins-page-title {
    nothing can ever be a descendant of, so the rule never matched and the scrolled
    bar kept its blur with effects off. */
 [data-ins-fx="off"] :is(.ins-glass, .ins-card, .ins-panel, .ins-toast, .ins-pop-body,
-                         .ins-island, .ins-shell-side, .ins-navbar, .ins-bulkbar,
+                         .ins-island, .ins-shell-side, .ins-navbar, .ins-bulkbar, .ins-bottomnav,
                          .ins-table-wrap--sticky th, .ins-table-wrap--pin td),
 :root[data-ins-fx="off"][data-ins-scrolled] .ins-topbar::before,
 [data-ins-fx="off"] .ins-dialog::backdrop,
@@ -8059,7 +8477,7 @@ html[dir="ltr"] .ins-page-title {
                          .ins-seg > .is-active, .ins-shell-scrim,
                          .ins-tabpanel, .ins-navbar-menu, .ins-wizard-panel,
                          .ins-combo-list, .ins-progress, .ins-bulkbar,
-                         .ins-anim-rise, .ins-anim-pop, .ins-anim-slide) { animation: none; }
+                         .ins-anim-rise, .ins-anim-pop, .ins-anim-slide, .ins-dot) { animation: none; }
 [data-ins-fx="off"] .ins-skel { animation: none; background: var(--ins-skel-base); }
 /* The script already skips the transition with effects off; this covers a page that
    turns them off while one is running. */
@@ -8067,7 +8485,12 @@ html[dir="ltr"] .ins-page-title {
 [data-ins-fx="off"].ins-theme-sweep::view-transition-old(root) { animation: none; }
 /* The spinner keeps spinning -- it is the one thing whose animation IS its meaning.
    It loses only the fade it arrives on. */
-[data-ins-fx="off"] .ins-spinner { animation: ins-spin .7s linear infinite; }
+[data-ins-fx="off"] :is(.ins-spinner, .ins-btn-spin) { animation: ins-spin .7s linear infinite; }
+[data-ins-fx="off"] .ins-progress-icon[aria-valuenow]::before { animation: none; }
+[data-ins-fx="off"] .ins-progress-icon > *,
+[data-ins-fx="off"] .ins-progress-icon::before { transition: none; }
+[data-ins-fx="off"] .ins-numlist-item { transition: none; }
+[data-ins-fx="off"] :is(.ins-bottomnav-item, .ins-bottomnav-ico) { transition: none; }
 /* The toast keeps both animations -- they are what hides it -- and loses only the
    distance they cover. `animation: none` here would strand it on screen for ever. */
 [data-ins-fx="off"] .ins-toast { animation-duration: .001s, .001s; }
@@ -8079,13 +8502,14 @@ html[dir="ltr"] .ins-page-title {
                          .ins-input:focus, .ins-select:focus, .ins-textarea:focus,
                          .ins-card:hover, .ins-stat:hover, .ins-hoverable:hover,
                          .ins-island:hover, .ins-pill:hover, .ins-avatar:hover,
-                         .ins-shell-link:hover, .ins-pop-item:hover,
                          .ins-dialog-x:hover, .ins-close:hover, .ins-input-group:focus-within,
                          .ins-spin:active),
 [data-ins-fx="off"] :is(.ins-stat, .ins-panel-head, .ins-btn, .ins-search,
                          .ins-shell-brand, .ins-pill):hover :is(.ins-stat-ico,
                          .ins-panel-ico, svg, .ins-ico, .ins-shell-mark,
                          .ins-pill-dot, .ins-search-ico) { transform: none; }
+[data-ins-fx="off"] :is(.ins-shell-link, .ins-pop-item):hover { --ins-nudge: 0px; }
+[data-ins-fx="off"] .ins-btn--fab:not(.ins-btn--extended):hover:not(:disabled) :is(svg, .ins-ico) { transform: none; }
 /* Scrolling jumps again. The class may sit on <html> itself, which is also where
    the switch is, or on a scroller further down. */
 [data-ins-fx="off"].ins-scroll-smooth,

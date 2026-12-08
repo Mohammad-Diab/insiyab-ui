@@ -93,6 +93,7 @@
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
   <symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9Z"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></symbol>
@@ -140,6 +141,7 @@
 
       <div class="ins-shell-group">التخطيط</div>
       <a class="ins-shell-link" href="shell.html" data-keywords="App shell شريط جانبي من زجاج، وشريط علوي من جزر عائمة، وهذه الصفحة نفسها مبنية بهما."><svg class="ico" aria-hidden="true"><use href="#i-layout"/></svg>هيكل التطبيق</a>
+      <a class="ins-shell-link" href="bottomnav.html" data-keywords="Bottom navigation أقسام التطبيق الرئيسية في أسفل شاشة الهاتف، تحت الإبهام: أيقونة فوق اسمها، وكبسولة بلون العلامة تنتقل إلى ما تختاره."><svg class="ico" aria-hidden="true"><use href="#i-layout"/></svg>شريط التنقل السفلي<span class="ins-shell-link-badge">جديد</span></a>
       <a class="ins-shell-link" href="grid.html" data-keywords="Grid أعمدة تنطوي وحدها كلما ضاقت الشاشة، فلا تحتاج كلاسًا لكل مقاس."><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg>الشبكة</a>
       <a class="ins-shell-link" href="spacing.html" data-keywords="Spacing &amp; page layout للصفحة تخطيطان: تطبيق يملأ عرضها، وعمود يتوسطها. وللمسافات سلم واحد خطوته 4 بكسل، يتبع اتجاه الصفحة."><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg>المسافات والترتيب</a>
       <a class="ins-shell-link" href="split.html" data-keywords="Split view لوحان يتقاسمان العرض بخط تسحبه: مستند بجانب نموذجه، أو قائمة بجانب ما تفتحه منها."><svg class="ico" aria-hidden="true"><use href="#i-sidebar"/></svg>العرض المقسوم</a>
@@ -180,6 +182,7 @@
       <a class="ins-shell-link" href="comments.html" data-keywords="Comments &amp; messages كلام الناس في سلسلة: تعليق على سجل وردود عليه، أو رسائل محادثة."><svg class="ico" aria-hidden="true"><use href="#i-inbox"/></svg>التعليقات والرسائل</a>
       <a class="ins-shell-link" href="dropdown.html" data-keywords="Dropdowns قائمة منسدلة (dropdown) على عنصر details، تتنقل فيها بالأسهم وتغلقها بـ Esc، وفيها عناصر يمكن تحديدها."><svg class="ico" aria-hidden="true"><use href="#i-menu-down"/></svg>القوائم المنسدلة</a>
       <a class="ins-shell-link" href="steps.html" data-keywords="Steps &amp; wizard المعالج (Wizard) نموذج مقسم إلى خطوات، لا يغادر خطوة حتى يتحقق منها."><svg class="ico" aria-hidden="true"><use href="#i-steps"/></svg>الخطوات والمعالج</a>
+      <a class="ins-shell-link" href="numlist.html" data-keywords="Numbered list بنود مرقمة تنتقل بينها، يبين كل رقم حال بنده: الحالي، وما أُنجز، وما حُكم عليه بالصواب أو الخطأ، وما عُلّم للرجوع إليه."><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>البنود المرقمة<span class="ins-shell-link-badge">جديد</span></a>
       <a class="ins-shell-link" href="pagination.html" data-keywords="Pagination روابط صفحات حقيقية، وأسهمها تتبع اتجاه النص."><svg class="ico" aria-hidden="true"><use href="#i-pages"/></svg>ترقيم الصفحات</a>
       <a class="ins-shell-link" href="page-head.html" data-keywords="Page header &amp; breadcrumb عنوان الصفحة وسطر تحته وإجراءاتها، ومسار التنقل (breadcrumb) فوقها."><svg class="ico" aria-hidden="true"><use href="#i-route"/></svg>رأس الصفحة والمسار</a>
 
@@ -193,6 +196,8 @@
       <a class="ins-shell-link" href="phone.html" data-keywords="Phone number حقل الهاتف بدولته: يُكتب الرقم كما يكتبه أهل بلده، ويصل إلى الخادم بصيغة E.164 الدولية."><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>رقم الهاتف</a>
       <a class="ins-shell-link site-adv" href="birthdate.html" data-keywords="Birth date يكتبه صاحبه كما يقوله، أو يختاره بإصبعه: حقل لتاريخ الميلاد لا يقبل تاريخًا مستحيلًا، ويصل إلى الخادم بصيغة ISO."><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>تاريخ الميلاد</a>
       <a class="ins-shell-link" href="file.html" data-keywords="File upload اسحب الملفات إلى منطقة الإفلات فتظهر في قائمة، وتبقى في حقلها الحقيقي فتُرسل مع النموذج كما هي."><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg>رفع الملفات</a>
+      <a class="ins-shell-link" href="picture.html" data-keywords="Picture viewer zoom صورة في نافذة حوار تكبرها بعجلة الفأرة أو بإصبعين أو بنقرة، وتحركها بالسحب، ثم تغلقها فتعود إلى حيث كنت."><svg class="ico" aria-hidden="true"><use href="#i-image"/></svg>عارض الصور<span class="ins-shell-link-badge">جديد</span></a>
+      <a class="ins-shell-link" href="pick.html" data-keywords="Searchable select قائمة اختيار تبحث فيها بالكتابة: بكلمة من الاسم أو من كلماته المفتاحية، بالعربية دون تشكيل، ومجموعاتها تحت عناوينها."><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>الاختيار من قائمة طويلة<span class="ins-shell-link-badge">جديد</span></a>
       <a class="ins-shell-link site-adv" href="scrollspy.html" data-keywords="Scrollspy قائمة محتويات (Scrollspy) تتبع القارئ، فتبرز رابط القسم الذي يقرؤه، في الصفحة أو في صندوق له تمريره الخاص."><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>تتبع القراءة</a>
       <a class="ins-shell-link" href="timeline.html" data-keywords="Timeline ما جرى بترتيبه: مسار طلب، أو نشاط حساب، أو تاريخ ملف، وأوقات نسبية تُكتب كما تُقال."><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>الخط الزمني</a>
       <a class="ins-shell-link" href="tree.html" data-keywords="Tree قوائم متداخلة تصير شجرة: ملفات أو تصنيفات أو صلاحيات، تتنقل فيها بالأسهم، ومعها مربعات اختيار متسلسلة."><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg>الشجرة</a>
@@ -305,9 +310,35 @@
 </p>
 <figure class="dx site-play" data-play="ring"><div class="site-play-top"><div class="site-play-stage"><div class="site-play-view"><div class="ins-ring" role="progressbar" aria-label="التقدم" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100">72%</div></div><div class="site-play-notes" aria-live="polite"></div></div><div class="site-play-controls" role="group" aria-label="خيارات الحلقة"><div class="site-play-ctl" data-key="size" data-type="seg"><span class="site-play-label">المقاس</span><div class="ins-seg" role="group" aria-label="المقاس"><button type="button" data-value="" class="is-active" aria-pressed="true">عادي</button><button type="button" data-value="lg" aria-pressed="false">كبير</button></div></div><label class="site-play-ctl" data-key="value" data-type="text"><span class="site-play-label">النسبة</span><input class="ins-input ins-input--sm" type="text" value="72"></label><button class="ins-btn ins-btn--ghost ins-btn--sm site-play-reset" type="button" data-play-reset>الافتراضي</button></div></div><div class="dx-code" data-lang="html"><div class="dx-tools"><button class="dx-copy" type="button" aria-label="نسخ الشيفرة" data-ins-tip>نسخ</button><button class="dx-wrap" type="button" aria-pressed="false" aria-label="التفاف الأسطر الطويلة" data-ins-tip>التفاف</button></div><pre dir="ltr"><code><span class="hl-t">&lt;div</span> <span class="hl-a">class</span>=<span class="hl-s">"ins-ring"</span> <span class="hl-a">role</span>=<span class="hl-s">"progressbar"</span> <span class="hl-a">aria-label</span>=<span class="hl-s">"التقدم"</span> <span class="hl-a">aria-valuenow</span>=<span class="hl-s">"72"</span> <span class="hl-a">aria-valuemin</span>=<span class="hl-s">"0"</span> <span class="hl-a">aria-valuemax</span>=<span class="hl-s">"100"</span><span class="hl-t">&gt;</span>72%<span class="hl-t">&lt;/div</span><span class="hl-t">&gt;</span></code></pre></div></figure>
 
+<h2 id="icon">أيقونة التقدم</h2>
+<p>
+  حين يجري عمل لشيء تمثله أيقونة، كملف يُنزل، تصغر الأيقونة داخل حلقة رفيعة تمتلئ بقدر ما أُنجز، وتظل تدور ما دام العمل جاريًا فلا يبدو متوقفًا وإن تمهل.
+  ضع <code>aria-busy="true"</code> على <code>.ins-progress-icon</code> والنسبة في <code>aria-valuenow</code>، أو أغفل النسبة لعمل لم تُعرف بعد.
+</p>
+<figure class="dx site-play" data-play="icon"><div class="site-play-top"><div class="site-play-stage"><div class="site-play-view"><span class="ins-progress-icon" role="progressbar" aria-label="تنزيل الملف" aria-busy="true" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100"><svg class="ico"><use href="#i-download"/></svg></span></div><div class="site-play-notes" aria-live="polite"><p class="site-play-note">في صفحتك تنساب الحلقة إلى النسبة الجديدة وهي تدور، وهنا تظهر فورًا لتقارن.</p></div></div><div class="site-play-controls" role="group" aria-label="خيارات أيقونة التقدم"><div class="site-play-ctl" data-key="state" data-type="seg"><span class="site-play-label">الحالة</span><div class="ins-seg" role="group" aria-label="الحالة"><button type="button" data-value="idle" aria-pressed="false">لا عمل</button><button type="button" data-value="wait" aria-pressed="false">نسبة غير معروفة</button><button type="button" data-value="value" class="is-active" aria-pressed="true">بنسبة</button></div></div><label class="site-play-ctl" data-key="value" data-type="text"><span class="site-play-label">النسبة</span><input class="ins-input ins-input--sm" type="text" value="40"></label><div class="site-play-ctl" data-key="button" data-type="switch"><label class="ins-switch"><input type="checkbox"><span class="ins-switch-track"></span><span class="ins-switch-text"><span class="ins-switch-label">داخل زر</span></span></label></div><button class="ins-btn ins-btn--ghost ins-btn--sm site-play-reset" type="button" data-play-reset>الافتراضي</button></div></div><div class="dx-code" data-lang="html"><div class="dx-tools"><button class="dx-copy" type="button" aria-label="نسخ الشيفرة" data-ins-tip>نسخ</button><button class="dx-wrap" type="button" aria-pressed="false" aria-label="التفاف الأسطر الطويلة" data-ins-tip>التفاف</button></div><pre dir="ltr"><code><span class="hl-t">&lt;span</span> <span class="hl-a">class</span>=<span class="hl-s">"ins-progress-icon"</span> <span class="hl-a">role</span>=<span class="hl-s">"progressbar"</span> <span class="hl-a">aria-label</span>=<span class="hl-s">"تنزيل الملف"</span> <span class="hl-a">aria-busy</span>=<span class="hl-s">"true"</span> <span class="hl-a">aria-valuenow</span>=<span class="hl-s">"40"</span> <span class="hl-a">aria-valuemin</span>=<span class="hl-s">"0"</span> <span class="hl-a">aria-valuemax</span>=<span class="hl-s">"100"</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;svg</span><span class="hl-t">&gt;</span>…<span class="hl-t">&lt;/svg</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/span</span><span class="hl-t">&gt;</span></code></pre></div></figure>
+
+<h2 id="meter">شريط الأجزاء</h2>
+<p>
+  كل مقسم أجزاءً، كمساحة تخزين تتقاسمها التطبيقات والصور والملفات: لكل جزء في القائمة تحت الشريط نقطة بلونه واسم ورقم،
+  ويرسم السكربت الشريط من القائمة نفسها، فلا تكتب القيم مرتين.
+</p>
+<figure class="dx site-play" data-play="meter"><div class="site-play-top"><div class="site-play-stage"><div class="site-play-view site-play-view--wide"><div class="ins-meter" data-ins-max="128" role="group" aria-label="مساحة التخزين">
+  <ul class="ins-meter-legend">
+    <li class="ins-meter-part ins-meter-part--ok" data-ins-value="25">الصور <span class="ins-meter-figure">25 GB</span></li>
+    <li class="ins-meter-part ins-meter-part--brand" data-ins-value="40">التطبيقات <span class="ins-meter-figure">40 GB</span></li>
+    <li class="ins-meter-part ins-meter-part--mute" data-ins-value="15">الملفات <span class="ins-meter-figure">15 GB</span></li>
+  </ul>
+</div></div><div class="site-play-notes" aria-live="polite"><p class="site-play-note">الكل 128، ومجموع الأجزاء الظاهرة 80، فبقي آخر الشريط فارغًا.</p></div></div><div class="site-play-controls" role="group" aria-label="خيارات شريط الأجزاء"><label class="site-play-ctl" data-key="tone" data-type="select"><span class="site-play-label">لون الجزء الأول</span><select class="ins-select ins-select--sm"><option value="">الافتراضي</option><option value="ok" selected>نجاح</option><option value="brand">العلامة</option><option value="info">معلومة</option><option value="warn">تحذير</option><option value="bad">خطر</option><option value="mute">هادئ</option></select></label><div class="site-play-ctl" data-key="size" data-type="seg"><span class="site-play-label">المقاس</span><div class="ins-seg" role="group" aria-label="المقاس"><button type="button" data-value="" class="is-active" aria-pressed="true">عادي</button><button type="button" data-value="lg" aria-pressed="false">كبير</button></div></div><div class="site-play-ctl" data-key="max" data-type="switch"><label class="ins-switch"><input type="checkbox" checked><span class="ins-switch-track"></span><span class="ins-switch-text"><span class="ins-switch-label">مساحة باقية</span></span></label></div><div class="site-play-ctl" data-key="hide" data-type="switch"><label class="ins-switch"><input type="checkbox"><span class="ins-switch-track"></span><span class="ins-switch-text"><span class="ins-switch-label">إخفاء جزء</span></span></label></div><button class="ins-btn ins-btn--ghost ins-btn--sm site-play-reset" type="button" data-play-reset>الافتراضي</button></div></div><div class="dx-code" data-lang="html"><div class="dx-tools"><button class="dx-copy" type="button" aria-label="نسخ الشيفرة" data-ins-tip>نسخ</button><button class="dx-wrap" type="button" aria-pressed="false" aria-label="التفاف الأسطر الطويلة" data-ins-tip>التفاف</button></div><pre dir="ltr"><code><span class="hl-t">&lt;div</span> <span class="hl-a">class</span>=<span class="hl-s">"ins-meter"</span> <span class="hl-a">data-ins-max</span>=<span class="hl-s">"128"</span> <span class="hl-a">role</span>=<span class="hl-s">"group"</span> <span class="hl-a">aria-label</span>=<span class="hl-s">"مساحة التخزين"</span><span class="hl-t">&gt;</span>
+  <span class="hl-t">&lt;ul</span> <span class="hl-a">class</span>=<span class="hl-s">"ins-meter-legend"</span><span class="hl-t">&gt;</span>
+    <span class="hl-t">&lt;li</span> <span class="hl-a">class</span>=<span class="hl-s">"ins-meter-part ins-meter-part--ok"</span> <span class="hl-a">data-ins-value</span>=<span class="hl-s">"25"</span><span class="hl-t">&gt;</span>الصور <span class="hl-t">&lt;span</span> <span class="hl-a">class</span>=<span class="hl-s">"ins-meter-figure"</span><span class="hl-t">&gt;</span>25 GB<span class="hl-t">&lt;/span</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/li</span><span class="hl-t">&gt;</span>
+    <span class="hl-t">&lt;li</span> <span class="hl-a">class</span>=<span class="hl-s">"ins-meter-part ins-meter-part--brand"</span> <span class="hl-a">data-ins-value</span>=<span class="hl-s">"40"</span><span class="hl-t">&gt;</span>التطبيقات <span class="hl-t">&lt;span</span> <span class="hl-a">class</span>=<span class="hl-s">"ins-meter-figure"</span><span class="hl-t">&gt;</span>40 GB<span class="hl-t">&lt;/span</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/li</span><span class="hl-t">&gt;</span>
+    <span class="hl-t">&lt;li</span> <span class="hl-a">class</span>=<span class="hl-s">"ins-meter-part ins-meter-part--mute"</span> <span class="hl-a">data-ins-value</span>=<span class="hl-s">"15"</span><span class="hl-t">&gt;</span>الملفات <span class="hl-t">&lt;span</span> <span class="hl-a">class</span>=<span class="hl-s">"ins-meter-figure"</span><span class="hl-t">&gt;</span>15 GB<span class="hl-t">&lt;/span</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/li</span><span class="hl-t">&gt;</span>
+  <span class="hl-t">&lt;/ul</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;/div</span><span class="hl-t">&gt;</span></code></pre></div></figure>
+
 <h2 id="options">الخيارات</h2>
-<p>كل ما في الشريط والحلقة من كلاسات وسمات، لكل مكون صندوق يفتح بالنقر.</p>
-<div class="ins-panel site-options"><div class="ins-accordion"><details class="ins-collapse"><summary>الشريط</summary><div class="ins-collapse-body ins-panel-body--flush site-opt-body"><div class="ins-table-wrap"><table class="ins-table site-opt"><thead><tr><th scope="col">الخيار</th><th scope="col">النوع</th><th scope="col">ما يفعله</th></tr></thead><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">الأساس</th></tr></tbody><tbody><tr><td><code>.ins-progress</code></td><td>كلاس</td><td>على عنصر <code>&lt;progress&gt;</code> الأصلي، فيعلن قارئ الشاشة قيمته من غير ARIA. ويمتلئ من جهة البداية.</td></tr><tr><td><code>value</code></td><td>سمة</td><td>القيمة الحالية، من صفر إلى <code>max</code>. فإن خلا منها الشريط دل على عمل جارٍ لا تُعرف نسبته. وإن غيّرتها من جافاسكربت انساب الشريط إلى قيمته الجديدة.</td></tr><tr><td><code>max</code></td><td>سمة</td><td>القيمة عند الامتلاء، وهي <code>1</code> إن لم تذكرها.</td></tr><tr><td><code>aria-label</code></td><td>سمة</td><td>اسم الشريط، يقرؤه قارئ الشاشة مع قيمته.</td></tr></tbody><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">النبرة</th></tr></tbody><tbody><tr><td><code>.ins-progress--ok</code></td><td>كلاس</td><td>لما اكتمل، أو يسير كما ينبغي.</td></tr><tr><td><code>.ins-progress--warn</code></td><td>كلاس</td><td>لنسبة تقترب من حدها، كمساحة تكاد تمتلئ.</td></tr><tr><td><code>.ins-progress--bad</code></td><td>كلاس</td><td>لنسبة بلغت حدها أو تجاوزته.</td></tr></tbody><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">المقاس</th></tr></tbody><tbody><tr><td><code>.ins-progress--sm</code></td><td>كلاس</td><td>شريط أنحف، لصف في جدول أو بطاقة.</td></tr><tr><td><code>.ins-progress--lg</code></td><td>كلاس</td><td>شريط أغلظ، إذا كان التقدم محور الشاشة.</td></tr></tbody></table></div></div></details><details class="ins-collapse"><summary>الحلقة</summary><div class="ins-collapse-body ins-panel-body--flush site-opt-body"><div class="ins-table-wrap"><table class="ins-table site-opt"><thead><tr><th scope="col">الخيار</th><th scope="col">النوع</th><th scope="col">ما يفعله</th></tr></thead><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">الأساس</th></tr></tbody><tbody><tr><td><code>.ins-ring</code></td><td>كلاس</td><td>تعرض النسبة حين تضيق المساحة، وتدور مع عقارب الساعة في الاتجاهين كما يدور القرص.</td></tr><tr><td><code>role="progressbar"</code></td><td>سمة</td><td>فالحلقة ليست عنصرًا أصليًا، ولا يفهمها قارئ الشاشة من غيرها.</td></tr><tr><td><code>aria-valuenow="72"</code></td><td>سمة</td><td>القيمة، ومنها تمتلئ الحلقة بنسبتها بين <code>aria-valuemin</code> و<code>aria-valuemax</code>، فلا تكتب القيمة مرتين.</td></tr><tr><td><code>data-ins-size="4rem"</code></td><td>سمة</td><td>قطر الحلقة إن أردت غير المقاسين.</td></tr></tbody><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">المقاس</th></tr></tbody><tbody><tr><td><code>.ins-ring--lg</code></td><td>كلاس</td><td>حلقة أكبر، في بطاقة إحصائية أو بجوار عنوان.</td></tr></tbody></table></div></div></details></div></div>
+<p>كل ما في الشريط والحلقة والأيقونة وشريط الأجزاء من كلاسات وسمات، لكل مكون صندوق يفتح بالنقر.</p>
+<div class="ins-panel site-options"><div class="ins-accordion"><details class="ins-collapse"><summary>الشريط</summary><div class="ins-collapse-body ins-panel-body--flush site-opt-body"><div class="ins-table-wrap"><table class="ins-table site-opt"><thead><tr><th scope="col">الخيار</th><th scope="col">النوع</th><th scope="col">ما يفعله</th></tr></thead><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">الأساس</th></tr></tbody><tbody><tr><td><code>.ins-progress</code></td><td>كلاس</td><td>على عنصر <code>&lt;progress&gt;</code> الأصلي، فيعلن قارئ الشاشة قيمته من غير ARIA. ويمتلئ من جهة البداية.</td></tr><tr><td><code>value</code></td><td>سمة</td><td>القيمة الحالية، من صفر إلى <code>max</code>. فإن خلا منها الشريط دل على عمل جارٍ لا تُعرف نسبته. وإن غيّرتها من جافاسكربت انساب الشريط إلى قيمته الجديدة.</td></tr><tr><td><code>max</code></td><td>سمة</td><td>القيمة عند الامتلاء، وهي <code>1</code> إن لم تذكرها.</td></tr><tr><td><code>aria-label</code></td><td>سمة</td><td>اسم الشريط، يقرؤه قارئ الشاشة مع قيمته.</td></tr></tbody><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">النبرة</th></tr></tbody><tbody><tr><td><code>.ins-progress--ok</code></td><td>كلاس</td><td>لما اكتمل، أو يسير كما ينبغي.</td></tr><tr><td><code>.ins-progress--warn</code></td><td>كلاس</td><td>لنسبة تقترب من حدها، كمساحة تكاد تمتلئ.</td></tr><tr><td><code>.ins-progress--bad</code></td><td>كلاس</td><td>لنسبة بلغت حدها أو تجاوزته.</td></tr></tbody><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">المقاس</th></tr></tbody><tbody><tr><td><code>.ins-progress--sm</code></td><td>كلاس</td><td>شريط أنحف، لصف في جدول أو بطاقة.</td></tr><tr><td><code>.ins-progress--lg</code></td><td>كلاس</td><td>شريط أغلظ، إذا كان التقدم محور الشاشة.</td></tr></tbody></table></div></div></details><details class="ins-collapse"><summary>الحلقة</summary><div class="ins-collapse-body ins-panel-body--flush site-opt-body"><div class="ins-table-wrap"><table class="ins-table site-opt"><thead><tr><th scope="col">الخيار</th><th scope="col">النوع</th><th scope="col">ما يفعله</th></tr></thead><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">الأساس</th></tr></tbody><tbody><tr><td><code>.ins-ring</code></td><td>كلاس</td><td>تعرض النسبة حين تضيق المساحة، وتدور مع عقارب الساعة في الاتجاهين كما يدور القرص.</td></tr><tr><td><code>role="progressbar"</code></td><td>سمة</td><td>فالحلقة ليست عنصرًا أصليًا، ولا يفهمها قارئ الشاشة من غيرها.</td></tr><tr><td><code>aria-valuenow="72"</code></td><td>سمة</td><td>القيمة، ومنها تمتلئ الحلقة بنسبتها بين <code>aria-valuemin</code> و<code>aria-valuemax</code>، فلا تكتب القيمة مرتين.</td></tr><tr><td><code>data-ins-size="4rem"</code></td><td>سمة</td><td>قطر الحلقة إن أردت غير المقاسين.</td></tr></tbody><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">المقاس</th></tr></tbody><tbody><tr><td><code>.ins-ring--lg</code></td><td>كلاس</td><td>حلقة أكبر، في بطاقة إحصائية أو بجوار عنوان.</td></tr></tbody></table></div></div></details><details class="ins-collapse"><summary>أيقونة التقدم</summary><div class="ins-collapse-body ins-panel-body--flush site-opt-body"><div class="ins-table-wrap"><table class="ins-table site-opt"><thead><tr><th scope="col">الخيار</th><th scope="col">النوع</th><th scope="col">ما يفعله</th></tr></thead><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">الأساس</th></tr></tbody><tbody><tr><td><code>.ins-progress-icon</code></td><td>كلاس</td><td>يحيط بأيقونة، فتصغر داخل حلقة رفيعة حين يجري لها عمل. والحلقة خارج الأيقونة بأربعة بكسل ولا تأخذ مكانًا، فلا يتغير مقاس ما يحملها.</td></tr><tr><td><code>aria-busy="true"</code></td><td>سمة</td><td>العمل جارٍ، فتظهر الحلقة. أزلها حين ينتهي، فتعود الأيقونة إلى حجمها.</td></tr><tr><td><code>role="progressbar"</code></td><td>سمة</td><td>ضعها ما دام العمل جاريًا، ليقرأ قارئ الشاشة النسبة.</td></tr><tr><td><code>aria-valuenow="40"</code></td><td>سمة</td><td>النسبة من 0 إلى 100، ومنها تمتلئ الحلقة وتنساب إلى كل قيمة جديدة. أغفلها لعمل لم تُعرف نسبته، فيدور قوس قصير.</td></tr><tr><td><code>data-ins-size="32"</code></td><td>سمة</td><td>مقاس الأيقونة إن أردت غير 24 بكسل.</td></tr></tbody></table></div></div></details><details class="ins-collapse"><summary>شريط الأجزاء</summary><div class="ins-collapse-body ins-panel-body--flush site-opt-body"><div class="ins-table-wrap"><table class="ins-table site-opt"><thead><tr><th scope="col">الخيار</th><th scope="col">النوع</th><th scope="col">ما يفعله</th></tr></thead><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">الأساس</th></tr></tbody><tbody><tr><td><code>.ins-meter</code></td><td>كلاس</td><td>كل مقسم أجزاءً، كمساحة تخزين. يرسم السكربت الشريط من أجزاء القائمة التي فيه ويعيد رسمه كلما تغيرت.</td></tr><tr><td><code>.ins-meter-legend</code></td><td>كلاس</td><td>قائمة <code>&lt;ul&gt;</code> بالأجزاء تحت الشريط، يلتف ما لا يتسع منها إلى سطر جديد.</td></tr><tr><td><code>.ins-meter-part</code></td><td>كلاس</td><td>جزء في القائمة: نقطة بلونه، ثم اسمه، ثم رقمه.</td></tr><tr><td><code>data-ins-value="40"</code></td><td>سمة</td><td>على الجزء: قيمته، ومنها طوله في الشريط. والجزء الذي قيمته صفر يبقى في القائمة ولا يأخذ من الشريط شيئًا.</td></tr><tr><td><code>.ins-meter-figure</code></td><td>كلاس</td><td>رقم الجزء كما تريد أن يُقرأ، بخط عريض.</td></tr></tbody><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">لون الجزء الأول</th></tr></tbody><tbody><tr><td><code>.ins-meter-part--ok</code></td><td>كلاس</td><td>أخضر.</td></tr><tr><td><code>.ins-meter-part--brand</code></td><td>كلاس</td><td>لون العلامة الأعمق، يبقى متميزًا عن الأخضر والرمادي بجانبه.</td></tr><tr><td><code>.ins-meter-part--info</code></td><td>كلاس</td><td>أزرق.</td></tr><tr><td><code>.ins-meter-part--warn</code></td><td>كلاس</td><td>كهرماني.</td></tr><tr><td><code>.ins-meter-part--bad</code></td><td>كلاس</td><td>أحمر.</td></tr><tr><td><code>.ins-meter-part--mute</code></td><td>كلاس</td><td>رمادي، لجزء لا يستحق الانتباه.</td></tr></tbody><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">المقاس</th></tr></tbody><tbody><tr><td><code>.ins-meter--lg</code></td><td>كلاس</td><td>شريط أغلظ: 12 بكسل بدل 8.</td></tr></tbody><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">خيارات أخرى</th></tr></tbody><tbody><tr><td><code>data-ins-max</code></td><td>سمة</td><td>على <code>.ins-meter</code>: قيمة الكل. فإن زادت على مجموع الأجزاء بقي الفرق فارغًا في آخر الشريط.</td></tr><tr><td><code>hidden</code></td><td>سمة</td><td>على جزء: يخرج من الشريط ومن القائمة معًا.</td></tr></tbody></table></div></div></details></div></div>
 
 <script>
 SitePlay.define({
@@ -377,10 +408,91 @@ SitePlay.define({
       '" aria-valuemin="0" aria-valuemax="100">' + s.value + '%</div>';
   }
 });
+
+SitePlay.define({
+  id: 'icon',
+  title: 'أيقونة التقدم',
+  owns: 'ins-progress-icon',
+  controls: [
+    { key: 'state', label: 'الحالة', type: 'seg', value: 'value', choices: [
+      { value: 'idle', label: 'لا عمل' },
+      { value: 'wait', label: 'نسبة غير معروفة' },
+      { value: 'value', label: 'بنسبة' }
+    ] },
+    { key: 'value', label: 'النسبة', type: 'text', value: '40' },
+    { key: 'button', label: 'داخل زر', type: 'switch' }
+  ],
+  extra: [
+    { group: 'الأساس', first: true, name: 'ins-progress-icon', desc: 'يحيط بأيقونة، فتصغر داخل حلقة رفيعة حين يجري لها عمل. والحلقة خارج الأيقونة بأربعة بكسل ولا تأخذ مكانًا، فلا يتغير مقاس ما يحملها.' },
+    { group: 'الأساس', name: 'aria-busy="true"', desc: 'العمل جارٍ، فتظهر الحلقة. أزلها حين ينتهي، فتعود الأيقونة إلى حجمها.' },
+    { group: 'الأساس', name: 'role="progressbar"', desc: 'ضعها ما دام العمل جاريًا، ليقرأ قارئ الشاشة النسبة.' },
+    { group: 'الأساس', name: 'aria-valuenow="40"', desc: 'النسبة من 0 إلى 100، ومنها تمتلئ الحلقة وتنساب إلى كل قيمة جديدة. أغفلها لعمل لم تُعرف نسبته، فيدور قوس قصير.' },
+    { group: 'الأساس', name: 'data-ins-size="32"', desc: 'مقاس الأيقونة إن أردت غير 24 بكسل.' }
+  ],
+  disable: function (s) { return s.state !== 'value' ? ['value'] : []; },
+  html: function (s) {
+    var busy = s.state !== 'idle', alone = !s.button;
+    var attrs = busy ? (alone ? ' role="progressbar" aria-label="تنزيل الملف"' : '') + ' aria-busy="true"' : '';
+    if (s.state === 'value') attrs += ' aria-valuenow="' + s.value + '"' + (alone ? ' aria-valuemin="0" aria-valuemax="100"' : '');
+    var icon = '<span class="ins-progress-icon"' + attrs + '><svg class="ico"><use href="#i-download"/></svg></span>';
+    if (alone) return icon;
+    return '<button class="ins-btn ins-btn--ghost ins-btn--icon" aria-label="' + (busy ? 'تنزيل الملف، جارٍ' : 'تنزيل الملف') + '">\n  ' + icon + '\n</button>';
+  },
+  notes: function (s) {
+    var out = [];
+    if (s.state === 'value') out.push('في صفحتك تنساب الحلقة إلى النسبة الجديدة وهي تدور، وهنا تظهر فورًا لتقارن.');
+    if (s.state === 'wait') out.push('لا نسبة بعد، فيدور قوس قصير مكان الحلقة.');
+    if (s.button) out.push('داخل الزر لا يُقرأ الشريط، فاذكر الحالة في اسم الزر. ولا يتغير مقاس الزر حين تظهر الحلقة.');
+    return out;
+  }
+});
+
+SitePlay.define({
+  id: 'meter',
+  title: 'شريط الأجزاء',
+  owns: 'ins-meter',
+  wide: true,
+  controls: [
+    { key: 'tone', label: 'لون الجزء الأول', type: 'select', value: 'ok', choices: [
+      { value: '', label: 'الافتراضي' },
+      { value: 'ok', label: 'نجاح', name: 'ins-meter-part--ok', desc: 'أخضر.' },
+      { value: 'brand', label: 'العلامة', name: 'ins-meter-part--brand', desc: 'لون العلامة الأعمق، يبقى متميزًا عن الأخضر والرمادي بجانبه.' },
+      { value: 'info', label: 'معلومة', name: 'ins-meter-part--info', desc: 'أزرق.' },
+      { value: 'warn', label: 'تحذير', name: 'ins-meter-part--warn', desc: 'كهرماني.' },
+      { value: 'bad', label: 'خطر', name: 'ins-meter-part--bad', desc: 'أحمر.' },
+      { value: 'mute', label: 'هادئ', name: 'ins-meter-part--mute', desc: 'رمادي، لجزء لا يستحق الانتباه.' }
+    ] },
+    { key: 'size', label: 'المقاس', type: 'seg', value: '', choices: [
+      { value: '', label: 'عادي' },
+      { value: 'lg', label: 'كبير', name: 'ins-meter--lg', desc: 'شريط أغلظ: 12 بكسل بدل 8.' }
+    ] },
+    { key: 'max', label: 'مساحة باقية', type: 'switch', value: true, name: 'data-ins-max', desc: 'على `.ins-meter`: قيمة الكل. فإن زادت على مجموع الأجزاء بقي الفرق فارغًا في آخر الشريط.' },
+    { key: 'hide', label: 'إخفاء جزء', type: 'switch', name: 'hidden', desc: 'على جزء: يخرج من الشريط ومن القائمة معًا.' }
+  ],
+  extra: [
+    { group: 'الأساس', first: true, name: 'ins-meter', desc: 'كل مقسم أجزاءً، كمساحة تخزين. يرسم السكربت الشريط من أجزاء القائمة التي فيه ويعيد رسمه كلما تغيرت.' },
+    { group: 'الأساس', name: 'ins-meter-legend', desc: 'قائمة `<ul>` بالأجزاء تحت الشريط، يلتف ما لا يتسع منها إلى سطر جديد.' },
+    { group: 'الأساس', name: 'ins-meter-part', desc: 'جزء في القائمة: نقطة بلونه، ثم اسمه، ثم رقمه.' },
+    { group: 'الأساس', name: 'data-ins-value="40"', desc: 'على الجزء: قيمته، ومنها طوله في الشريط. والجزء الذي قيمته صفر يبقى في القائمة ولا يأخذ من الشريط شيئًا.' },
+    { group: 'الأساس', name: 'ins-meter-figure', desc: 'رقم الجزء كما تريد أن يُقرأ، بخط عريض.' }
+  ],
+  html: function (s) {
+    var part = function (cls, value, name, figure, hide) {
+      return '    <li class="ins-meter-part' + (cls ? ' ins-meter-part--' + cls : '') + '" data-ins-value="' + value + '"' + (hide ? ' hidden' : '') + '>' + name + ' <span class="ins-meter-figure">' + figure + '</span></li>';
+    };
+    return '<div class="ins-meter' + (s.size ? ' ins-meter--lg' : '') + '"' + (s.max ? ' data-ins-max="128"' : '') + ' role="group" aria-label="مساحة التخزين">\n' +
+      '  <ul class="ins-meter-legend">\n' +
+      part(s.tone, 25, 'الصور', '25 GB', false) + '\n' +
+      part('brand', 40, 'التطبيقات', '40 GB', s.hide) + '\n' +
+      part('mute', 15, 'الملفات', '15 GB', false) + '\n' +
+      '  </ul>\n</div>';
+  },
+  notes: function (s) { return s.max ? ['الكل 128، ومجموع الأجزاء الظاهرة ' + (s.hide ? 40 : 80) + '، فبقي آخر الشريط فارغًا.'] : []; }
+});
 </script>
         <nav class="site-pager" aria-label="التنقل بين الصفحات"><a class="site-pager-link site-pager-link--prev" href="loading.html"><span class="site-pager-dir">السابق</span><span class="site-pager-title">التحميل والحالة الفارغة</span></a><a class="site-pager-link site-pager-link--next" href="countdown.html"><span class="site-pager-dir">التالي</span><span class="site-pager-title">العد التنازلي</span></a></nav>
         </div>
-        <nav class="ins-toc site-toc" data-ins-scrollspy aria-label="في هذه الصفحة"><div class="ins-toc-title">في هذه الصفحة</div><a href="#bar">الشريط</a><a href="#ring">الحلقة</a><a href="#options">الخيارات</a></nav>
+        <nav class="ins-toc site-toc" data-ins-scrollspy aria-label="في هذه الصفحة"><div class="ins-toc-title">في هذه الصفحة</div><a href="#bar">الشريط</a><a href="#ring">الحلقة</a><a href="#icon">أيقونة التقدم</a><a href="#meter">شريط الأجزاء</a><a href="#options">الخيارات</a></nav>
       </div>
     </main>
   </div>

@@ -7,6 +7,7 @@
   transform: translateY(-1px);
   box-shadow: var(--ins-sh-md), var(--ins-bevel);
 }
+.ins-notify > .ins-island:hover::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: -2px; block-size: 2px; }
 .ins-notify > summary .ico { transform-origin: 50% 12%; }
 
 /* The count on the bell's corner, solid like the danger button so it reads on every ground. */

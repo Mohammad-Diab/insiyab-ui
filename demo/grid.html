@@ -93,6 +93,7 @@
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
   <symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9Z"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></symbol>
@@ -140,6 +141,7 @@
 
       <div class="ins-shell-group">التخطيط</div>
       <a class="ins-shell-link" href="shell.html" data-keywords="App shell شريط جانبي من زجاج، وشريط علوي من جزر عائمة، وهذه الصفحة نفسها مبنية بهما."><svg class="ico" aria-hidden="true"><use href="#i-layout"/></svg>هيكل التطبيق</a>
+      <a class="ins-shell-link" href="bottomnav.html" data-keywords="Bottom navigation أقسام التطبيق الرئيسية في أسفل شاشة الهاتف، تحت الإبهام: أيقونة فوق اسمها، وكبسولة بلون العلامة تنتقل إلى ما تختاره."><svg class="ico" aria-hidden="true"><use href="#i-layout"/></svg>شريط التنقل السفلي<span class="ins-shell-link-badge">جديد</span></a>
       <a class="ins-shell-link is-active" href="grid.html" aria-current="page" data-keywords="Grid أعمدة تنطوي وحدها كلما ضاقت الشاشة، فلا تحتاج كلاسًا لكل مقاس."><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg>الشبكة</a>
       <a class="ins-shell-link" href="spacing.html" data-keywords="Spacing &amp; page layout للصفحة تخطيطان: تطبيق يملأ عرضها، وعمود يتوسطها. وللمسافات سلم واحد خطوته 4 بكسل، يتبع اتجاه الصفحة."><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg>المسافات والترتيب</a>
       <a class="ins-shell-link" href="split.html" data-keywords="Split view لوحان يتقاسمان العرض بخط تسحبه: مستند بجانب نموذجه، أو قائمة بجانب ما تفتحه منها."><svg class="ico" aria-hidden="true"><use href="#i-sidebar"/></svg>العرض المقسوم</a>
@@ -180,6 +182,7 @@
       <a class="ins-shell-link" href="comments.html" data-keywords="Comments &amp; messages كلام الناس في سلسلة: تعليق على سجل وردود عليه، أو رسائل محادثة."><svg class="ico" aria-hidden="true"><use href="#i-inbox"/></svg>التعليقات والرسائل</a>
       <a class="ins-shell-link" href="dropdown.html" data-keywords="Dropdowns قائمة منسدلة (dropdown) على عنصر details، تتنقل فيها بالأسهم وتغلقها بـ Esc، وفيها عناصر يمكن تحديدها."><svg class="ico" aria-hidden="true"><use href="#i-menu-down"/></svg>القوائم المنسدلة</a>
       <a class="ins-shell-link" href="steps.html" data-keywords="Steps &amp; wizard المعالج (Wizard) نموذج مقسم إلى خطوات، لا يغادر خطوة حتى يتحقق منها."><svg class="ico" aria-hidden="true"><use href="#i-steps"/></svg>الخطوات والمعالج</a>
+      <a class="ins-shell-link" href="numlist.html" data-keywords="Numbered list بنود مرقمة تنتقل بينها، يبين كل رقم حال بنده: الحالي، وما أُنجز، وما حُكم عليه بالصواب أو الخطأ، وما عُلّم للرجوع إليه."><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>البنود المرقمة<span class="ins-shell-link-badge">جديد</span></a>
       <a class="ins-shell-link" href="pagination.html" data-keywords="Pagination روابط صفحات حقيقية، وأسهمها تتبع اتجاه النص."><svg class="ico" aria-hidden="true"><use href="#i-pages"/></svg>ترقيم الصفحات</a>
       <a class="ins-shell-link" href="page-head.html" data-keywords="Page header &amp; breadcrumb عنوان الصفحة وسطر تحته وإجراءاتها، ومسار التنقل (breadcrumb) فوقها."><svg class="ico" aria-hidden="true"><use href="#i-route"/></svg>رأس الصفحة والمسار</a>
 
@@ -193,6 +196,8 @@
       <a class="ins-shell-link" href="phone.html" data-keywords="Phone number حقل الهاتف بدولته: يُكتب الرقم كما يكتبه أهل بلده، ويصل إلى الخادم بصيغة E.164 الدولية."><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>رقم الهاتف</a>
       <a class="ins-shell-link site-adv" href="birthdate.html" data-keywords="Birth date يكتبه صاحبه كما يقوله، أو يختاره بإصبعه: حقل لتاريخ الميلاد لا يقبل تاريخًا مستحيلًا، ويصل إلى الخادم بصيغة ISO."><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>تاريخ الميلاد</a>
       <a class="ins-shell-link" href="file.html" data-keywords="File upload اسحب الملفات إلى منطقة الإفلات فتظهر في قائمة، وتبقى في حقلها الحقيقي فتُرسل مع النموذج كما هي."><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg>رفع الملفات</a>
+      <a class="ins-shell-link" href="picture.html" data-keywords="Picture viewer zoom صورة في نافذة حوار تكبرها بعجلة الفأرة أو بإصبعين أو بنقرة، وتحركها بالسحب، ثم تغلقها فتعود إلى حيث كنت."><svg class="ico" aria-hidden="true"><use href="#i-image"/></svg>عارض الصور<span class="ins-shell-link-badge">جديد</span></a>
+      <a class="ins-shell-link" href="pick.html" data-keywords="Searchable select قائمة اختيار تبحث فيها بالكتابة: بكلمة من الاسم أو من كلماته المفتاحية، بالعربية دون تشكيل، ومجموعاتها تحت عناوينها."><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>الاختيار من قائمة طويلة<span class="ins-shell-link-badge">جديد</span></a>
       <a class="ins-shell-link site-adv" href="scrollspy.html" data-keywords="Scrollspy قائمة محتويات (Scrollspy) تتبع القارئ، فتبرز رابط القسم الذي يقرؤه، في الصفحة أو في صندوق له تمريره الخاص."><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>تتبع القراءة</a>
       <a class="ins-shell-link" href="timeline.html" data-keywords="Timeline ما جرى بترتيبه: مسار طلب، أو نشاط حساب، أو تاريخ ملف، وأوقات نسبية تُكتب كما تُقال."><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>الخط الزمني</a>
       <a class="ins-shell-link" href="tree.html" data-keywords="Tree قوائم متداخلة تصير شجرة: ملفات أو تصنيفات أو صلاحيات، تتنقل فيها بالأسهم، ومعها مربعات اختيار متسلسلة."><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg>الشجرة</a>
@@ -437,7 +442,7 @@ SitePlay.define({
   }
 });
 </script>
-        <nav class="site-pager" aria-label="التنقل بين الصفحات"><a class="site-pager-link site-pager-link--prev" href="shell.html"><span class="site-pager-dir">السابق</span><span class="site-pager-title">هيكل التطبيق</span></a><a class="site-pager-link site-pager-link--next" href="spacing.html"><span class="site-pager-dir">التالي</span><span class="site-pager-title">المسافات والترتيب</span></a></nav>
+        <nav class="site-pager" aria-label="التنقل بين الصفحات"><a class="site-pager-link site-pager-link--prev" href="bottomnav.html"><span class="site-pager-dir">السابق</span><span class="site-pager-title">شريط التنقل السفلي</span></a><a class="site-pager-link site-pager-link--next" href="spacing.html"><span class="site-pager-dir">التالي</span><span class="site-pager-title">المسافات والترتيب</span></a></nav>
         </div>
         <nav class="ins-toc site-toc site-adv" data-ins-scrollspy aria-label="في هذه الصفحة"><div class="ins-toc-title">في هذه الصفحة</div><a href="#columns">الأعمدة</a><a href="#span">الامتداد</a><a href="#auto">الشبكة المرنة</a><a href="#breakpoints">نقاط الانكسار (breakpoints)</a><a href="#options">الخيارات</a></nav><nav class="ins-toc site-toc site-simple" data-ins-scrollspy aria-label="في هذه الصفحة"><div class="ins-toc-title">في هذه الصفحة</div><a href="#columns">الأعمدة</a><a href="#span">الامتداد</a><a href="#auto">الشبكة المرنة</a><a href="#options">الخيارات</a></nav>
       </div>

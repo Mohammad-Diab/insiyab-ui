@@ -895,12 +895,18 @@
   }
 
   /* -------------------------------------------------------------- dismiss */
+  // A link that leads somewhere: not empty, not a bare "#" and not script.
+  function linkGoes(a) {
+    var h = (a.getAttribute('href') || '').trim();
+    return !!h && h !== '#' && !/^javascript:/i.test(h);
+  }
+
   /* `data-ins-dismiss` closes whatever the control sits in — the nearest dialog,
      drawer, popover, menu, open navbar, alert or toast — or the one it names:
      `data-ins-dismiss="#notice"`. One attribute, so a close button does not need to
      know what kind of thing it is closing. An alert is hidden rather than removed,
      so a page that wants it back only has to clear `hidden`. */
-  function dismiss(from) {
+  function dismiss(from, follow) {
     var el = resolve(from);
     if (!el) return null;
     var named = el.getAttribute && el.getAttribute('data-ins-dismiss');
@@ -912,6 +918,8 @@
     // A menu's body is a popover now, but it is the menu that closes; any other open layer closes as its owner closes it.
     if (target.classList.contains('ins-pop-body') && target.parentNode.matches && target.parentNode.matches(POP)) target = target.parentNode;
     var at = layerAt(target);
+    // A followed link takes the page where it points, so the closing modal hands focus back to nobody.
+    if (follow && at !== -1 && layers[at].kind === 'modal') layers[at].from = null;
 
     if (at !== -1 && layers[at].kind === 'popup') layers[at].o.close('dismiss');
     else if (target.tagName === 'DIALOG') dialog(target, 'close');
@@ -1250,6 +1258,24 @@
     return d.classList.contains('ins-drawer') ? 'any' : 'closerequest';
   }
 
+  // A dialog that opens on a choice starts at the chosen item, as Tab would enter it.
+  function chosenFocus(d) {
+    var f = document.activeElement, to = null;
+    if (!f || f === d || !d.contains(f) || f.hasAttribute('autofocus')) return;
+    if (f.tagName === 'INPUT' && f.type === 'radio' && f.name && !f.checked) {
+      var radios = (f.form || d).querySelectorAll('input[type="radio"]');
+      for (var i = 0; i < radios.length; i++) {
+        if (radios[i].name === f.name && radios[i].checked && !radios[i].disabled && d.contains(radios[i])) { to = radios[i]; break; }
+      }
+    } else if (f.parentNode && f.parentNode.classList && f.parentNode.classList.contains('ins-seg') && !f.classList.contains('is-active')) {
+      to = f.parentNode.querySelector(':scope > .is-active');
+    } else if (f.getAttribute('role') === 'tab' && f.getAttribute('aria-selected') !== 'true') {
+      var list = f.closest('[role="tablist"]');
+      to = list && list.querySelector('[role="tab"][aria-selected="true"]');
+    }
+    if (to && to !== f && !to.disabled) to.focus();
+  }
+
   function modalOpened(d) {
     if (layerAt(d) !== -1) return;
     var from = d._insFrom;
@@ -1263,6 +1289,7 @@
     }
     layers.push({ el: d, kind: 'modal', from: from });
     if (tipOwner && !d.contains(tipOwner)) hideTip();
+    chosenFocus(d);
   }
 
   function modalClosed(d) {
@@ -3886,7 +3913,7 @@
     '[data-ins-toast]',
     '[data-ins-dialog]',
     '[data-ins-dialog-close]',
-    '[data-ins-fx]',
+    '[data-ins-fx]:not(:root)',
     '[data-ins-dismiss]',
     '[data-ins-navbar]',
     '[data-ins-password]',
@@ -3953,8 +3980,9 @@
     }
 
     if (el.hasAttribute('data-ins-dismiss')) {
-      dismiss(el);
-      if (el.tagName === 'A') event.preventDefault();
+      var goes = el.tagName === 'A' && linkGoes(el);
+      dismiss(el, goes);
+      if (el.tagName === 'A' && !goes) event.preventDefault();
       return;
     }
 
@@ -4642,8 +4670,123 @@
     }
   });
 
+  // The icon a button leads with: its first child, when only white space comes before it.
+  function leadIcon(btn) {
+    for (var n = btn.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 3) { if (n.nodeValue.trim()) return null; continue; }
+      if (n.nodeType !== 1 || n.classList.contains('ins-btn-spin')) continue;
+      var icon = n.tagName.toLowerCase() === 'svg' || n.classList.contains('ins-ico');
+      return icon && !n.classList.contains('ins-ico--trail') ? n : null;
+    }
+    return null;
+  }
+
+  // A busy button: a spinner in its leading icon's box (or over its words) and aria-disabled while it waits.
+  function busySync(btn) {
+    var on = btn.getAttribute('aria-busy') === 'true', spin = btn.__insSpin;
+    if (on && !spin) {
+      var ico = leadIcon(btn);
+      spin = el('span', ico ? 'ins-btn-spin' : 'ins-btn-spin ins-btn-spin--over');
+      spin.setAttribute('aria-hidden', 'true');
+      if (ico) {
+        var r = ico.getBoundingClientRect();
+        if (r.width && r.height) { spin.style.inlineSize = r.width + 'px'; spin.style.blockSize = r.height + 'px'; }
+        ico.parentNode.insertBefore(spin, ico);
+        ico.setAttribute('data-ins-busy-icon', '');
+      } else btn.appendChild(spin);
+      btn.__insSpin = spin;
+      btn.__insSpinIcon = ico;
+      if (!btn.hasAttribute('data-ins-busy-press')) {
+        btn.__insAria = btn.getAttribute('aria-disabled');
+        btn.setAttribute('aria-disabled', 'true');
+        btn.__insHeld = true;
+      }
+    } else if (!on && spin) {
+      if (spin.parentNode) spin.parentNode.removeChild(spin);
+      if (btn.__insSpinIcon) btn.__insSpinIcon.removeAttribute('data-ins-busy-icon');
+      if (btn.__insHeld) {
+        if (btn.__insAria == null) btn.removeAttribute('aria-disabled'); else btn.setAttribute('aria-disabled', btn.__insAria);
+      }
+      btn.__insSpin = btn.__insSpinIcon = btn.__insAria = null;
+      btn.__insHeld = false;
+    }
+  }
+
+  // The new-item dot: one span inside the element while data-ins-dot is on it and not "false".
+  function dotSync(host) {
+    if (!host.querySelector) return;
+    var on = host.hasAttribute('data-ins-dot') && host.getAttribute('data-ins-dot') !== 'false';
+    var dot = host.querySelector(':scope > .ins-dot');
+    if (on && !dot) {
+      dot = el('span', 'ins-dot');
+      dot.setAttribute('aria-hidden', 'true');
+      host.appendChild(dot);
+    } else if (!on && dot) dot.parentNode.removeChild(dot);
+  }
+
+  define('busy', function (scope) {
+    var nodes = scope.querySelectorAll('.ins-btn[aria-busy="true"]');
+    for (var i = 0; i < nodes.length; i++) busySync(nodes[i]);
+    if (scope !== document && scope.matches && scope.matches('.ins-btn[aria-busy="true"]')) busySync(scope);
+  });
+
+  define('dot', function (scope) {
+    var nodes = scope.querySelectorAll('[data-ins-dot]');
+    for (var i = 0; i < nodes.length; i++) dotSync(nodes[i]);
+    if (scope !== document && scope.matches && scope.matches('[data-ins-dot]')) dotSync(scope);
+  });
+
+  // A meter's bar, drawn from its legend's parts: each part's data-ins-value its share, a hidden or empty part none, data-ins-max leaving the rest as track.
+  function meterDraw(m) {
+    var bar = m.querySelector(':scope > .ins-meter-bar');
+    if (!bar) {
+      bar = el('div', 'ins-meter-bar');
+      bar.setAttribute('aria-hidden', 'true');
+      m.insertBefore(bar, m.firstChild);
+    }
+    bar.textContent = '';
+    var parts = m.querySelectorAll('.ins-meter-part'), sum = 0;
+    for (var i = 0; i < parts.length; i++) {
+      var v = parseFloat(parts[i].getAttribute('data-ins-value'));
+      if (parts[i].hidden || !(v > 0)) continue;
+      var tone = (parts[i].className.match(/\bins-meter-part--[a-z]+\b/) || [''])[0];
+      var piece = el('span', 'ins-meter-piece' + (tone ? ' ' + tone : ''));
+      piece.style.setProperty('--ins-meter-share', String(v));
+      bar.appendChild(piece);
+      sum += v;
+    }
+    var max = parseFloat(m.getAttribute('data-ins-max'));
+    if (max > sum) {
+      var rest = el('span', 'ins-meter-piece ins-meter-piece--rest');
+      rest.style.setProperty('--ins-meter-share', String(max - sum));
+      bar.appendChild(rest);
+    }
+  }
+
+  define('meter', function (scope) {
+    var nodes = [].slice.call(scope.querySelectorAll('.ins-meter'));
+    if (scope !== document && scope.matches && scope.matches('.ins-meter')) nodes.push(scope);
+    for (var i = 0; i < nodes.length; i++) {
+      var m = nodes[i];
+      meterDraw(m);
+      if (m.__insMeter || !window.MutationObserver) continue;
+      m.__insMeter = new MutationObserver((function (meter) { return function () { meterDraw(meter); }; })(m));
+      var legend = m.querySelector('.ins-meter-legend');
+      if (legend) m.__insMeter.observe(legend, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-ins-value', 'hidden', 'class'] });
+      m.__insMeter.observe(m, { attributes: true, attributeFilter: ['data-ins-max'] });
+    }
+  });
+
+  // A busy button takes no press unless it says so: the click is stopped before any handler, a form's submit with it.
+  document.addEventListener('click', function (event) {
+    var b = event.target.closest ? event.target.closest('.ins-btn[aria-busy="true"]') : null;
+    if (!b || b.hasAttribute('data-ins-busy-press')) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+
   /* Values from attributes: data-ins-size, data-ins-col and data-ins-height each set the variable of the same name, and a ring's aria-valuenow sets how full it is. A bare number is pixels. */
-  var VALUE_ATTRS = ['data-ins-size', 'data-ins-col', 'data-ins-height', 'aria-valuenow', 'aria-valuemin', 'aria-valuemax'];
+  var VALUE_ATTRS = ['data-ins-size', 'data-ins-col', 'data-ins-height', 'aria-valuenow', 'aria-valuemin', 'aria-valuemax', 'aria-busy', 'data-ins-dot'];
   var valuesWatched = false;
 
   function setValues(el) {
@@ -4653,7 +4796,7 @@
       el.style.setProperty(prop, /^-?[\d.]+$/.test(v) ? v + 'px' : v);
       (el.__insValues = el.__insValues || {})[prop] = true;
     }
-    if (el.classList && el.classList.contains('ins-ring') && el.hasAttribute('aria-valuenow')) {
+    if (el.classList && (el.classList.contains('ins-ring') || el.classList.contains('ins-progress-icon')) && el.hasAttribute('aria-valuenow')) {
       var now = parseFloat(el.getAttribute('aria-valuenow')), min = parseFloat(el.getAttribute('aria-valuemin')) || 0;
       var max = parseFloat(el.getAttribute('aria-valuemax'));
       if (isNaN(max)) max = 100;
@@ -4662,14 +4805,19 @@
   }
 
   define('values', function (scope) {
-    var sel = '[data-ins-size], [data-ins-col], [data-ins-height], .ins-ring[aria-valuenow]';
+    var sel = '[data-ins-size], [data-ins-col], [data-ins-height], .ins-ring[aria-valuenow], .ins-progress-icon[aria-valuenow]';
     if (scope !== document && scope.matches && scope.matches(sel)) setValues(scope);
     var nodes = scope.querySelectorAll(sel);
     for (var i = 0; i < nodes.length; i++) setValues(nodes[i]);
     if (valuesWatched || !window.MutationObserver) return;
     valuesWatched = true;
     new MutationObserver(function (list) {
-      for (var j = 0; j < list.length; j++) setValues(list[j].target);
+      for (var j = 0; j < list.length; j++) {
+        var t = list[j].target, a = list[j].attributeName;
+        if (a === 'aria-busy') { if (t.classList && t.classList.contains('ins-btn')) busySync(t); }
+        else if (a === 'data-ins-dot') dotSync(t);
+        else setValues(t);
+      }
     }).observe(root, { attributes: true, subtree: true, attributeFilter: VALUE_ATTRS });
   });
 
@@ -5228,7 +5376,7 @@
   /* A field's hint and its message describe its control. Without the link a screen
      reader announces a red border, which is to say nothing at all. */
   define('field-messages', function (scope) {
-    var msgs = scope.querySelectorAll('.ins-field > .ins-hint, .ins-field > .ins-error, .ins-field > .ins-success');
+    var msgs = scope.querySelectorAll('.ins-field > .ins-hint, .ins-field > .ins-error, .ins-field > .ins-success, .ins-field > .ins-warning');
     for (var i = 0; i < msgs.length; i++) {
       if (!msgs[i].classList.contains('ins-hint') && !msgs[i].hasAttribute('dir')) msgs[i].setAttribute('dir', 'auto');
       var control = msgs[i].parentNode.querySelector('input, select, textarea');
@@ -5241,6 +5389,149 @@
       }
     }
   });
+
+  /* ------------------------------------------------------ numbered list */
+  function numItems(list) { return [].slice.call(list.querySelectorAll('.ins-numlist-item')); }
+
+  // One Tab stop: the given item, else the current one, else the first.
+  function numRove(list, to) {
+    var items = numItems(list);
+    to = to || list.querySelector('.ins-numlist-item[aria-current]') || items[0];
+    for (var i = 0; i < items.length; i++) items[i].tabIndex = items[i] === to ? 0 : -1;
+  }
+
+  // The item in view with the next one whole and a little of the one after it; only the list's own scroller moves.
+  function numReveal(list, item, smooth) {
+    var box = list.querySelector('.ins-numlist-items'), li = item.closest('li') || item;
+    if (!box) return;
+    var across = list.classList.contains('ins-numlist--strip') && !list.classList.contains('ins-numlist--wrap');
+    var next = li.nextElementSibling || li, after = next.nextElementSibling;
+    var s = box.getBoundingClientRect(), a = li.getBoundingClientRect(), z = (after || next).getBoundingClientRect();
+    var how = smooth && !motionless() ? 'smooth' : 'auto', d = 0;
+    if (!across) {
+      var far = after ? z.top + 12 : z.bottom;
+      if (a.top < s.top) d = a.top - s.top - 4;
+      else if (far > s.bottom) d = Math.min(far - s.bottom, a.top - s.top - 4);
+      if (d) box.scrollBy({ top: d, behavior: how });
+    } else if (getComputedStyle(box).direction !== 'rtl') {
+      var farR = after ? z.left + 12 : z.right;
+      if (a.left < s.left) d = a.left - s.left - 4;
+      else if (farR > s.right) d = Math.min(farR - s.right, a.left - s.left - 4);
+      if (d) box.scrollBy({ left: d, behavior: how });
+    } else {
+      var farL = after ? z.right - 12 : z.left;
+      if (a.right > s.right) d = a.right - s.right + 4;
+      else if (farL < s.left) d = Math.max(farL - s.left, a.right - s.right + 4);
+      if (d) box.scrollBy({ left: d, behavior: how });
+    }
+  }
+
+  function numSelect(list, item, smooth) {
+    var items = numItems(list);
+    for (var i = 0; i < items.length; i++) {
+      if (items[i] === item) items[i].setAttribute('aria-current', 'step');
+      else items[i].removeAttribute('aria-current');
+    }
+    numRove(list, item);
+    numReveal(list, item, smooth);
+  }
+
+  define('numlist', function (scope) {
+    var lists = [].slice.call(scope.querySelectorAll('.ins-numlist'));
+    if (scope !== document && scope.matches && scope.matches('.ins-numlist')) lists.push(scope);
+    for (var i = 0; i < lists.length; i++) {
+      numRove(lists[i]);
+      var cur = lists[i].querySelector('.ins-numlist-item[aria-current]');
+      if (cur) numReveal(lists[i], cur, false);
+      var fold = lists[i].querySelector('.ins-numlist-fold');
+      if (fold) fold.setAttribute('aria-expanded', String(!lists[i].classList.contains('is-folded')));
+    }
+  });
+
+  // A press on an item makes it current (a link to another page only reports it); the fold button folds the list to itself.
+  document.addEventListener('click', function (event) {
+    var t = event.target;
+    if (!t || !t.closest) return;
+    var fold = t.closest('.ins-numlist-fold'), nl = fold && fold.closest('.ins-numlist');
+    if (nl) {
+      var shut = !nl.classList.contains('is-folded');
+      nl.classList.toggle('is-folded', shut);
+      fold.setAttribute('aria-expanded', String(!shut));
+      var shown = !shut && nl.querySelector('.ins-numlist-item[aria-current]');
+      if (shown) numReveal(nl, shown, false);
+      emit('ins:numlist-fold', { el: nl, open: !shut });
+      return;
+    }
+    var item = t.closest('.ins-numlist-item'), list = item && item.closest('.ins-numlist');
+    if (!list) return;
+    var href = item.getAttribute('href');
+    if (item.tagName !== 'A' || !href || href.charAt(0) === '#') numSelect(list, item, true);
+    emit('ins:numlist', { el: item, index: numItems(list).indexOf(item) });
+  }, false);
+
+  // Arrows move the focus along the list (in a strip, the reading direction's way), Home and End to its ends; Enter or Space picks.
+  document.addEventListener('keydown', function (event) {
+    var item = event.target.closest ? event.target.closest('.ins-numlist-item') : null;
+    var list = item && item.closest('.ins-numlist');
+    if (!list || event.altKey || event.ctrlKey || event.metaKey) return;
+    var items = numItems(list), at = items.indexOf(item), to = -1, k = event.key;
+    var across = list.classList.contains('ins-numlist--strip'), rtl = getComputedStyle(list).direction === 'rtl';
+    if (k === 'Home') to = 0;
+    else if (k === 'End') to = items.length - 1;
+    else if (!across && k === 'ArrowDown') to = at + 1;
+    else if (!across && k === 'ArrowUp') to = at - 1;
+    else if (across && k === (rtl ? 'ArrowLeft' : 'ArrowRight')) to = at + 1;
+    else if (across && k === (rtl ? 'ArrowRight' : 'ArrowLeft')) to = at - 1;
+    else return;
+    event.preventDefault();
+    to = Math.max(0, Math.min(items.length - 1, to));
+    numRove(list, items[to]);
+    items[to].focus({ preventScroll: true });
+    numReveal(list, items[to], true);
+  }, false);
+
+  /* --------------------------------------------------- bottom navigation */
+  // Where an item's pill is, in the nav's own coordinates.
+  function bottomPill(nav, item) {
+    var ico = item.querySelector('.ins-bottomnav-ico') || item, s = nav.getBoundingClientRect(), r = ico.getBoundingClientRect();
+    return { x: r.left - s.left - nav.clientLeft, y: r.top - s.top - nav.clientTop, w: r.width, h: r.height };
+  }
+
+  function bottomSelect(nav, item) {
+    var old = nav.querySelector('.ins-bottomnav-item[aria-current]');
+    if (old === item) return;
+    var from = old ? bottomPill(nav, old) : null;
+    if (old) old.removeAttribute('aria-current');
+    item.setAttribute('aria-current', 'page');
+    if (from) flyBar(nav, from, bottomPill(nav, item), { axis: 'x', bar: 'ins-bottomnav-flight', moving: 'ins-bottomnav-moving' });
+  }
+
+  // The visible bottom nav's height, for a floating button to rise above it; 0 while none shows.
+  function bottomHeight() {
+    var navs = document.querySelectorAll('.ins-bottomnav'), h = 0;
+    for (var i = 0; i < navs.length; i++) if (navs[i].getClientRects().length) h = Math.max(h, navs[i].offsetHeight);
+    root.style.setProperty('--ins-bottomnav-h', h + 'px');
+  }
+
+  var bottomRO = null;
+  define('bottomnav', function (scope) {
+    var navs = [].slice.call(scope.querySelectorAll('.ins-bottomnav'));
+    if (scope !== document && scope.matches && scope.matches('.ins-bottomnav')) navs.push(scope);
+    if (!navs.length) return;
+    if (!bottomRO && window.ResizeObserver) bottomRO = new ResizeObserver(bottomHeight);
+    for (var i = 0; i < navs.length; i++) if (bottomRO) bottomRO.observe(navs[i]);
+    bottomHeight();
+  });
+
+  // A press on an item of a one-page app (a button or a #link) makes it current; every press is reported, a press on the current one as `again`.
+  document.addEventListener('click', function (event) {
+    var item = event.target.closest ? event.target.closest('.ins-bottomnav-item') : null;
+    var nav = item && item.closest('.ins-bottomnav');
+    if (!nav) return;
+    var again = item.hasAttribute('aria-current'), href = item.getAttribute('href');
+    if (item.tagName !== 'A' || !href || href.charAt(0) === '#') bottomSelect(nav, item);
+    emit('ins:bottomnav', { el: item, index: [].indexOf.call(nav.querySelectorAll('.ins-bottomnav-item'), item), again: again });
+  }, false);
 
   function ready() {
     init(document);
@@ -5352,6 +5643,35 @@
       },
       labelFor: labelFor
     },
-    scrollTop: scrollTop
+    scrollTop: scrollTop,
+    /* Whether a button is busy, or make it so: true or false. */
+    busy: function (target, on) {
+      var btn = resolve(target);
+      if (!btn) return null;
+      if (on === undefined) return btn.getAttribute('aria-busy') === 'true';
+      if (on) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy');
+      busySync(btn);
+      return !!on;
+    },
+    /* The current item's index of a numbered list, or make another one current. */
+    numlist: function (target, index) {
+      var list = resolve(target);
+      if (list && !list.classList.contains('ins-numlist')) list = list.closest('.ins-numlist');
+      if (!list) return null;
+      var items = numItems(list);
+      if (index === undefined) return items.indexOf(list.querySelector('.ins-numlist-item[aria-current]'));
+      if (items[index]) numSelect(list, items[index], true);
+      return index;
+    },
+    /* Make a bottom nav's item current (its index), with the pill's flight. */
+    bottomNav: function (target, index) {
+      var nav = resolve(target);
+      if (nav && !nav.classList.contains('ins-bottomnav')) nav = nav.closest('.ins-bottomnav');
+      if (!nav) return null;
+      var items = nav.querySelectorAll('.ins-bottomnav-item');
+      if (index === undefined) return [].indexOf.call(items, nav.querySelector('.ins-bottomnav-item[aria-current]'));
+      if (items[index]) bottomSelect(nav, items[index]);
+      return index;
+    }
   };
 }(window, document));
