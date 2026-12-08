@@ -651,3 +651,10 @@
   60%  { opacity: 1; }
   to   { opacity: 1; filter: blur(0); transform: none; }
 }
+
+/* A floating button and a bottom nav stay inside their preview. */
+.site-play-view:has(> .ins-btn--fab), .site-play-view:has(> .ins-bottomnav) { contain: layout; }
+/* No foot padding, which the page script would add: the nav stays flush and the button 16px above it. The notes go under the preview, not over its foot. */
+.site-play-view:has(> .ins-bottomnav) { align-content: end; padding: 0 !important; min-block-size: 16rem; }
+.site-play-stage:has(> .site-play-view > :is(.ins-btn--fab, .ins-bottomnav)) .site-play-notes { grid-area: auto; }
+:is(.dx-view, .site-play-view) .ins-bottomnav { position: relative; }

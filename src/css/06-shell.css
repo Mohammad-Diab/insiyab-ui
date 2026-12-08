@@ -632,3 +632,80 @@ html[data-ins-scrollbar="lead"]:has(.ins-topbar) > body {
 /* The subtitle is explanatory rather than load-bearing, and truncated to a few words
    it reads as a defect. It goes, rather than growing a sticky bar to two lines. */
 @media (max-width: 34rem) { .ins-shell-sub { display: none; } }
+
+/* --------------------------------------------------------------- bottom navigation */
+/* A phone's main pages at the foot of the screen: equal columns, an icon over its label, the current one on a brand pill that flies to the next choice. */
+:root { --ins-bottomnav-h: 0px; }
+.ins-bottomnav {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1010;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left));
+  border-block-start: 1px solid var(--ins-line);
+  background: var(--ins-glass-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .40), 0 -4px 16px rgba(15, 23, 42, .06);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .ins-bottomnav { backdrop-filter: var(--ins-blur); -webkit-backdrop-filter: var(--ins-blur); }
+}
+:root[data-ins-theme="dark"] .ins-bottomnav { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 -4px 16px rgba(0, 0, 0, .38); }
+.ins-bottomnav-item {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-inline-size: 0;
+  min-block-size: 68px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: var(--ins-r-md);
+  background: none;
+  font: inherit;
+  font-size: var(--ins-fs-xs);
+  font-weight: 600;
+  color: var(--ins-text-2);
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--ins-t-pop) var(--ins-ease);
+}
+.ins-bottomnav-ico { display: grid; place-items: center; inline-size: 64px; block-size: 32px; border-radius: 16px; transition: background var(--ins-t-pop) var(--ins-ease); }
+.ins-bottomnav-ico > svg { inline-size: 24px; block-size: 24px; }
+.ins-bottomnav-label { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ins-bottomnav-item:hover { color: var(--ins-primary-darker); }
+:root[data-ins-theme="dark"] .ins-bottomnav-item:hover { color: var(--ins-text-1); }
+.ins-bottomnav-item:hover .ins-bottomnav-ico,
+.ins-bottomnav-item:active .ins-bottomnav-ico { background: var(--ins-ctl-bg-hover); }
+.ins-bottomnav-item[aria-current],
+.ins-bottomnav-item[aria-current]:hover { color: var(--ins-tone-brand); }
+.ins-bottomnav-item[aria-current] .ins-bottomnav-ico { background: var(--ins-tone-brand-bg); }
+.ins-bottomnav-item:focus-visible { outline-offset: -4px; }
+.ins-bottomnav-badge {
+  position: absolute;
+  inset-block-start: 6px;
+  left: calc(50% + 3px);
+  box-sizing: border-box;
+  min-inline-size: 16px;
+  block-size: 16px;
+  padding-inline: 4px;
+  border-radius: 8px;
+  background: #DC2626;
+  box-shadow: 0 0 0 1.5px var(--ins-surface);
+  color: #fff;
+  font-family: var(--ins-font-body-en);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  direction: ltr;
+}
+[dir="rtl"] .ins-bottomnav-badge { left: auto; right: calc(50% + 3px); }
+.ins-bottomnav-item > .ins-dot { inset-block-start: 10px; inset-inline-start: calc(50% + 6px); inset-inline-end: auto; }
+.ins-bottomnav-flight { position: absolute; z-index: 0; border-radius: 16px; background: var(--ins-tone-brand-bg); pointer-events: none; }
+.ins-bottomnav-moving .ins-bottomnav-item[aria-current] .ins-bottomnav-ico { background: none; }

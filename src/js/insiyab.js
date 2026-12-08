@@ -5489,6 +5489,49 @@
     numReveal(list, items[to], true);
   }, false);
 
+  /* --------------------------------------------------- bottom navigation */
+  // Where an item's pill is, in the nav's own coordinates.
+  function bottomPill(nav, item) {
+    var ico = item.querySelector('.ins-bottomnav-ico') || item, s = nav.getBoundingClientRect(), r = ico.getBoundingClientRect();
+    return { x: r.left - s.left - nav.clientLeft, y: r.top - s.top - nav.clientTop, w: r.width, h: r.height };
+  }
+
+  function bottomSelect(nav, item) {
+    var old = nav.querySelector('.ins-bottomnav-item[aria-current]');
+    if (old === item) return;
+    var from = old ? bottomPill(nav, old) : null;
+    if (old) old.removeAttribute('aria-current');
+    item.setAttribute('aria-current', 'page');
+    if (from) flyBar(nav, from, bottomPill(nav, item), { axis: 'x', bar: 'ins-bottomnav-flight', moving: 'ins-bottomnav-moving' });
+  }
+
+  // The visible bottom nav's height, for a floating button to rise above it; 0 while none shows.
+  function bottomHeight() {
+    var navs = document.querySelectorAll('.ins-bottomnav'), h = 0;
+    for (var i = 0; i < navs.length; i++) if (navs[i].getClientRects().length) h = Math.max(h, navs[i].offsetHeight);
+    root.style.setProperty('--ins-bottomnav-h', h + 'px');
+  }
+
+  var bottomRO = null;
+  define('bottomnav', function (scope) {
+    var navs = [].slice.call(scope.querySelectorAll('.ins-bottomnav'));
+    if (scope !== document && scope.matches && scope.matches('.ins-bottomnav')) navs.push(scope);
+    if (!navs.length) return;
+    if (!bottomRO && window.ResizeObserver) bottomRO = new ResizeObserver(bottomHeight);
+    for (var i = 0; i < navs.length; i++) if (bottomRO) bottomRO.observe(navs[i]);
+    bottomHeight();
+  });
+
+  // A press on an item of a one-page app (a button or a #link) makes it current; every press is reported, a press on the current one as `again`.
+  document.addEventListener('click', function (event) {
+    var item = event.target.closest ? event.target.closest('.ins-bottomnav-item') : null;
+    var nav = item && item.closest('.ins-bottomnav');
+    if (!nav) return;
+    var again = item.hasAttribute('aria-current'), href = item.getAttribute('href');
+    if (item.tagName !== 'A' || !href || href.charAt(0) === '#') bottomSelect(nav, item);
+    emit('ins:bottomnav', { el: item, index: [].indexOf.call(nav.querySelectorAll('.ins-bottomnav-item'), item), again: again });
+  }, false);
+
   function ready() {
     init(document);
     watchScroll();
@@ -5619,5 +5662,15 @@
       if (items[index]) numSelect(list, items[index], true);
       return index;
     },
+    /* Make a bottom nav's item current (its index), with the pill's flight. */
+    bottomNav: function (target, index) {
+      var nav = resolve(target);
+      if (nav && !nav.classList.contains('ins-bottomnav')) nav = nav.closest('.ins-bottomnav');
+      if (!nav) return null;
+      var items = nav.querySelectorAll('.ins-bottomnav-item');
+      if (index === undefined) return [].indexOf.call(items, nav.querySelector('.ins-bottomnav-item[aria-current]'));
+      if (items[index]) bottomSelect(nav, items[index]);
+      return index;
+    }
   };
 }(window, document));

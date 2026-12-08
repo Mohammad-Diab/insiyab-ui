@@ -40,6 +40,8 @@ SitePlay.define({
     { group: 'زر تبديل', name: 'aria-pressed="true"', level: 'advanced', desc: 'الزر مضغوط، فيأخذ لون نمطه، وهو رمادي ما دام غير مضغوط. ضعها بنفسك ليبدأ الزر مضغوطًا.' },
     { group: 'زر تبديل', name: 'ins:toggle', kind: 'event', level: 'advanced', desc: 'يُطلق عند كل ضغطة، وفي `detail` الزر نفسه `el` وحالته `pressed`.' },
     { group: 'زر مشغول', name: 'data-ins-busy-press', desc: 'يبقي الزر المشغول قابلًا للضغط، لزر يوقف العمل الجاري.' },
+    { group: 'الزر العائم', name: 'ins-btn--fab', desc: 'زر مستدير يطفو عند طرف أسفل الشاشة، تجد شرحه في قسمه أدناه.' },
+    { group: 'الزر العائم', name: 'ins-btn--extended', desc: 'مع `ins-btn--fab`: كبسولة فيها الأيقونة وبجانبها نص.' }
   ],
   events: ['ins:toggle'],
   disable: function (s) { return s.link ? ['disabled', 'toggle'] : []; },
@@ -128,4 +130,24 @@ SitePlay.define({
   notes: function (s) {
     return s.dismiss ? ['اضغط الزر فيُغلق التنبيه ويظهر هنا الحدث، وغيّر أي خيار لتعيده.'] : [];
   }
+});
+
+SitePlay.define({
+  id: 'fab',
+  title: 'الزر العائم',
+  controls: [
+    { key: 'size', label: 'المقاس', type: 'seg', value: '', choices: [
+      { value: 'sm', label: 'صغير', name: 'ins-btn--sm', desc: 'زر عائم قطره 44 بكسل بدل 56.' },
+      { value: '', label: 'عادي' }
+    ] },
+    { key: 'ext', label: 'بنص', type: 'switch', name: 'ins-btn--extended', desc: 'كبسولة فيها الأيقونة وبجانبها نص، لإجراء لا تكفيه أيقونة.' }
+  ],
+  extra: [
+    { group: 'الأساس', first: true, name: 'ins-btn--fab', desc: 'مع `ins-btn` وكلاس نمط كـ `ins-btn--primary`: زر مستدير بظل يرفعه، يثبت عند طرف أسفل الشاشة فوق حافتها، ويرتفع فوق شريط التنقل السفلي ما دام ظاهرًا. وإن خلا من النص فلا بد له من `aria-label`.' }
+  ],
+  html: function (s) {
+    var cls = 'ins-btn ins-btn--primary ins-btn--fab' + (s.size ? ' ins-btn--sm' : '') + (s.ext ? ' ins-btn--extended' : '');
+    return '<button class="' + cls + '"' + (s.ext ? '' : ' aria-label="إضافة"') + '><svg class="ico"><use href="#i-plus"/></svg>' + (s.ext ? 'إضافة' : '') + '</button>';
+  },
+  notes: function () { return ['يثبت الزر عند طرف أسفل الشاشة، وهو هنا عند طرف أسفل المعاينة.']; }
 });

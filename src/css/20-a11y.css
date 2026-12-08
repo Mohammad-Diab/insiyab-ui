@@ -61,7 +61,7 @@
    nothing can ever be a descendant of, so the rule never matched and the scrolled
    bar kept its blur with effects off. */
 [data-ins-fx="off"] :is(.ins-glass, .ins-card, .ins-panel, .ins-toast, .ins-pop-body,
-                         .ins-island, .ins-shell-side, .ins-navbar, .ins-bulkbar,
+                         .ins-island, .ins-shell-side, .ins-navbar, .ins-bulkbar, .ins-bottomnav,
                          .ins-table-wrap--sticky th, .ins-table-wrap--pin td),
 :root[data-ins-fx="off"][data-ins-scrolled] .ins-topbar::before,
 [data-ins-fx="off"] .ins-dialog::backdrop,
@@ -108,6 +108,7 @@
 [data-ins-fx="off"] .ins-progress-icon > *,
 [data-ins-fx="off"] .ins-progress-icon::before { transition: none; }
 [data-ins-fx="off"] .ins-numlist-item { transition: none; }
+[data-ins-fx="off"] :is(.ins-bottomnav-item, .ins-bottomnav-ico) { transition: none; }
 /* The toast keeps both animations -- they are what hides it -- and loses only the
    distance they cover. `animation: none` here would strand it on screen for ever. */
 [data-ins-fx="off"] .ins-toast { animation-duration: .001s, .001s; }
@@ -126,6 +127,7 @@
                          .ins-panel-ico, svg, .ins-ico, .ins-shell-mark,
                          .ins-pill-dot, .ins-search-ico) { transform: none; }
 [data-ins-fx="off"] :is(.ins-shell-link, .ins-pop-item):hover { --ins-nudge: 0px; }
+[data-ins-fx="off"] .ins-btn--fab:not(.ins-btn--extended):hover:not(:disabled) :is(svg, .ins-ico) { transform: none; }
 /* Scrolling jumps again. The class may sit on <html> itself, which is also where
    the switch is, or on a scroller further down. */
 [data-ins-fx="off"].ins-scroll-smooth,

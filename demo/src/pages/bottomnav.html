@@ -1,0 +1,25 @@
+<h2 id="nav">الشريط</h2>
+<p>
+  يقوم <code>.ins-bottomnav</code> على <code>&lt;nav&gt;</code> فيه من ثلاثة أقسام إلى خمسة، كل قسم رابط إلى صفحته يحمل الحالي منها <code>aria-current="page"</code>.
+  ضعه آخر الصفحة، فيلتصق بأسفل الشاشة دون أن يغطي ما تحته، ويبتعد عن حافة الهاتف السفلية وحده. وأخفه في الشاشات العريضة بـ <code>ins-hide-above-md</code>، فالقائمة الجانبية أولى بها.
+</p>
+<demo-code lang="html">
+<nav class="ins-bottomnav ins-hide-above-md" aria-label="الأقسام">
+  <a class="ins-bottomnav-item" href="/home" aria-current="page">
+    <span class="ins-bottomnav-ico"><svg>…</svg></span><span class="ins-bottomnav-label">الرئيسية</span>
+  </a>
+  <a class="ins-bottomnav-item" href="/inbox">
+    <span class="ins-bottomnav-ico"><svg>…</svg></span><span class="ins-bottomnav-label">الوارد</span><span class="ins-bottomnav-badge">3</span>
+  </a>
+</nav>
+</demo-code>
+
+<h2 id="app">في تطبيق من صفحة واحدة</h2>
+<p>
+  إن بدّلت الصفحةُ أقسامها بنفسها فاجعل الأقسام أزرارًا، تنتقل إليها الكبسولة وينطلق حدث <code>ins:bottomnav</code> عند كل ضغطة، وفيه <code>again</code> إذا ضُغط القسم الحالي مرة أخرى، لتعيد الصفحة إلى أعلاها مثلًا.
+</p>
+<demo-play of="bottomnav"></demo-play>
+
+<h2 id="options">الخيارات</h2>
+<p>كل ما في شريط التنقل السفلي من كلاسات وسمات وأحداث، في صندوق يفتح بالنقر.</p>
+<demo-options></demo-options>

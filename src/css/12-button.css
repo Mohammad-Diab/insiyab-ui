@@ -222,6 +222,27 @@
 .ins-btn--ghost-warning::before,
 .ins-btn--ghost-info::before { background: var(--ins-shimmer-dark); }
 
+/* A floating action button: round, its look's fill, a drop that lifts it, fixed at the end of the screen's foot above the safe area and a visible bottom nav. */
+.ins-btn--fab {
+  position: fixed;
+  z-index: 1030;
+  inset-block-end: calc(1rem + max(env(safe-area-inset-bottom), var(--ins-bottomnav-h)));
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  inline-size: 56px;
+  block-size: 56px;
+  min-block-size: 0;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, .18), 0 2px 4px rgba(15, 23, 42, .12);
+}
+[dir="rtl"] .ins-btn--fab { inset-inline-end: max(1rem, env(safe-area-inset-left)); }
+/* The shell's content leaves the floating button's room at its foot, so the button never covers the last item. */
+:root:has(.ins-btn--fab:not([hidden])) .ins-shell-main { padding-block-end: calc(56px + 2rem); }
+.ins-btn--fab.ins-btn--sm { inline-size: 44px; block-size: 44px; }
+.ins-btn--fab > :is(svg, .ins-ico) { inline-size: 24px; block-size: 24px; }
+.ins-btn--fab.ins-btn--extended { inline-size: auto; min-inline-size: 56px; gap: 8px; padding-inline: 16px 20px; border-radius: var(--ins-r-pill); }
+[dir] .ins-btn--fab:not(.ins-btn--extended):hover:not(:disabled) :is(svg, .ins-ico) { transform: scale(1.1); }
+
 /* ---------------------------------------------------------------- the bare one */
 /* An action that is a word, not an object. No fill in any state, and no ring box
    drawn around nothing — it takes the ring on its text box, which is what it is. */

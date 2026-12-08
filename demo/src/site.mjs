@@ -78,6 +78,8 @@ export const NAV = [
   { group: 'التخطيط', en: 'Layout', pages: [
     { slug: 'shell', title: 'هيكل التطبيق', en: 'App shell', icon: 'layout',
       lead: 'شريط جانبي من زجاج، وشريط علوي من جزر عائمة، وهذه الصفحة نفسها مبنية بهما.' },
+    { slug: 'bottomnav', title: 'شريط التنقل السفلي', en: 'Bottom navigation', icon: 'layout', fresh: true,
+      lead: 'أقسام التطبيق الرئيسية في أسفل شاشة الهاتف، تحت الإبهام: أيقونة فوق اسمها، وكبسولة بلون العلامة تنتقل إلى ما تختاره.' },
     { slug: 'grid', title: 'الشبكة', en: 'Grid', icon: 'grid',
       lead: 'أعمدة تنطوي وحدها كلما ضاقت الشاشة، فلا تحتاج كلاسًا لكل مقاس.' },
     { slug: 'spacing', title: 'المسافات والترتيب', en: 'Spacing & page layout', icon: 'sliders',
