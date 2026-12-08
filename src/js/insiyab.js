@@ -5255,7 +5255,7 @@
   /* A field's hint and its message describe its control. Without the link a screen
      reader announces a red border, which is to say nothing at all. */
   define('field-messages', function (scope) {
-    var msgs = scope.querySelectorAll('.ins-field > .ins-hint, .ins-field > .ins-error, .ins-field > .ins-success');
+    var msgs = scope.querySelectorAll('.ins-field > .ins-hint, .ins-field > .ins-error, .ins-field > .ins-success, .ins-field > .ins-warning');
     for (var i = 0; i < msgs.length; i++) {
       if (!msgs[i].classList.contains('ins-hint') && !msgs[i].hasAttribute('dir')) msgs[i].setAttribute('dir', 'auto');
       var control = msgs[i].parentNode.querySelector('input, select, textarea');

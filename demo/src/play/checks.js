@@ -46,7 +46,8 @@ SitePlay.define({
     { key: 'checked', label: 'مفعّل', type: 'switch', value: true },
     { key: 'desc', label: 'وصف', type: 'switch', name: 'ins-switch-desc', desc: 'سطر وصف تحت التسمية، إن شئت.' },
     { key: 'grid', label: 'في شبكة', type: 'switch', name: 'ins-switch-grid', desc: 'يرتب المفاتيح في شبكة من البطاقات، تليق بصفحة الإعدادات.' },
-    { key: 'card', label: 'في بطاقة', type: 'switch', name: 'ins-switch--card', desc: 'يضع المفتاح الواحد في إطار، لإعداد هو سطر وحده.' }
+    { key: 'card', label: 'في بطاقة', type: 'switch', name: 'ins-switch--card', desc: 'يضع المفتاح الواحد في إطار، لإعداد هو سطر وحده.' },
+    { key: 'danger', label: 'لإعداد خطِر', type: 'switch', name: 'ins-switch--danger', desc: 'لإعداد يحذف أو لا رجعة فيه: يأخذ المفتاح لون الخطر حين يعمل.' }
   ],
   extra: [
     { group: 'الأساس', first: true, name: 'ins-switch', desc: 'لكل إعداد له حالتان، على `<label>` يحيط بـ `<input type="checkbox">` حقيقي.' },
@@ -56,18 +57,21 @@ SitePlay.define({
   ],
   disable: function (s) { return s.grid ? ['card'] : []; },
   html: function (s) {
-    var one = function (label, on, card, pad) {
+    var one = function (label, on, card, pad, danger) {
       var text = '<span class="ins-switch-label">' + label + '</span>' + (s.desc ? '<span class="ins-switch-desc">وصف قصير</span>' : '');
-      return pad + '<label class="ins-switch' + (card ? ' ins-switch--card' : '') + '">\n' +
+      return pad + '<label class="ins-switch' + (card ? ' ins-switch--card' : '') + (danger ? ' ins-switch--danger' : '') + '">\n' +
         pad + '  <input type="checkbox"' + (on ? ' checked' : '') + '><span class="ins-switch-track"></span>\n' +
         pad + '  <span class="ins-switch-text">' + text + '</span>\n' +
         pad + '</label>';
     };
-    if (!s.grid) return one(s.label, s.checked, s.card, '');
-    return '<div class="ins-switch-grid">\n' + one(s.label, s.checked, false, '  ') + '\n' + one('التقرير اليومي', false, false, '  ') + '\n</div>';
+    if (!s.grid) return one(s.label, s.checked, s.card, '', s.danger);
+    return '<div class="ins-switch-grid">\n' + one(s.label, s.checked, false, '  ', s.danger) + '\n' + one('التقرير اليومي', false, false, '  ', false) + '\n</div>';
   },
   notes: function (s) {
-    return s.grid ? ['المفاتيح في الشبكة بطاقات من تلقاء نفسها، فلا حاجة فيها إلى `ins-switch--card`.'] : [];
+    var out = [];
+    if (s.grid) out.push('المفاتيح في الشبكة بطاقات من تلقاء نفسها، فلا حاجة فيها إلى `ins-switch--card`.');
+    if (s.danger && !s.checked) out.push('شغّل المفتاح، فيظهر لون الخطر.');
+    return out;
   }
 });
 
@@ -82,21 +86,34 @@ SitePlay.define({
       { value: 'checkbox', label: 'أكثر من واحد' }
     ] },
     { key: 'desc', label: 'وصف', type: 'switch', value: true, name: 'ins-tile-desc', desc: 'سطر وصف تحت العنوان.' },
-    { key: 'disabled', label: 'بطاقة معطلة', type: 'switch', name: 'disabled', desc: 'على حقل البطاقة، فتبهت ولا تُختار.' }
+    { key: 'verdict', label: 'الحكم', type: 'seg', value: '', choices: [
+      { value: '', label: 'بلا' },
+      { value: 'ok', label: 'صحيح', name: 'ins-tile--ok', desc: 'لخيار حُكم بصحته بعد الاختيار: يأخذ لون النجاح وعلامة صح في آخره.' },
+      { value: 'bad', label: 'خطأ', name: 'ins-tile--bad', desc: 'لخيار حُكم بخطئه: يأخذ لون الخطر وعلامة خطأ في آخره.' }
+    ] },
+    { key: 'disabled', label: 'بطاقة معطلة', type: 'switch', name: 'disabled', desc: 'على حقل البطاقة، فتبهت ولا تُختار.' },
+    { key: 'dense', label: 'مضغوطة', type: 'switch', name: 'ins-tile--dense', desc: 'مسافات أضيق حول النص والعلامة، لقائمة طويلة في شاشة قصيرة. ولا يقل ارتفاعها عن 48 بكسل، فتبقى في متناول الإصبع.' }
   ],
   extra: [
     { group: 'الأساس', first: true, name: 'ins-tile', desc: 'على `<label>` يحيط بزر اختيار أو مربع اختيار حقيقي، لخيار يحتاج إلى أكثر من سطر. وما البطاقة إلا مظهر لحالة `:checked`.' },
     { group: 'الأساس', name: 'ins-tile-title', desc: 'عنوان البطاقة.' },
     { group: 'الأساس', name: 'ins-tile-grid', desc: 'يرتب البطاقات في شبكة.' }
   ],
+  disable: function (s) { return s.verdict ? ['disabled'] : []; },
   html: function (s) {
     var name = s.type === 'radio' ? ' name="p-tile"' : '';
-    var tile = function (value, title, on, off) {
-      return '  <label class="ins-tile"><input type="' + s.type + '"' + name + ' value="' + value + '"' + (on ? ' checked' : '') + (off ? ' disabled' : '') + '>' +
-        '<span class="ins-tile-title">' + title + '</span>' + (s.desc ? '<span class="ins-tile-desc">وصف قصير</span>' : '') + '</label>';
+    var tile = function (value, title, on, off, judged) {
+      var cls = (judged ? ' ins-tile--' + judged : '') + (s.dense ? ' ins-tile--dense' : '');
+      var word = judged ? '<span class="ins-sr-only">' + (judged === 'ok' ? '، صحيح' : '، خطأ') + '</span>' : '';
+      return '  <label class="ins-tile' + cls + '"><input type="' + s.type + '"' + name + ' value="' + value + '"' + (on ? ' checked' : '') + (off || s.verdict ? ' disabled' : '') + '>' +
+        '<span class="ins-tile-title">' + title + '</span>' + (s.desc ? '<span class="ins-tile-desc">وصف قصير</span>' : '') + word + '</label>';
     };
+    var first = s.verdict === 'bad' ? 'ok' : '';
     return '<div class="ins-tile-grid" role="' + (s.type === 'radio' ? 'radiogroup' : 'group') + '" aria-label="الخيارات">\n' +
-      tile('a', 'الأول', false, false) + '\n' + tile('b', 'الثاني', true, false) + '\n' + tile('c', 'الثالث', false, s.disabled) + '\n</div>';
+      tile('a', 'الأول', false, false, first) + '\n' + tile('b', 'الثاني', true, false, s.verdict) + '\n' + tile('c', 'الثالث', false, s.disabled, '') + '\n</div>';
+  },
+  notes: function (s) {
+    return s.verdict ? ['الحكم لا يُرى إلا بلونه وعلامته، فاكتبه كلمةً داخل البطاقة في `.ins-sr-only` ليسمعه قارئ الشاشة. والحقول كلها معطلة، فلا يتغير الاختيار بعد الحكم، وتبقى البطاقات المحكوم عليها بلونها كاملًا.'] : [];
   }
 });
 

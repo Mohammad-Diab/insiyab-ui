@@ -477,6 +477,10 @@
                                 filter var(--ins-t-pop) var(--ins-ease); }
 .ins-switch:hover .ins-switch-track { border-color: rgba(var(--ins-primary-rgb), .40); }
 .ins-switch:hover > input:checked + .ins-switch-track { filter: brightness(1.08); }
+/* A switch whose "on" is destructive: the fill, its glow, the hover edge and the focus ring take the bad tone. */
+.ins-switch--danger > input:checked + .ins-switch-track { background: var(--ins-tone-bad); box-shadow: var(--ins-glow-bad), inset 0 1px 0 rgba(255, 255, 255, .20); }
+.ins-switch--danger:hover .ins-switch-track { border-color: color-mix(in srgb, var(--ins-tone-bad) 40%, transparent); }
+.ins-switch--danger > input:focus-visible + .ins-switch-track { outline-color: color-mix(in srgb, var(--ins-tone-bad) 45%, transparent); }
 
 /* A newly selected segment pops in on the overshoot curve. The class is toggled by
    the script, so the animation replays on every selection -- which is the point: the
@@ -686,7 +690,8 @@
    script does that for you — or a screen reader hears the red border and nothing
    else. */
 .ins-error,
-.ins-success {
+.ins-success,
+.ins-warning {
   display: flex;
   align-items: flex-start;
   gap: .375rem;
@@ -697,8 +702,10 @@
 }
 .ins-error { color: var(--ins-tone-bad); }
 .ins-success { color: var(--ins-tone-ok); }
+.ins-warning { color: var(--ins-tone-warn); }
 .ins-error::before,
-.ins-success::before {
+.ins-success::before,
+.ins-warning::before {
   content: "";
   flex: 0 0 auto;
   inline-size: .9375rem;
@@ -714,8 +721,12 @@
 .ins-success {
   --ins-field-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12.5 2.5 2.5L16 9.5'/%3E%3C/svg%3E");
 }
+.ins-warning {
+  --ins-field-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 9v4m0 4h.01M10.3 3.9 2.4 17.1A2 2 0 0 0 4.1 20h15.8a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0Z'/%3E%3C/svg%3E");
+}
 .ins-error:empty,
-.ins-success:empty { display: none; }
+.ins-success:empty,
+.ins-warning:empty { display: none; }
 
 /* Client-side validation, opted into with `data-ins-validate` on the form: each
    message waits until its field is actually invalid. Without the attribute a
@@ -984,6 +995,53 @@ form[data-ins-validate] .ins-field:not(:has(:user-invalid, [data-ins-reported]:i
 .ins-tile:has(> input:checked) .ins-tile-title { color: var(--ins-tone-brand); }
 .ins-tile:has(> input:focus-visible) { outline: 2px solid var(--ins-tone-brand-soft); outline-offset: 2px; }
 .ins-tile:has(> input:disabled) { opacity: .5; cursor: not-allowed; }
+/* A judged choice: its verdict's tone and a tick or cross at the end; locked, it keeps full ink beside the dimmed others. */
+.ins-tile--ok {
+  --ins-tile-tone: var(--ins-tone-ok);
+  --ins-tile-tone-bg: var(--ins-tone-ok-bg);
+  --ins-tile-tone-bd: var(--ins-tone-ok-bd);
+  --ins-tile-verdict: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 4.5 6.75 12.75 3 9'/%3E%3C/svg%3E");
+}
+.ins-tile--bad {
+  --ins-tile-tone: var(--ins-tone-bad);
+  --ins-tile-tone-bg: var(--ins-tone-bad-bg);
+  --ins-tile-tone-bd: var(--ins-tone-bad-bd);
+  --ins-tile-verdict: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.5 4.5 4.5 13.5M4.5 4.5l9 9'/%3E%3C/svg%3E");
+}
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad),
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad):hover,
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad):has(> input:checked) {
+  padding-inline-end: 2.75rem;
+  border-color: var(--ins-tile-tone);
+  background: var(--ins-tile-tone-bg);
+}
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad):has(> input:checked) { box-shadow: inset 0 0 0 1px var(--ins-tile-tone); }
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad)::before { border-color: var(--ins-tile-tone); }
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad):has(> input:checked)::before { border-color: transparent; background: var(--ins-tile-tone); }
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad) .ins-tile-title,
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad):has(> input:checked) .ins-tile-title { color: var(--ins-tile-tone); }
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad):has(> input:focus-visible) { outline-color: var(--ins-tile-tone-bd); }
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad):has(> input:disabled) { opacity: 1; cursor: default; }
+.ins-tile:is(.ins-tile--ok, .ins-tile--bad) > input + *::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 1rem;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin-block: auto;
+  background: var(--ins-tile-tone);
+  -webkit-mask: var(--ins-tile-verdict) center / contain no-repeat;
+          mask: var(--ins-tile-verdict) center / contain no-repeat;
+}
+/* Less room around the words and the mark, never under a finger's 48px row. */
+.ins-tile--dense { min-block-size: 3rem; padding-block: .6875rem; padding-inline: 2.5rem .875rem; }
+.ins-tile--dense::before,
+.ins-tile--dense::after { inset-block-start: .9375rem; inset-inline-start: .75rem; }
+.ins-tile--dense:is(.ins-tile--ok, .ins-tile--bad),
+.ins-tile--dense:is(.ins-tile--ok, .ins-tile--bad):hover,
+.ins-tile--dense:is(.ins-tile--ok, .ins-tile--bad):has(> input:checked) { padding-inline-end: 2.5rem; }
+.ins-tile--dense:is(.ins-tile--ok, .ins-tile--bad) > input + *::after { inset-inline-end: .75rem; }
 
 /* --------------------------------------------------------------- autocomplete */
 /* A text field that suggests from a list it carries:

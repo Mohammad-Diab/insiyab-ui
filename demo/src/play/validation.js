@@ -57,7 +57,8 @@ SitePlay.define({
   controls: [
     { key: 'state', label: 'الحالة', type: 'seg', value: 'bad', choices: [
       { value: 'bad', label: 'خطأ', name: 'aria-invalid="true"', desc: 'على الحقل أو القائمة، ومعه نص في `.ins-error`: خطأ لا يعرفه المتصفح، كاسم محجوز.' },
-      { value: 'ok', label: 'مقبول', name: 'ins-input--ok', desc: 'على الحقل، ومعه نص في `.ins-success`: قيمة تستحق التأكيد، كاسم متاح.' }
+      { value: 'ok', label: 'مقبول', name: 'ins-input--ok', desc: 'على الحقل، ومعه نص في `.ins-success`: قيمة تستحق التأكيد، كاسم متاح.' },
+      { value: 'warn', label: 'تنبيه', name: 'ins-warning', desc: 'تنبيه تحت الحقل بلون التحذير ومثلثه، لقيمة مقبولة تستحق الانتباه. لا يجعل الحقل خاطئًا، ولا يمنع الإرسال.' }
     ] },
     { key: 'el', label: 'العنصر', type: 'seg', value: 'input', choices: [
       { value: 'input', label: 'حقل' },
@@ -69,15 +70,17 @@ SitePlay.define({
     { group: 'الأساس', first: true, name: 'ins-success', desc: 'رسالة القبول تحت الحقل، وتكفي وحدها ليخضرّ الحقل.' },
     { group: 'خيارات أخرى', name: 'ins-select--bad', desc: 'مثله للقائمة.' }
   ],
-  disable: function (s) { return s.state === 'ok' ? ['cls'] : []; },
+  disable: function (s) { return s.state !== 'bad' ? ['cls'] : []; },
   html: function (s) {
     var bad = s.state === 'bad';
+    var warn = s.state === 'warn';
     var mark = bad ? (s.cls ? '' : ' aria-invalid="true"') : '';
-    var cls = s.el === 'select' ? 'ins-select' + (bad && s.cls ? ' ins-select--bad' : '') : 'ins-input' + (bad && s.cls ? ' ins-input--bad' : '') + (bad ? '' : ' ins-input--ok');
+    var cls = s.el === 'select' ? 'ins-select' + (bad && s.cls ? ' ins-select--bad' : '') : 'ins-input' + (bad && s.cls ? ' ins-input--bad' : '') + (bad || warn ? '' : ' ins-input--ok');
     var ctl = s.el === 'select'
       ? '<select class="' + cls + '" id="p-srv"' + mark + '>\n    <option value="">اختر…</option>\n    <option' + (bad ? '' : ' selected') + '>الأول</option>\n    <option>الثاني</option>\n  </select>'
       : '<input class="' + cls + '" id="p-srv" value="name" dir="ltr"' + mark + '>';
     var msg = bad ? '<p class="ins-error">' + (s.el === 'select' ? 'اختر واحدًا.' : 'هذا الاسم محجوز.') + '</p>'
+      : warn ? '<p class="ins-warning">' + (s.el === 'select' ? 'هذا الخيار سيتوقف قريبًا.' : 'يشبه اسمًا موجودًا، فتأكد منه.') + '</p>'
       : '<p class="ins-success">' + (s.el === 'select' ? 'اختيار صحيح.' : 'الاسم متاح.') + '</p>';
     return '<div class="ins-field">\n' +
       '  <label class="ins-label" for="p-srv">' + (s.el === 'select' ? 'الخيار' : 'اسم المستخدم') + '</label>\n' +
