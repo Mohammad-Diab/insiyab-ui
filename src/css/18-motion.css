@@ -115,6 +115,10 @@
 }
 :where(a, button, [role="button"], .ins-hoverable).ins-card:active,
 .ins-hoverable:active { transform: translateY(0) scale(.995); }
+/* The strip a lifted card leaves under itself still belongs to it, so a pointer resting on its bottom edge does not make it bounce. */
+:where(a, button, [role="button"]).ins-stat { position: relative; }
+:where(a, button, [role="button"], .ins-hoverable).ins-card:hover::after,
+:where(a, button, [role="button"]).ins-stat:hover::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: -3px; block-size: 3px; }
 
 /* ------------------------------------------------------------ theme sweep */
 /* Light to dark across the entire page, not just on the control.

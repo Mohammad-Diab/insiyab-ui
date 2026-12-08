@@ -300,7 +300,9 @@ dialog[open][data-ins-under]::backdrop { opacity: 0; transition-duration: var(--
   align-items: center;
   gap: .5rem;
   inline-size: 100%;
-  padding: .5rem .75rem;
+  --ins-nudge: 0px;
+  padding-block: .5rem;
+  padding-inline: calc(.75rem + var(--ins-nudge)) calc(.75rem - var(--ins-nudge));
   border: 0;
   background: none;
   border-radius: var(--ins-r-xs);
@@ -384,14 +386,11 @@ dialog[open][data-ins-under]::backdrop { opacity: 0; transition-duration: var(--
 .ins-pop--end[data-ins-flip~="inline"] > .ins-pop-body { inset-inline-end: auto; inset-inline-start: 0; }
 
 /* --------------------------------------------------------------- motion */
-/* A menu item indents toward the content on hover -- the same directional nudge the
-   sidebar's links make, so a list of destinations gestures the same way wherever it
-   turns up. The sign is flipped by hand, as every transform in this library is. */
+/* A menu row's content steps toward the end on hover while the row itself stays put, so a resting pointer never loses it. */
 .ins-pop-item { transition: background var(--ins-t-pop) var(--ins-ease),
                             color var(--ins-t-pop) var(--ins-ease),
-                            transform var(--ins-t-pop) var(--ins-ease); }
-[dir="ltr"] .ins-pop-item:hover { transform: translateX(3px); }
-[dir="rtl"] .ins-pop-item:hover { transform: translateX(-3px); }
+                            padding var(--ins-t-pop) var(--ins-ease); }
+.ins-pop-item:hover { --ins-nudge: 3px; }
 
 /* The items arrive just after the body does, so the menu opens and then fills rather
    than appearing whole -- which is most of what makes a 120ms popover feel

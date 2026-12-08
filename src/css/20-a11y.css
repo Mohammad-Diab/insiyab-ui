@@ -115,13 +115,13 @@
                          .ins-input:focus, .ins-select:focus, .ins-textarea:focus,
                          .ins-card:hover, .ins-stat:hover, .ins-hoverable:hover,
                          .ins-island:hover, .ins-pill:hover, .ins-avatar:hover,
-                         .ins-shell-link:hover, .ins-pop-item:hover,
                          .ins-dialog-x:hover, .ins-close:hover, .ins-input-group:focus-within,
                          .ins-spin:active),
 [data-ins-fx="off"] :is(.ins-stat, .ins-panel-head, .ins-btn, .ins-search,
                          .ins-shell-brand, .ins-pill):hover :is(.ins-stat-ico,
                          .ins-panel-ico, svg, .ins-ico, .ins-shell-mark,
                          .ins-pill-dot, .ins-search-ico) { transform: none; }
+[data-ins-fx="off"] :is(.ins-shell-link, .ins-pop-item):hover { --ins-nudge: 0px; }
 /* Scrolling jumps again. The class may sit on <html> itself, which is also where
    the switch is, or on a scroller further down. */
 [data-ins-fx="off"].ins-scroll-smooth,

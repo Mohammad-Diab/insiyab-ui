@@ -148,6 +148,8 @@
                         box-shadow var(--ins-t-pop) var(--ins-ease); }
 :where(a, button).ins-pill:hover { transform: translateY(-1px); box-shadow: var(--ins-sh-sm); }
 :where(a, button).ins-pill:active { transform: scale(.96); }
+:where(a, button).ins-pill { position: relative; }
+:where(a, button).ins-pill:hover::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: -2px; block-size: 2px; }
 
 /* The dot grows with the lift, on the same pressable pills only. It used to grow on
    every pill, on the theory that a dot says nothing about pressing; but anything

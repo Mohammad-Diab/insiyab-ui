@@ -147,7 +147,9 @@
   align-items: center;
   gap: .625rem;
   min-block-size: 44px;
-  padding: .625rem .75rem;
+  --ins-nudge: 0px;
+  padding-block: .625rem;
+  padding-inline: calc(.75rem + var(--ins-nudge)) calc(.75rem - var(--ins-nudge));
   border-radius: var(--ins-r-md);
   color: var(--ins-text-2);
   font-size: .875rem;
@@ -157,7 +159,7 @@
   overflow: hidden;
   transition: background var(--ins-t-pop) var(--ins-ease),
               color var(--ins-t-pop) var(--ins-ease),
-              transform var(--ins-t-pop) var(--ins-ease),
+              padding var(--ins-t-pop) var(--ins-ease),
               box-shadow var(--ins-t-pop) var(--ins-ease);
 }
 .ins-shell-link .ins-ico,
@@ -198,10 +200,8 @@
 .ins-shell-link:hover { background: var(--ins-glass-inner); color: var(--ins-primary-darker); }
 .ins-shell-link:hover .ins-ico,
 .ins-shell-link:hover svg { color: var(--ins-primary-darker); transform: scale(1.12); }
-/* A directional gesture — it nudges *toward the content* — and a transform has no
-   logical form, so the sign is flipped by hand per direction. */
-[dir="rtl"] .ins-shell-link:hover { transform: translateX(-2px); }
-[dir="ltr"] .ins-shell-link:hover { transform: translateX(2px); }
+/* The content nudges toward the page while the link's box stays put; the current link does not nudge. */
+.ins-shell-link:hover:not(.is-active) { --ins-nudge: 2px; }
 
 .ins-shell-link.is-active {
   background: var(--ins-surface-hover);
@@ -361,6 +361,9 @@ html[data-ins-scrollbar="lead"]:has(.ins-topbar) > body {
   box-shadow: var(--ins-sh-md), var(--ins-bevel);
 }
 .ins-island:where(a, button, [role="button"]):active { transform: scale(.97); }
+/* The strip a lifted island leaves under itself still belongs to it, so a pointer resting on its foot does not make it bounce. */
+.ins-island:where(a, button, [role="button"]) { position: relative; }
+.ins-island:where(a, button, [role="button"]):hover::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: -2px; block-size: 2px; }
 
 /* Square variant — one icon, no label. */
 .ins-island--icon {
