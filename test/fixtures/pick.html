@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- Fixtures for pick.test.mjs. -->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Insiyab pick fixtures</title>
+  <link rel="stylesheet" href="../../dist/insiyab.css">
+  <link rel="stylesheet" href="../../dist/plugins/insiyab-pick.css">
+  <script src="../../dist/insiyab.js"></script>
+  <script src="../../dist/plugins/insiyab-pick.js"></script>
+</head>
+<body>
+<main class="ins-container ins-stack" style="padding-block: 2rem 40rem; max-inline-size: 36rem">
+  <form id="pf" onsubmit="event.preventDefault()">
+    <div class="ins-field">
+      <label class="ins-label" for="p1">الصنف</label>
+      <select class="ins-select" id="p1" name="kind" data-ins-pick data-ins-pick-search="ابحث عن صنف">
+        <option value="">اختر صنفًا</option>
+        <optgroup label="فواكه">
+          <option value="apple" data-ins-keywords="apple">تفاح</option>
+          <option value="orange" data-ins-keywords="orange">برتقال</option>
+          <option value="pomegranate" data-ins-keywords="pomegranate">رُمّان</option>
+          <option value="grape" data-ins-keywords="grape">عنب</option>
+          <option value="apricot" data-ins-keywords="apricot">مشمش</option>
+        </optgroup>
+        <optgroup label="خضار">
+          <option value="tomato" data-ins-keywords="طماطم tomato">بندورة</option>
+          <option value="carrot" data-ins-keywords="carrot">جزر</option>
+          <option value="cucumber" data-ins-keywords="cucumber">خيار</option>
+          <option value="eggplant" data-ins-keywords="eggplant">باذنجان</option>
+          <option value="potato" data-ins-keywords="potato">بطاطا</option>
+        </optgroup>
+        <optgroup label="حبوب">
+          <option value="wheat" data-ins-keywords="wheat">قمح</option>
+          <option value="rice" data-ins-keywords="basmati rice">أرز بسمتي</option>
+          <option value="lentil" data-ins-keywords="lentils">عدس</option>
+          <option value="chickpea" data-ins-keywords="chickpeas">حمص</option>
+          <option value="corn" disabled>ذرة</option>
+        </optgroup>
+      </select>
+    </div>
+    <button type="reset" id="pr">مسح</button>
+  </form>
+  <div class="ins-field">
+    <select class="ins-select" id="p2" aria-label="الوحدة" data-ins-pick="dialog">
+      <option value="kg">كيلو</option>
+      <option value="g">غرام</option>
+      <option value="l">لتر</option>
+    </select>
+  </div>
+  <div class="ins-field">
+    <select class="ins-select" id="p3" aria-label="صنف واحد" data-ins-pick>
+      <option value="">اختر</option>
+      <optgroup label="فواكه">
+        <option value="apple">تفاح</option>
+        <option value="grape">عنب</option>
+      </optgroup>
+    </select>
+  </div>
+</main>
+</body>
+</html>

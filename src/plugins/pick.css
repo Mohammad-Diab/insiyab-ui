@@ -1,0 +1,59 @@
+/* Insiyab · searchable pick plugin: the select-like trigger, the pop-up and the dialog with their search over the list. */
+.ins-pick-native { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; pointer-events: none; clip-path: inset(50%); }
+.ins-pick { display: flex; align-items: center; inline-size: 100%; line-height: inherit; text-align: start; cursor: pointer; }
+.ins-pick-text { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ins-pick.is-empty .ins-pick-text { color: var(--ins-text-3); }
+.ins-pick-pop {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-inline-size: calc(100vw - 1rem);
+  padding: .5rem;
+  border: 1px solid var(--ins-rim);
+  border-radius: var(--ins-r-lg);
+  background: linear-gradient(145deg, var(--ins-glass-strong), var(--ins-glass-hover)), var(--ins-wash-1);
+  box-shadow: var(--ins-sh-lg);
+  color: var(--ins-text-1);
+  font-family: var(--ins-font-body);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-4px) scale(.98);
+  transition: opacity var(--ins-t-exit) var(--ins-ease), transform var(--ins-t-exit) var(--ins-ease),
+              overlay var(--ins-t-exit) var(--ins-ease) allow-discrete, display var(--ins-t-exit) var(--ins-ease) allow-discrete;
+}
+.ins-pick-pop:is(:popover-open, .is-open) { opacity: 1; transform: none; transition-duration: var(--ins-t-enter); }
+@starting-style {
+  .ins-pick-pop:popover-open { opacity: 0; transform: translateY(-4px) scale(.98); }
+}
+.ins-pick-pop:not(:popover-open, .is-open) { pointer-events: none; }
+.ins-pick-pop:not([popover]) { z-index: 1000; }
+[data-ins-fx="off"] .ins-pick-pop { transition: none; }
+.ins-pick-body { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; }
+.ins-pick-search { flex: none; margin-block-end: .5rem; }
+.ins-pick-search > .ins-search-ico { inline-size: .875rem; block-size: .875rem; }
+.ins-pick-list { max-block-size: min(20rem, 50vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.ins-pick-dialog { block-size: min(36rem, calc(100dvh - 3rem)); }
+.ins-pick-dialog .ins-pick-dialog-body { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; overflow: hidden; }
+.ins-pick-dialog .ins-pick-list { flex: 1 1 auto; max-block-size: none; }
+.ins-pick-opt { display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem; border-radius: var(--ins-r-xs); font-size: .875rem; color: var(--ins-text-1); cursor: pointer; }
+.ins-pick-opt.is-active { background: rgba(var(--ins-primary-rgb), .10); color: var(--ins-primary-darker); }
+:root[data-ins-theme="dark"] .ins-pick-opt.is-active { color: var(--ins-text-1); }
+.ins-pick-opt[aria-selected="true"] { font-weight: 700; }
+.ins-pick-opt[aria-selected="true"]::after {
+  content: "";
+  flex: 0 0 1rem;
+  block-size: 1rem;
+  margin-inline-start: auto;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.ins-pick-opt[aria-disabled="true"] { opacity: .45; cursor: default; }
+.ins-pick-opt[hidden],
+.ins-pick-group[hidden],
+.ins-pick-empty[hidden] { display: none; }
+.ins-pick-list.is-one-group .ins-pop-label { display: none; }
+.ins-pick-empty { margin: 0; padding: .75rem; font-size: var(--ins-fs-sm); color: var(--ins-text-3); text-align: center; }
+@media (pointer: coarse) {
+  .ins-pick-opt { min-block-size: var(--ins-field-h); }
+}

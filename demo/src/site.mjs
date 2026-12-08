@@ -180,6 +180,8 @@ export const NAV = [
       lead: 'اسحب الملفات إلى منطقة الإفلات فتظهر في قائمة، وتبقى في حقلها الحقيقي فتُرسل مع النموذج كما هي.' },
     { slug: 'picture', title: 'عارض الصور', en: 'Picture viewer zoom', icon: 'image', fresh: true,
       lead: 'صورة في نافذة حوار تكبرها بعجلة الفأرة أو بإصبعين أو بنقرة، وتحركها بالسحب، ثم تغلقها فتعود إلى حيث كنت.' },
+    { slug: 'pick', title: 'الاختيار من قائمة طويلة', en: 'Searchable select', icon: 'search', fresh: true,
+      lead: 'قائمة اختيار تبحث فيها بالكتابة: بكلمة من الاسم أو من كلماته المفتاحية، بالعربية دون تشكيل، ومجموعاتها تحت عناوينها.' },
     { slug: 'scrollspy', level: 'advanced', title: 'تتبع القراءة', en: 'Scrollspy', icon: 'list',
       lead: 'قائمة محتويات (Scrollspy) تتبع القارئ، فتبرز رابط القسم الذي يقرؤه، في الصفحة أو في صندوق له تمريره الخاص.' },
     { slug: 'timeline', title: 'الخط الزمني', en: 'Timeline', icon: 'clock',

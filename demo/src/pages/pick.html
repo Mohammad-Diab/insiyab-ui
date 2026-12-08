@@ -1,0 +1,34 @@
+<link rel="stylesheet" href="../dist/plugins/insiyab-pick.css">
+<script src="../dist/plugins/insiyab-pick.js" defer></script>
+
+<h2 id="install">التثبيت</h2>
+<p>إضافة مستقلة عن المكتبة: ملف أنماط وملف سكربت تضعهما بعد ملفاتها.</p>
+<demo-code lang="html">
+<link rel="stylesheet" href="insiyab/plugins/insiyab-pick.css">
+<script src="insiyab/insiyab-boot.js"></script>
+<script src="insiyab/insiyab.js" defer></script>
+<script src="insiyab/plugins/insiyab-pick.js" defer></script>
+</demo-code>
+
+<h2 id="pick">القائمة</h2>
+<p>
+  ضع <code>data-ins-pick</code> على <code>&lt;select&gt;</code> عادي، فيصير زرًا تفتح منه القائمة وفي أعلاها حقل بحث. تجد الخيار بكلمة من اسمه أو من كلماته في <code>data-ins-keywords</code>،
+  بأي ترتيب كتبت الكلمات، ودون أن تبالي بالتشكيل والهمزات. وتبقى قيمة النموذج في الـ <code>&lt;select&gt;</code> نفسه، فلا يتغير شيء في الخادم، ويبقى عنصرًا عاديًا حيث لا يعمل السكربت.
+</p>
+<demo-play of="pick"></demo-play>
+
+<h2 id="phone">على الهاتف</h2>
+<p>
+  في الشاشات الضيقة تفتح القائمة في نافذة حوار وسط الشاشة، فيتسع ما فوق لوحة المفاتيح للبحث والنتائج، ولا يتغير مقاسها وأنت تكتب.
+  وتفتحها هكذا في كل شاشة إن جعلت السمة <code>data-ins-pick="dialog"</code>.
+</p>
+
+<h2 id="keys">لوحة المفاتيح</h2>
+<p>
+  تفتح القائمة بالأسهم أو بالضغط، أو بحرف يبدأ به البحث. ويبقى التركيز في حقل البحث وأنت تنقل التظليل بالأسهم وبـ PageUp وPageDown، ثم يختار Enter المظلل،
+  ويغلقها Esc دون أن يتغير شيء. وعند الاختيار ينطلق <code>change</code> من الـ <code>&lt;select&gt;</code>، ومعه حدث <code>ins:pick</code>.
+</p>
+
+<h2 id="options">الخيارات</h2>
+<p>كل ما في القائمة من سمات وأحداث، في صندوق يفتح بالنقر.</p>
+<demo-options></demo-options>
