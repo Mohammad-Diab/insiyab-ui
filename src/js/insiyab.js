@@ -3912,7 +3912,7 @@
     '[data-ins-toast]',
     '[data-ins-dialog]',
     '[data-ins-dialog-close]',
-    '[data-ins-fx]',
+    '[data-ins-fx]:not(:root)',
     '[data-ins-dismiss]',
     '[data-ins-navbar]',
     '[data-ins-password]',
