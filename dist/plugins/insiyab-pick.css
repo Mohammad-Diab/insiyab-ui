@@ -1,4 +1,4 @@
-/*! Insiyab UI v0.7.0 · https://mohammad-diab.github.io/insiyab-ui/demo/ · Apache-2.0 (fonts: OFL 1.1, see fonts/LICENSE-*.txt) */
+/*! Insiyab UI v0.7.1 · https://mohammad-diab.github.io/insiyab-ui/demo/ · Apache-2.0 (fonts: OFL 1.1, see fonts/LICENSE-*.txt) */
 /* Insiyab · searchable pick plugin: the select-like trigger, the pop-up and the dialog with their search over the list. */
 .ins-pick-native { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; pointer-events: none; clip-path: inset(50%); }
 .ins-pick { display: flex; align-items: center; inline-size: 100%; line-height: inherit; text-align: start; cursor: pointer; }

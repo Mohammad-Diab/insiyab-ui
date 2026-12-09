@@ -1,4 +1,4 @@
-/*! Insiyab UI v0.7.0 · https://mohammad-diab.github.io/insiyab-ui/demo/ · Apache-2.0 (fonts: OFL 1.1, see fonts/LICENSE-*.txt) */
+/*! Insiyab UI v0.7.1 · https://mohammad-diab.github.io/insiyab-ui/demo/ · Apache-2.0 (fonts: OFL 1.1, see fonts/LICENSE-*.txt) */
 /* Insiyab · searchable pick plugin: a native <select data-ins-pick> gains a trigger whose list searches as you type, with group headings, keywords and Arabic folding; in a dialog on a phone. */
 (function (window, document) {
   'use strict';

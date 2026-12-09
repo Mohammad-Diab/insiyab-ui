@@ -33,20 +33,21 @@
 
 ---
 
-> **Status: 0.7.0.** The core is in place: the application shell, the layout,
+> **Status: 0.7.1.** The core is in place: the application shell, the layout,
 > type and utility layer, the components an application form or dashboard needs
 > (pickers, steps and confirmation included), and a motion layer across all of
 > them. The demo is a documentation site — one page per topic, in Arabic, inside
 > the shell, with every example's markup printed under it, and a set of page
 > templates (a dashboard, a list page, a detail page, settings, a review against
 > criteria, a timed multi-step form, an error page, a login) built from the
-> library's parts alone. Fourteen plugins: the Hijri calendar, the command palette,
+> library's parts alone. Sixteen plugins: the Hijri calendar, the command palette,
 > the one-time code, the phone number, the birth date, file upload, scrollspy, the timeline, the
-> tree, the color picker, the carousel, charts, the month calendar and the sortable list.
+> tree, the color picker, the carousel, charts, the month calendar, the sortable list,
+> the picture viewer and the searchable pick.
 > Two wrappers cover the same classes: React components in
 > [packages/react](packages/react/README.md), and Jinja macros in
-> [packages/jinja](packages/jinja/README.md); they live in this repository and are
-> not published. See [IDEA.md](IDEA.md) for the plan and the reasoning behind every decision.
+> [packages/jinja](packages/jinja/README.md). The React package is on npm as
+> `@insiyab/react`; the Jinja one lives in this repository and is not published. See [IDEA.md](IDEA.md) for the plan and the reasoning behind every decision.
 >
 > This README is still English-first. The docs, demo and marketing lead in Arabic
 > by design — the demo site already does — and the rest is a writing job worth
@@ -62,9 +63,9 @@ npm install insiyab      # the files are in node_modules/insiyab/dist/
 ```
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/insiyab@0.7.0/dist/insiyab.css">
-<script src="https://cdn.jsdelivr.net/npm/insiyab@0.7.0/dist/insiyab-boot.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/insiyab@0.7.0/dist/insiyab.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/insiyab@0.7.1/dist/insiyab.css">
+<script src="https://cdn.jsdelivr.net/npm/insiyab@0.7.1/dist/insiyab-boot.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/insiyab@0.7.1/dist/insiyab.js" defer></script>
 ```
 
 From jsDelivr the fonts come along on their own: the stylesheet asks for `fonts/`
@@ -247,14 +248,14 @@ there, in Arabic, in both themes, with the markup of each example under it.
 | Group | Classes |
 |---|---|
 | **Surfaces** | `.ins-glass` · `.ins-glass-inner` · `.ins-card` · `.ins-panel` (`-head`, `-title`, `-ico`, `-body`, `-foot`, `-note`, `--alert`, `--open`) |
-| **Data** | `.ins-table` (+ `-wrap`, `-wrap--sticky`, `-wrap--pin`, `-wrap--stack` (each row a card below 40rem, its values labelled by `data-label` on their cells); sections under `tr.ins-table-group` headings; a row that opens in place with `.ins-table-expand` in a `.ins-table-toggle` cell and a `tr.ins-table-detail` under it; a pressable `tr.is-clickable`; loading rows `tr.ins-table-skel`; a selected row via `aria-selected="true"`, `aria-current` or `.is-selected`; sortable columns via `th[data-ins-sort]`; a checkbox column `.ins-table-check` with `data-ins-select` and a `.ins-bulkbar`; editable cells via `data-ins-edit`) · `.ins-stat` (6 tones, 3 sizes; `-trend`) · `.ins-delta` (`--up`, `--down`, `--flat`, `--invert`; `-ref`) · `.ins-pill` · `.ins-badge` · `.ins-money` · `.ins-num` · `.ins-avatar` (+ `.ins-avatars` group, `--more`) · `.ins-list` (`-item`, `-text`, `-title`, `-desc`, `-end`; items can be links) · `.ins-dl` (`--grid`) · `.ins-comment` (`-body`, `-head`, `-name`, `-time`, `-text`, `-actions`, `-replies`, `--own`) in `.ins-thread` |
-| **Input** | `.ins-field` · `.ins-label` · `.ins-hint` · `.ins-input` / `.ins-select` (`--sm`, `--lg`; the open list styled like the menus where the browser allows `appearance: base-select`) · `.ins-textarea` · `.ins-check` (indeterminate via `data-ins-indeterminate`) · `.ins-switch` (+ `--card`, `-grid`) · `.ins-seg` · `.ins-search` · `.ins-input-group` + `.ins-addon` · `.ins-password-toggle` · a character or word counter via `data-ins-count` (`.ins-count`) |
+| **Data** | `.ins-table` (+ `-wrap`, `-wrap--sticky`, `-wrap--pin`, `-wrap--stack` (each row a card below 40rem, its values labelled by `data-label` on their cells); sections under `tr.ins-table-group` headings; a row that opens in place with `.ins-table-expand` in a `.ins-table-toggle` cell and a `tr.ins-table-detail` under it; a pressable `tr.is-clickable`; loading rows `tr.ins-table-skel`; a selected row via `aria-selected="true"`, `aria-current` or `.is-selected`; sortable columns via `th[data-ins-sort]`; a checkbox column `.ins-table-check` with `data-ins-select` and a `.ins-bulkbar`; editable cells via `data-ins-edit`) · `.ins-stat` (6 tones, 3 sizes; `-trend`) · `.ins-delta` (`--up`, `--down`, `--flat`, `--invert`; `-ref`) · `.ins-pill` · `.ins-badge` · `.ins-money` · `.ins-num` · `.ins-avatar` (+ `.ins-avatars` group, `--more`) · `.ins-list` (`-item`, `-text`, `-title`, `-desc`, `-end`; items can be links) · `.ins-dl` (`--grid`) · `.ins-comment` (`-body`, `-head`, `-name`, `-time`, `-text`, `-actions`, `-replies`, `--own`) in `.ins-thread` · `.ins-numlist` (numbered items to move between: `-item` with `aria-current`, `--done`, `--right`, `--wrong`, `--flag`; a side list that folds by `.ins-numlist-fold`, or `--strip`, `--wrap`) · `.ins-meter` (a whole in parts: `.ins-meter-part` items with `data-ins-value` and the tones, `data-ins-max`, `--lg`) |
+| **Input** | `.ins-field` · `.ins-label` · `.ins-hint` · `.ins-input` / `.ins-select` (`--sm`, `--lg`; the open list styled like the menus where the browser allows `appearance: base-select`) · `.ins-textarea` · `.ins-check` (indeterminate via `data-ins-indeterminate`) · `.ins-switch` (+ `--card`, `-grid`) · `.ins-seg` · `.ins-search` · `.ins-input-group` + `.ins-addon` · `.ins-password-toggle` · a character or word counter via `data-ins-count` (`.ins-count`) · tile verdicts `.ins-tile--ok` / `--bad` and `--dense` · `.ins-switch--danger` |
 | **Pickers** | `.ins-combo` (`-list`, `-option`, `-empty`) · date and date range via `data-ins-date` (+ `.ins-date-btn`, `.ins-cal`) · time via `data-ins-time`, and a date with a time in one group (`data-ins-datetime`) · multi-select and tags `.ins-tags` (`-input`) · `.ins-chip` (`-x`; a filter chip with `data-ins-toggle`) in `.ins-chips` · `.ins-range` · number stepper `.ins-spin` in an `.ins-input-group` · `.ins-tile` (`-grid`, `-title`, `-desc`) for radio and checkbox cards · `.ins-matrix` (`--cards`, `-cell`, `-points`) with a total via `data-ins-sum` |
-| **Validation** | `aria-invalid="true"` · `:user-invalid` · `.ins-error` · `.ins-input--bad` / `.ins-select--bad` · `.ins-success` · `.ins-input--ok` · `.ins-req` · `form[data-ins-validate]` |
-| **Buttons** | `.ins-btn` × `--primary` `--secondary` `--ghost[-danger/-success/-warning/-info]` `--success` `--danger` `--warning` `--info` `--bare`, × `--sm` `--lg` `--icon` `--full` `--lift` · toggle buttons via `data-ins-toggle` (`aria-pressed`) · `.ins-btn-group` (`--sm`; takes a split-button `.ins-pop`) · `.ins-close` (`--sm`, `--bare`) |
-| **Feedback** | `.ins-alert` (notched) · `.ins-toast` · `.ins-empty` · `.ins-progress` (native `<progress>`; `--sm`, `--lg`, `--ok`, `--warn`, `--bad`; indeterminate without `value`) · `.ins-ring` (`--lg`) · `.ins-skel` (`--text`, `--title`, `--circle`, `--block`) · `.ins-spinner` (`--sm`) · `.ins-loading` · `.ins-countdown` via `data-ins-countdown` (`--lg`; `data-ins-countdown-paused` waits; `data-ins-countdown-start`, `-stop`, `-restart` buttons drive it; `data-ins-countdown-pause-away` stops it while the window is away) · `.ins-save` (`data-ins-state`; `form[data-ins-autosave]`) |
+| **Validation** | `aria-invalid="true"` · `:user-invalid` · `.ins-error` · `.ins-input--bad` / `.ins-select--bad` · `.ins-success` · `.ins-input--ok` · `.ins-req` · `form[data-ins-validate]` · `.ins-warning` (a warning that does not block the form) |
+| **Buttons** | `.ins-btn` × `--primary` `--secondary` `--ghost[-danger/-success/-warning/-info]` `--success` `--danger` `--warning` `--info` `--bare`, × `--sm` `--lg` `--icon` `--full` `--lift` · toggle buttons via `data-ins-toggle` (`aria-pressed`) · `.ins-btn-group` (`--sm`; takes a split-button `.ins-pop`) · `.ins-close` (`--sm`, `--bare`) · busy `aria-busy="true"` (`data-ins-busy-press` keeps it pressable) · `--fab` (`--sm`, `--extended`) · `data-ins-dot` on any element |
+| **Feedback** | `.ins-alert` (notched) · `.ins-toast` · `.ins-empty` · `.ins-progress` (native `<progress>`; `--sm`, `--lg`, `--ok`, `--warn`, `--bad`; indeterminate without `value`) · `.ins-ring` (`--lg`) · `.ins-skel` (`--text`, `--title`, `--circle`, `--block`) · `.ins-spinner` (`--sm`) · `.ins-loading` · `.ins-countdown` via `data-ins-countdown` (`--lg`; `data-ins-countdown-paused` waits; `data-ins-countdown-start`, `-stop`, `-restart` buttons drive it; `data-ins-countdown-pause-away` stops it while the window is away) · `.ins-save` (`data-ins-state`; `form[data-ins-autosave]`) · `.ins-progress-icon` (a ring that fills to `aria-valuenow`, or turns) |
 | **Overlay** | `.ins-dialog` (native `<dialog>`, `--sm`, `--lg`) · `.ins-drawer` (`--end`, `--bottom`) · `.ins-pop` (native `<details>`; hangs from the trigger's leading edge, `--end` for the trailing one; `-label`, `-item`, checkable items via `role="menuitemcheckbox|menuitemradio"`) · `.ins-pop-body--card` (+ `.ins-pop-title`, `.ins-pop-text`) · `.ins-tooltip` via `data-ins-tip` · confirmation via `data-ins-confirm` or `Insiyab.confirm()` |
-| **Navigation** | `.ins-page-head` (`-text`) · `.ins-page-title` · `.ins-page-sub` · `.ins-page-actions` · `.ins-breadcrumb` · `.ins-tablist` · `.ins-tab` · `.ins-tabpanel` · `.ins-pagination` · `.ins-page` (`--prev`, `--next`) · `.ins-page-gap` · `.ins-navbar` (`--static`; `-brand`, `-toggle`, `-menu`, `-link`, `-end`) · `.ins-accordion` · `.ins-collapse` (`-body`) · `.ins-steps` (`-item`, `-label`; `--dots`, `--grid`; `.is-flagged`, `.is-error`) · `.ins-wizard` (`-body`, `-panel`, `-foot`, `-finish`) |
+| **Navigation** | `.ins-page-head` (`-text`) · `.ins-page-title` · `.ins-page-sub` · `.ins-page-actions` · `.ins-breadcrumb` · `.ins-tablist` · `.ins-tab` · `.ins-tabpanel` · `.ins-pagination` · `.ins-page` (`--prev`, `--next`) · `.ins-page-gap` · `.ins-navbar` (`--static`; `-brand`, `-toggle`, `-menu`, `-link`, `-end`) · `.ins-accordion` · `.ins-collapse` (`-body`) · `.ins-steps` (`-item`, `-label`; `--dots`, `--grid`; `.is-flagged`, `.is-error`) · `.ins-wizard` (`-body`, `-panel`, `-foot`, `-finish`) · `.ins-bottomnav` (`-item` with `aria-current`, `-ico`, `-label`, `-badge`) |
 | **Shell** | `.ins-shell` · `.ins-shell-side` (brand, `-group`, `-link`, `-link-badge`, `-bottom`) · `.ins-topbar` · `.ins-zone` · `.ins-island` (`--icon`, `--title`, `--brand`) |
 | **Layout** | `.ins-container` (`--narrow`, `--wide`) · `.ins-screen` (one card in the middle of the page) · `.ins-split` (`-pane`, `--v`; a dragged handle, kept by `data-ins-split`) · `.ins-brand` (`-name`, `-sub`) · `.ins-stack` · `.ins-row` · `.ins-cols-{2,3,4,6,12}` (+ `--fixed`) · `.ins-span-{2…12,full}` · `.ins-grid` · `.ins-toolbar` (its fields size to their content; `-grow` takes the rest) · `.ins-searchbar` |
 | **Type** | `.ins-display` · `.ins-h1`–`.ins-h4` · `.ins-lead` · `.ins-eyebrow` · `.ins-prose` · `.ins-kbd` · `.ins-divider` (`--start`, `--v`) · `.ins-quote` (+ `-source`) · `.ins-ref` · `.ins-mark` (5 tones; `data-ins-note` ties it to a `.ins-note`) · `.ins-ico`, an icon from any set at the size of the text around it |
@@ -551,13 +552,18 @@ button. So a page whose script failed shows all of it rather than hiding it.
 The escape hatch, not the front door — prefer the attributes above.
 
 ```js
-Insiyab.version                       // '0.7.0', stamped from package.json by the build
+Insiyab.version                       // '0.7.1', stamped from package.json by the build
 Insiyab.theme(mode?)                  // 'dark' | 'light' | 'system'
 Insiyab.toggleTheme()
 Insiyab.brand(hex?, options?)         // derive and apply a brand color; options: accent, persist, scope; null resets
 Insiyab.toast(message, tone?)         // 'ok' | 'bad' | 'warn' | 'info'; gives back the element
 Insiyab.toast(message, options)       // { tone, duration (ms, 0 stays), action: { label, run }, id }; gives back the id
 Insiyab.toast.dismiss(id?)            // one toast by id or element; with nothing, all of them
+Insiyab.busy(button, on?)             // whether a button is busy, or make it so: true or false
+Insiyab.numlist(list, index?)         // a numbered list's current item, or make another one current
+Insiyab.bottomNav(nav, index?)        // a bottom nav's current item, or move its pill to another
+Insiyab.viewPicture(src, options?)    // the picture viewer (plugin); options: title, fill
+Insiyab.pick(select)                  // open a searchable pick's list (plugin)
 Insiyab.strings(lang, words?)         // read, replace or add the library's words; a plugin's under its name
 Insiyab.words(el, table, name)        // a plugin's words for an element, with the page's on top
 Insiyab.dialog(target, action?)       // 'open' | 'close' | omit to toggle — drawers too
@@ -603,6 +609,10 @@ document.addEventListener('ins:wizard', (e) => console.log(e.detail.step, e.deta
 document.addEventListener('ins:wizard-leave', (e) => e.preventDefault()); // before Next moves: cancel to wait on a server
 document.addEventListener('ins:sort', (e) => e.preventDefault());  // before rows move: cancel to sort on the server
 document.addEventListener('ins:sortable', (e) => e.preventDefault()); // a sortable list's move (plugin): cancel to keep the order yourself
+document.addEventListener('ins:numlist', (e) => console.log(e.detail.el, e.detail.index));
+document.addEventListener('ins:numlist-fold', (e) => console.log(e.detail.open));
+document.addEventListener('ins:bottomnav', (e) => console.log(e.detail.index, e.detail.again)); // again: the current item pressed
+document.addEventListener('ins:pick', (e) => console.log(e.detail.value, e.detail.option)); // a searchable pick (plugin)
 document.addEventListener('ins:select', (e) => console.log(e.detail.rows, e.detail.count));
 document.addEventListener('ins:tags', (e) => console.log(e.detail.values, e.detail.added, e.detail.removed));
 document.addEventListener('ins:time', (e) => console.log(e.detail.value));   // '14:30'
@@ -1213,10 +1223,51 @@ from where they were drawn to where they land, and back if the list is never red
 a prepared list are seen by themselves) and gives its items. The words are under
 `sortable` in `Insiyab.strings`.
 
+### Picture viewer
+
+```html
+<link rel="stylesheet" href="insiyab/plugins/insiyab-picture.css">
+<script src="insiyab/plugins/insiyab-picture.js" defer></script>
+
+<button class="ins-btn" type="button" data-ins-picture="photo.jpg" data-ins-picture-title="الواجهة">عرض الصورة</button>
+```
+
+A picture in a dialog of its own. Framed, it is fitted and never shown past its own
+size; the wheel zooms about the pointer, a drag or the arrows move it, and the dialog
+does not resize while zooming. `data-ins-picture-fill` (always, on a narrow window)
+fills the window: a tap zooms in about the point and a second one fits it again. With
+a mouse the zoom buttons show; under a finger they are left out and two fingers pinch.
+Esc, a press outside or the cross closes it, and the focus goes back to its button.
+From script: `Insiyab.viewPicture(src, { title, fill })`.
+
+### Searchable pick
+
+```html
+<link rel="stylesheet" href="insiyab/plugins/insiyab-pick.css">
+<script src="insiyab/plugins/insiyab-pick.js" defer></script>
+
+<select class="ins-select" name="city" data-ins-pick>
+  <option value="">اختر مدينة</option>
+  <optgroup label="سوريا">
+    <option value="dam" data-ins-keywords="Damascus">دمشق</option>
+    <option value="alp">حلب</option>
+  </optgroup>
+</select>
+```
+
+A native `<select>` gains a field whose list searches as you type: every typed word
+anywhere in an option's text or its `data-ins-keywords`, Arabic folded, with each
+`<optgroup>` as a heading. The arrows move the highlight without choosing, Enter or a
+click picks, Esc closes unchanged, and a screen reader hears the active option and the
+count of results. The select keeps its value, its `change` event and its form
+validation; a script that sets `select.value` dispatches `change` so the field follows.
+On a narrow screen, or with `data-ins-pick="dialog"`, the list opens in a dialog.
+`data-ins-pick-search` and `data-ins-pick-empty` change the search's placeholder and
+the empty line; a pick raises `ins:pick`.
+
 ## React
 
-`@insiyab/react`, in [packages/react](packages/react/README.md) and not published to
-npm, is a set of React components over the same classes and attributes: the CSS
+`@insiyab/react`, on npm and in [packages/react](packages/react/README.md), is a set of React components over the same classes and attributes: the CSS
 stays the source of truth, and the core script still does the behavior, loaded in
 `<head>` as on any page.
 

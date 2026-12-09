@@ -1,4 +1,4 @@
-/*! Insiyab UI v0.7.0 · https://mohammad-diab.github.io/insiyab-ui/demo/ · Apache-2.0 (fonts: OFL 1.1, see fonts/LICENSE-*.txt) */
+/*! Insiyab UI v0.7.1 · https://mohammad-diab.github.io/insiyab-ui/demo/ · Apache-2.0 (fonts: OFL 1.1, see fonts/LICENSE-*.txt) */
 /* Insiyab · picture viewer plugin: a picture in its own dialog, zoomed by the wheel, a pinch, a tap or the keys, and moved by a drag. Load it after insiyab.js with its stylesheet; Insiyab.viewPicture(src, { title, fill }) or data-ins-picture on a button or link. */
 (function (window, document) {
   'use strict';

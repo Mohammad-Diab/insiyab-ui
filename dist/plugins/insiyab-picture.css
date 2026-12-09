@@ -1,4 +1,4 @@
-/*! Insiyab UI v0.7.0 · https://mohammad-diab.github.io/insiyab-ui/demo/ · Apache-2.0 (fonts: OFL 1.1, see fonts/LICENSE-*.txt) */
+/*! Insiyab UI v0.7.1 · https://mohammad-diab.github.io/insiyab-ui/demo/ · Apache-2.0 (fonts: OFL 1.1, see fonts/LICENSE-*.txt) */
 /* Insiyab · picture viewer plugin: the framed dialog, the fill-window dialog, the stage and its zoom buttons. */
 .ins-dialog.ins-picture { inline-size: fit-content; max-inline-size: calc(100vw - 2rem); max-block-size: calc(100dvh - 2rem); }
 .ins-picture-stage { position: relative; flex: 0 1 auto; max-inline-size: 100%; min-block-size: 0; overflow: hidden; background: var(--ins-wash-1); touch-action: none; user-select: none; -webkit-user-select: none; outline-offset: -3px; }
