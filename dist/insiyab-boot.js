@@ -5,6 +5,7 @@
   var root = document.documentElement;
   var KEY_THEME = 'ins-theme';
   var KEY_SIDEBAR = 'ins-sidebar';
+  var KEY_BRAND = 'ins-brand';
   function read(key) {
     try { return window.localStorage.getItem(key); } catch (e) { return null; }
   }
@@ -56,40 +57,93 @@
   }
   // The middle shade small brand accents take, as a shift toward white per theme; big fills keep the primary.
   var MID_SHIFT = { light: 0.20, dark: 0.45 };
-  function derive(hex, theme) {
+  function derive(hex, theme, accent) {
     var dark = theme === 'dark';
     var onPrimary = labelFor(hex);
     var primaryDark = gradientEnd(hex, onPrimary);
     var primaryMid = shift(hex, dark ? MID_SHIFT.dark : MID_SHIFT.light);
+    var second = accent && hexToRgb(accent) ? accent : primaryDark;
     return {
       'primary': hex,
       'primary-dark': primaryDark,
       'primary-darker': shift(hex, dark ? 0.55 : -0.55),
       'primary-rgb': hexToRgb(hex).join(', '),
       'grad-rgb': hexToRgb(primaryDark).join(', '),
-      'accent-rgb': hexToRgb(primaryDark).join(', '),
+      'accent-rgb': hexToRgb(second).join(', '),
       'on-primary': onPrimary,
       'primary-mid': primaryMid,
       'on-primary-mid': labelFor(primaryMid),
       'wash-1': dark ? '#0f1115' : shift(hex, 0.93),
-      'wash-2': dark ? '#12141a' : shift(primaryDark, 0.94)
+      'wash-2': dark ? '#12141a' : shift(second, 0.94)
     };
   }
-  var brandCurrent = null;   
-  function brand(hex) {
-    if (hex === undefined) return brandCurrent;
+  var brandCurrent = null, accentCurrent = null, brandScopes = [];
+  function paintTokens(el, tokens) {
+    for (var name in tokens) {
+      if (Object.prototype.hasOwnProperty.call(tokens, name)) el.style.setProperty('--ins-' + name, tokens[name]);
+    }
+  }
+  function clearTokens(el) {
+    var names = derive('#000000', 'light');
+    for (var name in names) {
+      if (Object.prototype.hasOwnProperty.call(names, name)) el.style.removeProperty('--ins-' + name);
+    }
+  }
+  function savedBrand() {
+    var saved = null;
+    try { saved = JSON.parse(read(KEY_BRAND) || 'null'); } catch (e) { return null; }
+    return saved && hexToRgb(saved.primary) ? saved : null;
+  }
+  function brand(hex, opts) {
+    opts = opts || {};
+    var scope = opts.scope;
+    if (scope && typeof scope === 'string') scope = document.querySelector(scope);
+    if (opts.scope && !scope) return null;
+    if (hex === undefined) return scope ? scopeBrand(scope) : brandCurrent;
+    var accent = opts.accent && hexToRgb(opts.accent) ? opts.accent : null;
+    if (opts.accent && !accent && window.console) window.console.warn('[insiyab] brand(): not a hex colour for the accent:', opts.accent);
+    if (hex === null || hex === false) {
+      if (scope) { unscope(scope); return null; }
+      brandCurrent = accentCurrent = null;
+      clearTokens(root);
+      drop(KEY_BRAND);
+      return null;
+    }
     if (!hexToRgb(hex)) {
       if (window.console) window.console.warn('[insiyab] brand(): not a hex colour:', hex);
-      return brandCurrent;
+      return scope ? scopeBrand(scope) : brandCurrent;
+    }
+    var tokens = derive(hex, effectiveTheme(), accent);
+    if (scope) {
+      unscope(scope);
+      brandScopes.push({ el: scope, hex: hex, accent: accent });
+      scope.classList.add('ins-brand-scope');
+      paintTokens(scope, tokens);
+      return hex;
     }
     brandCurrent = hex;
-    var tokens = derive(hex, effectiveTheme());
-    for (var name in tokens) {
-      if (Object.prototype.hasOwnProperty.call(tokens, name)) {
-        root.style.setProperty('--ins-' + name, tokens[name]);
-      }
-    }
+    accentCurrent = accent;
+    paintTokens(root, tokens);
+    if (opts.persist === false) drop(KEY_BRAND);
+    else if (opts.persist || read(KEY_BRAND)) write(KEY_BRAND, JSON.stringify({ primary: hex, accent: accent }));
     return hex;
+  }
+  function scopeBrand(el) {
+    for (var i = 0; i < brandScopes.length; i++) if (brandScopes[i].el === el) return brandScopes[i].hex;
+    return null;
+  }
+  function unscope(el) {
+    for (var i = brandScopes.length - 1; i >= 0; i--) if (brandScopes[i].el === el) brandScopes.splice(i, 1);
+    el.classList.remove('ins-brand-scope');
+    clearTokens(el);
+  }
+  function rebrand() {
+    if (brandCurrent) paintTokens(root, derive(brandCurrent, effectiveTheme(), accentCurrent));
+    for (var i = brandScopes.length - 1; i >= 0; i--) {
+      var s = brandScopes[i];
+      if (!s.el.isConnected) { brandScopes.splice(i, 1); continue; }
+      paintTokens(s.el, derive(s.hex, effectiveTheme(), s.accent));
+    }
   }
   function systemPrefersDark() {
     return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -102,7 +156,7 @@
   function stampTheme(mode) {
     if (mode === 'system') root.removeAttribute('data-ins-theme');
     else root.setAttribute('data-ins-theme', mode);
-    if (brandCurrent) brand(brandCurrent);
+    rebrand();
   }
   function motionless() {
     if (root.getAttribute('data-ins-fx') === 'off') return true;
@@ -185,8 +239,10 @@
       window.setTimeout(navArrived, 2000);
     }
     if (!booted && document.readyState === 'loading') navWatch(note);
+    var saved = savedBrand();
     var declared = root.getAttribute('data-ins-primary');
-    if (declared) brand(declared);
+    if (saved) brand(saved.primary, { accent: saved.accent || undefined });
+    else if (declared) brand(declared, { accent: root.getAttribute('data-ins-accent') || undefined });
   }
   earlyPaint(false);
   window.InsiyabBoot = { version: VERSION };

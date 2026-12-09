@@ -756,6 +756,46 @@ html[dir="ltr"] { --ins-font-body: var(--ins-font-body-en); }
   }
 }
 
+/* The brand on one element: the tokens built from the brand tokens, declared again
+   where `Insiyab.brand(hex, { scope })` put its own. Emitted by build.mjs from
+   02-tokens.css and 03-tokens-dark.css; do not edit it here. */
+.ins-brand-scope {
+  --ins-focus-ring: 0 0 0 3px rgba(var(--ins-primary-rgb), .45);
+  --ins-glow: 0 0 0 4px rgba(var(--ins-primary-rgb), .12);
+  --ins-glow-ring: 0 0 0 3px rgba(var(--ins-primary-rgb), .26);
+  --ins-orb-1: rgba(var(--ins-primary-rgb), .22);
+  --ins-orb-2: rgba(var(--ins-accent-rgb), .20);
+  --ins-seg-on-fg: var(--ins-primary-darker);
+  --ins-sh-brand-lg: 0 14px 32px rgba(var(--ins-primary-rgb), .35);
+  --ins-sh-brand-md: 0 8px 24px rgba(var(--ins-primary-rgb), .28);
+  --ins-sh-brand-sm: 0 6px 16px rgba(var(--ins-primary-rgb), .30);
+  --ins-tone-brand: var(--ins-primary-darker);
+  --ins-tone-brand-bd: rgba(var(--ins-primary-rgb), .20);
+  --ins-tone-brand-bg: rgba(var(--ins-primary-rgb), .12);
+  --ins-tone-brand-soft: var(--ins-primary);
+}
+:root[data-ins-theme="dark"] .ins-brand-scope {
+  --ins-focus-ring: 0 0 0 3px rgba(var(--ins-primary-rgb), .60);
+  --ins-orb-1: rgba(var(--ins-primary-rgb), .30);
+  --ins-orb-2: rgba(var(--ins-accent-rgb), .26);
+  --ins-seg-on-fg: var(--ins-text-1);
+  --ins-tone-brand-bd: rgba(var(--ins-primary-rgb), .32);
+  --ins-tone-brand-bg: rgba(var(--ins-primary-rgb), .20);
+  --ins-tone-brand-soft: var(--ins-primary-darker);
+}
+/* The rule above, for an OS set to dark — emitted by build.mjs. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-ins-theme="light"]) .ins-brand-scope {
+    --ins-focus-ring: 0 0 0 3px rgba(var(--ins-primary-rgb), .60);
+    --ins-orb-1: rgba(var(--ins-primary-rgb), .30);
+    --ins-orb-2: rgba(var(--ins-accent-rgb), .26);
+    --ins-seg-on-fg: var(--ins-text-1);
+    --ins-tone-brand-bd: rgba(var(--ins-primary-rgb), .32);
+    --ins-tone-brand-bg: rgba(var(--ins-primary-rgb), .20);
+    --ins-tone-brand-soft: var(--ins-primary-darker);
+  }
+}
+
 /* ==========================================================================
    Insiyab · reset and page ground
    ==========================================================================
@@ -3501,6 +3541,155 @@ th[aria-sort="descending"] > .ins-sort::after {
   }
 }
 
+/* -------------------------------------------------------------- sections */
+/* Rows in sections: each section a `<tbody>` whose first row is its heading, `<tr class="ins-table-group"><th scope="rowgroup" colspan="…">`. Every section is a card of its own under its heading, so the corners and the rim that the first row of a body takes go to the row under the heading instead. */
+.ins-table tbody tr.ins-table-group { animation: none; }
+.ins-table tbody tr.ins-table-group > th {
+  padding-block: 1rem .5rem;
+  padding-inline: .5rem;
+  border: 0;
+  background: none;
+  text-align: start;
+  font-size: var(--ins-fs-xs);
+  font-weight: 800;
+  color: var(--ins-text-2);
+  white-space: nowrap;
+}
+.ins-table tbody:first-of-type tr.ins-table-group:first-child > th { padding-block-start: .25rem; }
+.ins-table tbody tr.ins-table-group + tr > td { border-block-start: 1px solid var(--ins-rim); }
+.ins-panel .ins-table tbody tr.ins-table-group + tr > td { border-block-start: 0; }
+html[dir="rtl"] .ins-table tbody tr.ins-table-group + tr > td:first-child { border-top-right-radius: var(--ins-table-card-r); }
+html[dir="rtl"] .ins-table tbody tr.ins-table-group + tr > td:last-child { border-top-left-radius: var(--ins-table-card-r); }
+html[dir="ltr"] .ins-table tbody tr.ins-table-group + tr > td:first-child { border-top-left-radius: var(--ins-table-card-r); }
+html[dir="ltr"] .ins-table tbody tr.ins-table-group + tr > td:last-child { border-top-right-radius: var(--ins-table-card-r); }
+.ins-table tbody tr.ins-table-group + tr > td:first-child::before { inset-block-start: max(.5rem, var(--ins-table-card-r)); }
+
+/* ---------------------------------------------------------- row actions */
+/* A row that opens something: `.is-clickable` on the `<tr>`, which takes the keyboard too (`tabindex="0"`, Enter and Space). */
+.ins-table tbody tr.is-clickable { cursor: pointer; }
+.ins-table tbody tr.is-clickable:focus-visible { outline: 2px solid var(--ins-primary-mid); outline-offset: -2px; }
+
+/* A row that opens in place: a toggle in a narrow cell (`.ins-table-toggle`) with `aria-expanded`, and under the row a `<tr class="ins-table-detail">` whose one cell spans the table. The two read as one: no rule between them, no marker on the detail, and the chevron turned while it is open. */
+.ins-table .ins-table-toggle { inline-size: 1%; padding-inline: .25rem .75rem; }
+.ins-table-expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  min-inline-size: var(--ins-tap, 0px);
+  min-block-size: var(--ins-tap, 0px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ins-r-xs);
+  background: none;
+  color: var(--ins-text-2);
+  cursor: pointer;
+  transition: background var(--ins-t-pop) var(--ins-ease);
+}
+.ins-table-expand:hover { background: rgba(var(--ins-primary-rgb), .10); }
+.ins-table-expand:focus-visible { outline: 0; box-shadow: var(--ins-focus-ring); }
+.ins-table-expand::after {
+  content: "";
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: currentColor;
+  transition: transform var(--ins-t-pop) var(--ins-ease);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.ins-table-expand[aria-expanded="true"]::after { transform: rotate(180deg); }
+.ins-table tbody tr.is-expanded > td { border-block-end-color: transparent; }
+.ins-table tbody tr.ins-table-detail { animation: none; }
+.ins-table tbody tr.ins-table-detail > td {
+  block-size: auto;
+  padding-block: .25rem 1rem;
+  background-image: none;
+  animation: ins-rise-sm var(--ins-t-enter) var(--ins-ease) backwards;
+}
+.ins-table tbody tr.ins-table-detail > td::before { content: none; }
+.ins-table tbody tr.ins-table-detail:hover > td { background: var(--ins-surface); }
+.ins-panel .ins-table tbody tr.ins-table-detail:hover > td { background: var(--ins-row-inner); }
+
+/* Rows still loading: `.ins-skel` bars in the cells, the table `aria-busy`. */
+.ins-table tbody tr.ins-table-skel:hover > td { background: var(--ins-surface); background-image: none; }
+.ins-panel .ins-table tbody tr.ins-table-skel:hover > td { background: var(--ins-row-inner); }
+.ins-table tbody tr.ins-table-skel .ins-skel { margin-block: 0; }
+
+/* ------------------------------------------------------------- stacked */
+/* `.ins-table-wrap--stack`: in a box narrower than 40rem (a phone, a tablet's side panel) each row becomes a card, one value to a line with its column's heading before it, written on the cell as `data-label`. The heading row is kept for a screen reader and taken out of sight. The resets win over the corner and side rules above, which are written on the page's direction and so outrank anything short of them: this is the one place in the table that needs `!important`. */
+.ins-table-wrap--stack { container-type: inline-size; }
+@container (max-width: 40rem) {
+  .ins-table-wrap--stack .ins-table,
+  .ins-table-wrap--stack .ins-table tbody { display: block; }
+  .ins-table-wrap--stack .ins-table thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .ins-table-wrap--stack .ins-table tbody tr {
+    display: block;
+    position: relative;
+    margin-block-end: .625rem;
+    padding: .625rem 1rem;
+    border: 1px solid var(--ins-rim);
+    border-radius: var(--ins-r-lg);
+    background: var(--ins-surface);
+  }
+  .ins-panel .ins-table-wrap--stack .ins-table tbody tr { background: var(--ins-row-inner); border-color: var(--ins-line-glass); }
+  .ins-table-wrap--stack .ins-table tbody tr:hover { background: var(--ins-surface-hover); }
+  .ins-table-wrap--stack .ins-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    block-size: auto;
+    padding: .375rem 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    text-align: end;
+  }
+  .ins-table-wrap--stack .ins-table tbody td + td { border-block-start: 1px solid var(--ins-line-glass) !important; }
+  .ins-table-wrap--stack .ins-table tbody td::before { content: none; }
+  .ins-table-wrap--stack .ins-table tbody td[data-label]::before {
+    content: attr(data-label);
+    position: static;
+    flex: 0 0 auto;
+    inline-size: auto;
+    max-inline-size: 45%;
+    border-radius: 0;
+    background: none;
+    transform: none;
+    font-family: var(--ins-font-body);
+    font-size: .75rem;
+    font-weight: 700;
+    color: var(--ins-text-3);
+    text-align: start;
+    white-space: normal;
+  }
+  .ins-table-wrap--stack .ins-table .ins-num { text-align: end; }
+  /* The selected card: a brand rim and the marker on its leading edge. */
+  .ins-table-wrap--stack .ins-table tbody tr:is([aria-selected="true"], [aria-current]:not([aria-current="false"]), .is-selected) {
+    border-color: var(--ins-primary-mid);
+    background: linear-gradient(var(--ins-tone-brand-bg), var(--ins-tone-brand-bg)), var(--ins-surface);
+    box-shadow: inset 3px 0 0 var(--ins-primary-mid);
+  }
+  html[dir="rtl"] .ins-table-wrap--stack .ins-table tbody tr:is([aria-selected="true"], [aria-current]:not([aria-current="false"]), .is-selected) { box-shadow: inset -3px 0 0 var(--ins-primary-mid); }
+  /* A section's heading, the empty state and a detail sit on the page, not in a card of their own. */
+  .ins-table-wrap--stack .ins-table tbody tr:is(.ins-table-group, :has(> td > .ins-empty)) { padding: 0; border: 0; background: none; box-shadow: none; }
+  .ins-table-wrap--stack .ins-table tbody tr.ins-table-group > th { display: block; padding-inline: .25rem; }
+  .ins-table-wrap--stack .ins-table tbody tr.is-expanded { margin-block-end: 0; border-end-start-radius: 0; border-end-end-radius: 0; border-block-end: 0; }
+  .ins-table-wrap--stack .ins-table tbody tr.ins-table-detail { border-start-start-radius: 0; border-start-end-radius: 0; border-block-start: 0; padding-block-start: 0; }
+  .ins-table-wrap--stack .ins-table tbody tr.ins-table-detail > td { display: block; text-align: start; }
+  .ins-table-wrap--stack .ins-table :is(.ins-table-check, .ins-table-toggle) { justify-content: flex-start; inline-size: auto; padding-inline: 0; }
+  .ins-table-wrap--stack .ins-table tbody td.ins-table-toggle { position: absolute; inset-block-start: .375rem; inset-inline-end: .5rem; padding: 0; border: 0 !important; }
+  .ins-table-wrap--stack .ins-table tbody tr:has(> .ins-table-toggle) { padding-inline-end: 3rem; }
+}
+
 /* ------------------------------------------------------------ cell editing */
 /* An editable cell: `data-ins-edit` (or `="number"`, or `="select"` with
    `data-ins-options="a|b|c"`). It says so under the pointer and on focus, with a
@@ -5206,6 +5395,11 @@ form[data-ins-validate] .ins-field:not(:has(:user-invalid, [data-ins-reported]:i
 /* The prompt is for an empty field; once there are chips it would read as one more. */
 .ins-tags:has(> .ins-chip) .ins-tags-input::placeholder { color: transparent; }
 
+/* A date or a time in a format of the page's own (`data-ins-format`, or the formats on <html>) is a run of Latin digits, and an "AM" after it: laid out by its own first letter, so "02:30 PM" does not come out as "PM 02:30" in an Arabic field. */
+.ins-input[data-ins-format]:is([data-ins-date-ready], [data-ins-time-ready]),
+:root[data-ins-date-format] .ins-input[data-ins-date-ready],
+:root[data-ins-time-format] .ins-input[data-ins-time-ready] { unicode-bidi: plaintext; }
+
 /* --------------------------------------------------------------- time */
 /* `<input type="time" data-ins-time>` becomes a text field showing the time the way
    the page's language writes it ("2:30 م"), with a list of times under it every
@@ -5375,19 +5569,33 @@ html[dir] .ins-matrix--cards tbody tr > th:first-child { border-radius: var(--in
   gap: .3125rem;
   padding: .1875rem .75rem;
   border-radius: var(--ins-r-pill);
-  border: 1px solid var(--ins-tone-mute-bd);
-  background: var(--ins-tone-mute-bg);
-  color: var(--ins-tone-mute);
+  border: 1px solid var(--ins-mark-bd);
+  background: var(--ins-mark-bg);
+  color: var(--ins-mark);
   font-size: .75rem;
   font-weight: 700;
   white-space: nowrap;
   line-height: 1.5;
 }
-.ins-pill--ok    { background: var(--ins-tone-ok-bg);    color: var(--ins-tone-ok);    border-color: var(--ins-tone-ok-bd); }
-.ins-pill--warn  { background: var(--ins-tone-warn-bg);  color: var(--ins-tone-warn);  border-color: var(--ins-tone-warn-bd); }
-.ins-pill--bad   { background: var(--ins-tone-bad-bg);   color: var(--ins-tone-bad);   border-color: var(--ins-tone-bad-bd); }
-.ins-pill--info  { background: var(--ins-tone-info-bg);  color: var(--ins-tone-info);  border-color: var(--ins-tone-info-bd); }
-.ins-pill--brand { background: var(--ins-tone-brand-bg); color: var(--ins-tone-brand); border-color: var(--ins-tone-brand-bd); }
+/* A pill and a badge paint from three properties of their own, so a tone is nothing but the three: the ink, the tint and the edge. The library's tones set them from the semantic triad, and the category ones from the eight category hues. A tone of your own is the same three, from tokens you declare per theme: :root { --app-rose: #9F1239; --app-rose-bg: rgba(225, 29, 72, .10); --app-rose-bd: rgba(225, 29, 72, .20); } :root[data-ins-theme="dark"] { --app-rose: #FDA4AF; --app-rose-bg: rgba(225, 29, 72, .18); --app-rose-bd: rgba(225, 29, 72, .28); } @media (prefers-color-scheme: dark) { :root:not([data-ins-theme="light"]) { the dark three again } } .tone-rose { --ins-mark: var(--app-rose); --ins-mark-bg: var(--app-rose-bg); --ins-mark-bd: var(--app-rose-bd); } `<span class="ins-pill tone-rose">`. The defaults sit at zero specificity, so that class wins wherever it is written. */
+:where(.ins-pill) { --ins-mark: var(--ins-tone-mute); --ins-mark-bg: var(--ins-tone-mute-bg); --ins-mark-bd: var(--ins-tone-mute-bd); }
+/* A badge with no tone is the brand's, where a pill with none is muted. */
+:where(.ins-badge) { --ins-mark: var(--ins-tone-brand); --ins-mark-bg: var(--ins-tone-brand-bg); --ins-mark-bd: var(--ins-tone-brand-bd); }
+:where(.ins-pill--ok, .ins-badge--ok)       { --ins-mark: var(--ins-tone-ok);    --ins-mark-bg: var(--ins-tone-ok-bg);    --ins-mark-bd: var(--ins-tone-ok-bd); }
+:where(.ins-pill--warn, .ins-badge--warn)   { --ins-mark: var(--ins-tone-warn);  --ins-mark-bg: var(--ins-tone-warn-bg);  --ins-mark-bd: var(--ins-tone-warn-bd); }
+:where(.ins-pill--bad, .ins-badge--bad)     { --ins-mark: var(--ins-tone-bad);   --ins-mark-bg: var(--ins-tone-bad-bg);   --ins-mark-bd: var(--ins-tone-bad-bd); }
+:where(.ins-pill--info, .ins-badge--info)   { --ins-mark: var(--ins-tone-info);  --ins-mark-bg: var(--ins-tone-info-bg);  --ins-mark-bd: var(--ins-tone-info-bd); }
+:where(.ins-pill--mute, .ins-badge--mute)   { --ins-mark: var(--ins-tone-mute);  --ins-mark-bg: var(--ins-tone-mute-bg);  --ins-mark-bd: var(--ins-tone-mute-bd); }
+:where(.ins-pill--brand, .ins-badge--brand) { --ins-mark: var(--ins-tone-brand); --ins-mark-bg: var(--ins-tone-brand-bg); --ins-mark-bd: var(--ins-tone-brand-bd); }
+/* Categories, not states: for a status set larger than the five tones. Each is the hue's ink on its soft fill, AA in both themes, with the fill's hue as the edge. */
+:where(.ins-pill--cat-1, .ins-badge--cat-1) { --ins-mark: var(--ins-cat-1-ink); --ins-mark-bg: var(--ins-cat-1-bg); --ins-mark-bd: var(--ins-cat-1-bg); }
+:where(.ins-pill--cat-2, .ins-badge--cat-2) { --ins-mark: var(--ins-cat-2-ink); --ins-mark-bg: var(--ins-cat-2-bg); --ins-mark-bd: var(--ins-cat-2-bg); }
+:where(.ins-pill--cat-3, .ins-badge--cat-3) { --ins-mark: var(--ins-cat-3-ink); --ins-mark-bg: var(--ins-cat-3-bg); --ins-mark-bd: var(--ins-cat-3-bg); }
+:where(.ins-pill--cat-4, .ins-badge--cat-4) { --ins-mark: var(--ins-cat-4-ink); --ins-mark-bg: var(--ins-cat-4-bg); --ins-mark-bd: var(--ins-cat-4-bg); }
+:where(.ins-pill--cat-5, .ins-badge--cat-5) { --ins-mark: var(--ins-cat-5-ink); --ins-mark-bg: var(--ins-cat-5-bg); --ins-mark-bd: var(--ins-cat-5-bg); }
+:where(.ins-pill--cat-6, .ins-badge--cat-6) { --ins-mark: var(--ins-cat-6-ink); --ins-mark-bg: var(--ins-cat-6-bg); --ins-mark-bd: var(--ins-cat-6-bg); }
+:where(.ins-pill--cat-7, .ins-badge--cat-7) { --ins-mark: var(--ins-cat-7-ink); --ins-mark-bg: var(--ins-cat-7-bg); --ins-mark-bd: var(--ins-cat-7-bg); }
+:where(.ins-pill--cat-8, .ins-badge--cat-8) { --ins-mark: var(--ins-cat-8-ink); --ins-mark-bg: var(--ins-cat-8-bg); --ins-mark-bd: var(--ins-cat-8-bg); }
 :root[data-ins-theme="dark"] .ins-pill--brand { color: var(--ins-text-1); }
 /* The rule above, for an OS set to dark — emitted by build.mjs. */
 @media (prefers-color-scheme: dark) {
@@ -5408,18 +5616,14 @@ html[dir] .ins-matrix--cards tbody tr > th:first-child { border-radius: var(--in
   min-inline-size: 1.375rem;
   padding: .1875rem .5rem;
   border-radius: var(--ins-r-pill);
-  background: var(--ins-tone-brand-bg);
-  color: var(--ins-tone-brand);
+  background: var(--ins-mark-bg);
+  color: var(--ins-mark);
   font-family: var(--ins-font-body-en);
   font-size: .6875rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.4;
 }
-.ins-badge--ok   { background: var(--ins-tone-ok-bg);   color: var(--ins-tone-ok); }
-.ins-badge--warn { background: var(--ins-tone-warn-bg); color: var(--ins-tone-warn); }
-.ins-badge--bad  { background: var(--ins-tone-bad-bg);  color: var(--ins-tone-bad); }
-.ins-badge--mute { background: var(--ins-tone-mute-bg); color: var(--ins-tone-mute); }
 :root[data-ins-theme="dark"] .ins-badge { color: var(--ins-text-1); }
 /* The rule above, for an OS set to dark — emitted by build.mjs. */
 @media (prefers-color-scheme: dark) {
@@ -5765,6 +5969,9 @@ html[dir] .ins-matrix--cards tbody tr > th:first-child { border-radius: var(--in
 }
 
 /* --------------------------------------------------------------- toast */
+/* How long a toast stays before it leaves. Set it on the root for every toast, or pass `duration` to `Insiyab.toast()` for one. */
+:root { --ins-toast-hold: 5s; }
+
 /* A message about what just happened is not part of the page's structure, so it
    does not live in the layout. Centred on the inline axis rather than pinned to one
    side, because a centred strip reads the same in both directions.
@@ -5818,13 +6025,32 @@ html[dir] .ins-matrix--cards tbody tr > th:first-child { border-radius: var(--in
      nothing and the message would be gone before it was read, while a hold encoded
      as delay survives exactly as written. The script only adds click-to-dismiss. */
   animation: ins-toast-in var(--ins-t-pop) var(--ins-ease),
-             ins-toast-out var(--ins-t-exit) var(--ins-ease) 5s forwards;
+             ins-toast-out var(--ins-t-exit) var(--ins-ease) var(--ins-toast-hold) forwards;
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .ins-toast { -webkit-backdrop-filter: var(--ins-blur); backdrop-filter: var(--ins-blur); }
 }
 .ins-toast-ico { flex: 0 0 auto; font-size: 1rem; color: var(--ins-alert-c); }
 .ins-toast-text { flex: 1 1 auto; min-width: 0; }
+/* Held while the pointer or the keyboard is on it, so a toast with a button in it cannot leave under the hand that is reaching for that button. */
+.ins-toast:not(.is-going):is(:hover, :focus-within) { animation-play-state: paused; }
+/* `duration: 0`: it stays until it is clicked or dismissed. */
+.ins-toast--sticky { animation: ins-toast-in var(--ins-t-pop) var(--ins-ease); }
+/* A toast's one action ("Undo", "View"): a small link-weight button in the tone's ink. */
+.ins-toast-action {
+  flex: 0 0 auto;
+  margin-inline-start: .25rem;
+  padding: .25rem .625rem;
+  min-block-size: var(--ins-tap);
+  border: 1px solid var(--ins-alert-bd);
+  border-radius: var(--ins-r-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ins-toast-action:hover { background: var(--ins-alert-bg); }
 /* Dismissed by hand: the same exit, now rather than at 5s. */
 .ins-toast.is-going { animation: ins-toast-out var(--ins-t-exit) var(--ins-ease) forwards; }
 @keyframes ins-toast-in { from { opacity: 0; transform: translateY(-12px) scale(.97); } }
@@ -6488,6 +6714,7 @@ dialog[open][data-ins-under]::backdrop { opacity: 0; transition-duration: var(--
   align-items: center;
   gap: .5rem;
   inline-size: 100%;
+  min-block-size: var(--ins-tap);
   --ins-nudge: 0px;
   padding-block: .5rem;
   padding-inline: calc(.75rem + var(--ins-nudge)) calc(.75rem - var(--ins-nudge));
@@ -7111,8 +7338,8 @@ html[dir="ltr"] .ins-page-title {
   align-items: center;
   justify-content: center;
   gap: .375rem;
-  min-inline-size: 2.125rem;
-  min-block-size: 2.125rem;
+  min-inline-size: max(2.125rem, var(--ins-tap));
+  min-block-size: max(2.125rem, var(--ins-tap));
   padding-inline: .5rem;
   border: 0;
   border-radius: var(--ins-r-sm);
@@ -8427,6 +8654,15 @@ html[dir="ltr"] .ins-page-title {
   white-space: nowrap;
   border: 0;
 }
+
+/* ------------------------------------------------------------- touch density */
+/* A finger needs a 44px target; a mouse does not, and a desk app built to 44px wastes a fifth of its height on air. So the control heights follow the pointer: on a touch screen (`pointer: coarse`) the toolbar control, the small button and the square icon button all reach 44px, and so do a menu's items and a pagination's pages, which `--ins-tap` lifts to that size and leaves alone at 0. `data-ins-density` decides it by hand, on <html> or on any part of the page: `touch` for 44px whatever the pointer (a kiosk, a tablet app tested on a desk), `compact` for the desk sizes on a touch screen. The compact values are the ones in 02-tokens.css, written again here so a compact panel inside a touch page gets them back. The field height is already 46px and does not change. */
+:root { --ins-tap: 0px; }
+@media (pointer: coarse) {
+  :root:not([data-ins-density="compact"]) { --ins-tap: 44px; --ins-ctl-h: 44px; --ins-ctl-sm-h: 44px; }
+}
+[data-ins-density="touch"] { --ins-tap: 44px; --ins-ctl-h: 44px; --ins-ctl-sm-h: 44px; }
+[data-ins-density="compact"] { --ins-tap: 0px; --ins-ctl-h: 38px; --ins-ctl-sm-h: 30px; }
 
 /* --------------------------------------------------------------- effects off */
 /* `data-ins-fx="off"` on <html>, independent of the OS setting, so an application

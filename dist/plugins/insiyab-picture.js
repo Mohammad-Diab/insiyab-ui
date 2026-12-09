@@ -26,6 +26,7 @@
   function words(from) {
     var host = (from && from.closest && from.closest('[lang]')) || document.documentElement;
     var lang = (host.getAttribute('lang') || 'en').slice(0, 2).toLowerCase();
+    if (Insiyab.words) return Insiyab.words(from, WORDS, 'picture');
     return WORDS[lang] || WORDS.en;
   }
 

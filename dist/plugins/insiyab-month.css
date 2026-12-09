@@ -79,12 +79,33 @@
   line-height: 1.6;
   text-decoration: none;
 }
-a.ins-month-event:hover { background: var(--ins-ev); color: var(--ins-on-primary); }
-a.ins-month-event:focus-visible { outline: 0; box-shadow: var(--ins-focus-ring); }
+/* An event with an id and no link is a button: the chip's look, none of the button's. */
+button.ins-month-event {
+  inline-size: 100%;
+  margin: 0;
+  border-block: 0;
+  border-inline-end: 0;
+  font: inherit;
+  font-size: .6875rem;
+  text-align: start;
+  cursor: pointer;
+}
+:is(a, button).ins-month-event:hover { background: var(--ins-ev); color: var(--ins-on-primary); }
+:is(a, button).ins-month-event:hover .ins-month-time { color: inherit; }
+:is(a, button).ins-month-event:focus-visible { outline: 0; box-shadow: var(--ins-focus-ring); }
 .ins-month-event--ok   { --ins-ev: var(--ins-tone-ok);   --ins-ev-bg: var(--ins-tone-ok-bg); }
 .ins-month-event--warn { --ins-ev: var(--ins-tone-warn); --ins-ev-bg: var(--ins-tone-warn-bg); }
 .ins-month-event--bad  { --ins-ev: var(--ins-tone-bad);  --ins-ev-bg: var(--ins-tone-bad-bg); }
 .ins-month-event--info { --ins-ev: var(--ins-tone-info); --ins-ev-bg: var(--ins-tone-info-bg); }
+/* The eight category tones, for a status set larger than the four states. */
+.ins-month-event--cat-1 { --ins-ev: var(--ins-cat-1-ink); --ins-ev-bg: var(--ins-cat-1-bg); }
+.ins-month-event--cat-2 { --ins-ev: var(--ins-cat-2-ink); --ins-ev-bg: var(--ins-cat-2-bg); }
+.ins-month-event--cat-3 { --ins-ev: var(--ins-cat-3-ink); --ins-ev-bg: var(--ins-cat-3-bg); }
+.ins-month-event--cat-4 { --ins-ev: var(--ins-cat-4-ink); --ins-ev-bg: var(--ins-cat-4-bg); }
+.ins-month-event--cat-5 { --ins-ev: var(--ins-cat-5-ink); --ins-ev-bg: var(--ins-cat-5-bg); }
+.ins-month-event--cat-6 { --ins-ev: var(--ins-cat-6-ink); --ins-ev-bg: var(--ins-cat-6-bg); }
+.ins-month-event--cat-7 { --ins-ev: var(--ins-cat-7-ink); --ins-ev-bg: var(--ins-cat-7-bg); }
+.ins-month-event--cat-8 { --ins-ev: var(--ins-cat-8-ink); --ins-ev-bg: var(--ins-cat-8-bg); }
 .ins-month-time { flex: 0 0 auto; font-family: var(--ins-font-body-en); font-weight: 700; color: var(--ins-text-2); }
 .ins-month-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ins-month-more { padding-inline: .375rem; font-size: .6875rem; font-weight: 700; color: var(--ins-text-2); direction: ltr; unicode-bidi: isolate; text-align: start; }
@@ -95,6 +116,14 @@ a.ins-month-event:focus-visible { outline: 0; box-shadow: var(--ins-focus-ring);
 .ins-month-dots > .ins-month-dot--warn { background: var(--ins-tone-warn); }
 .ins-month-dots > .ins-month-dot--bad { background: var(--ins-tone-bad); }
 .ins-month-dots > .ins-month-dot--info { background: var(--ins-tone-info); }
+.ins-month-dots > .ins-month-dot--cat-1 { background: var(--ins-cat-1-ink); }
+.ins-month-dots > .ins-month-dot--cat-2 { background: var(--ins-cat-2-ink); }
+.ins-month-dots > .ins-month-dot--cat-3 { background: var(--ins-cat-3-ink); }
+.ins-month-dots > .ins-month-dot--cat-4 { background: var(--ins-cat-4-ink); }
+.ins-month-dots > .ins-month-dot--cat-5 { background: var(--ins-cat-5-ink); }
+.ins-month-dots > .ins-month-dot--cat-6 { background: var(--ins-cat-6-ink); }
+.ins-month-dots > .ins-month-dot--cat-7 { background: var(--ins-cat-7-ink); }
+.ins-month-dots > .ins-month-dot--cat-8 { background: var(--ins-cat-8-ink); }
 
 /* The week and day views: a quiet glass card, the hours down its start edge, a hairline under every hour and between the days. */
 .ins-month { --ins-month-hour: 3rem; --ins-month-gutter: 5rem; }
@@ -224,7 +253,7 @@ button.ins-month-wday:focus-visible { outline: 2px solid var(--ins-primary); out
 }
 .ins-month-event.is-timed .ins-month-title { overflow: hidden; font-weight: 700; white-space: normal; }
 .ins-month-when { flex: 0 0 auto; overflow: hidden; font-size: .625rem; line-height: 1.4; color: var(--ins-text-2); text-overflow: ellipsis; white-space: nowrap; }
-a.ins-month-event.is-timed:hover .ins-month-when { color: var(--ins-on-primary); }
+:is(a, button).ins-month-event.is-timed:hover .ins-month-when { color: var(--ins-on-primary); }
 .ins-month-event.is-cut-start { border-start-start-radius: 0; border-start-end-radius: 0; }
 .ins-month-event.is-cut-end { border-end-start-radius: 0; border-end-end-radius: 0; }
 

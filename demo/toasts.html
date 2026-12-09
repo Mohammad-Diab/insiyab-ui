@@ -321,9 +321,23 @@
   }
 });</code></pre></div></div>
 
+<div class="site-adv"><h2 id="api-options">مدة وزر ومعرّف</h2>
+<p>
+  مرر كائنًا بدل النبرة فتعود إليك الدالة بمعرّف الرسالة: <code>duration</code> مدة بقائها بالمللي ثانية، و<code>0</code> يبقيها حتى تُغلق،
+  و<code>action</code> زر واحد فيها، و<code>id</code> معرّف من عندك تحل به رسالة جديدة محل القديمة التي تحمله. وتُعلن رسالة الخطأ
+  لقارئ الشاشة فورًا بـ <code>role="alert"</code>، وتتوقف الرسالة ما دام المؤشر أو التركيز عليها. أما <code>Insiyab.toast(text, tone)</code>
+  فيبقى كما كان، ويعيد العنصر.
+</p>
+<div class="dx-code" data-lang="js"><div class="dx-tools"><button class="dx-copy" type="button" aria-label="نسخ الشيفرة" data-ins-tip>نسخ</button><button class="dx-wrap" type="button" aria-pressed="false" aria-label="التفاف الأسطر الطويلة" data-ins-tip>التفاف</button></div><pre dir="ltr"><code><span class="hl-k">const</span> id = <span class="hl-t">Insiyab</span>.toast(<span class="hl-s">'جارٍ الحفظ…'</span>, { id: <span class="hl-s">'save'</span>, duration: <span class="hl-n">0</span> });
+<span class="hl-k">await</span> save();
+<span class="hl-t">Insiyab</span>.toast(<span class="hl-s">'حُفظ'</span>, { id: <span class="hl-s">'save'</span>, tone: <span class="hl-s">'ok'</span> });            <span class="hl-c">// تحل محل السابقة</span>
+<span class="hl-t">Insiyab</span>.toast(<span class="hl-s">'حُذف الموعد'</span>, { action: { label: <span class="hl-s">'تراجع'</span>, run: undo } });
+<span class="hl-t">Insiyab</span>.toast.dismiss(id);                                       <span class="hl-c">// أو بلا معرّف لإغلاق الكل</span></code></pre></div>
+<p>والمدة الافتراضية خمس ثوانٍ في <code>--ins-toast-hold</code>، فغيرها على <code>:root</code> إن شئت.</p></div>
+
 <h2 id="options">الخيارات</h2>
 <p>كل ما في الرسالة العابرة من كلاسات وسمات، في صندوق يفتح بالنقر.</p>
-<div class="ins-panel site-options"><div class="ins-accordion"><details class="ins-collapse"><summary>الرسالة العابرة</summary><div class="ins-collapse-body ins-panel-body--flush site-opt-body"><div class="ins-table-wrap"><table class="ins-table site-opt"><thead><tr><th scope="col">الخيار</th><th scope="col">النوع</th><th scope="col">ما يفعله</th></tr></thead><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">الأساس</th></tr></tbody><tbody><tr><td><code>.ins-toast</code></td><td>كلاس</td><td>الرسالة نفسها، تبنيها المكتبة فلا تكتبها بنفسك. تطل من أعلى الصفحة وتغيب وحدها بعد خمس ثوانٍ، أو حين تُنقر.</td></tr><tr><td><code>.ins-toasts</code></td><td>كلاس</td><td>الشريط الذي تصطف فيه الرسائل، تبنيه المكتبة مرة واحدة، ويقرأ قارئ الشاشة ما فيه دون أن ينتزع التركيز.</td></tr></tbody><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">تظهر</th></tr></tbody><tbody><tr><td><code>data-ins-toast</code></td><td>سمة</td><td>ضعها على زر فتظهر الرسالة حين يُضغط، وقيمتها نص الرسالة. ومن جافاسكربت تستدعي <code>Insiyab.toast(text, tone)</code>.</td></tr></tbody><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">النبرة</th></tr></tbody><tbody><tr><td><code>data-ins-tone="ok"</code></td><td>سمة</td><td>لما تم للتو بفعل المستخدم: حُفظ، أُرسل، نُسخ.</td></tr><tr><td><code>data-ins-tone="info"</code></td><td>سمة</td><td>لمعلومة عابرة، وهي النبرة إن لم تذكر غيرها.</td></tr><tr><td><code>data-ins-tone="warn"</code></td><td>سمة</td><td>لما يستحق الانتباه ولا يوقف العمل.</td></tr><tr><td><code>data-ins-tone="bad"</code></td><td>سمة</td><td>لعملية تعذرت.</td></tr></tbody></table></div></div></details></div></div>
+<div class="ins-panel site-options"><div class="ins-accordion"><details class="ins-collapse"><summary>الرسالة العابرة</summary><div class="ins-collapse-body ins-panel-body--flush site-opt-body"><div class="ins-table-wrap"><table class="ins-table site-opt"><thead><tr><th scope="col">الخيار</th><th scope="col">النوع</th><th scope="col">ما يفعله</th></tr></thead><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">الأساس</th></tr></tbody><tbody><tr><td><code>.ins-toast</code></td><td>كلاس</td><td>الرسالة نفسها، تبنيها المكتبة فلا تكتبها بنفسك. تطل من أعلى الصفحة وتغيب وحدها بعد خمس ثوانٍ، أو حين تُنقر.</td></tr><tr><td><code>.ins-toast--sticky</code></td><td>كلاس</td><td>رسالة لا تغيب وحدها، تبقى حتى تُنقر أو تُغلق بـ <code>Insiyab.toast.dismiss(id)</code>. تضعها المكتبة حين تمرر <code>duration: 0</code>.</td></tr><tr><td><code>.ins-toasts</code></td><td>كلاس</td><td>الشريط الذي تصطف فيه الرسائل، تبنيه المكتبة مرة واحدة، ويقرأ قارئ الشاشة ما فيه دون أن ينتزع التركيز.</td></tr></tbody><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">تظهر</th></tr></tbody><tbody><tr><td><code>data-ins-toast</code></td><td>سمة</td><td>ضعها على زر فتظهر الرسالة حين يُضغط، وقيمتها نص الرسالة. ومن جافاسكربت تستدعي <code>Insiyab.toast(text, tone)</code>.</td></tr></tbody><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">النبرة</th></tr></tbody><tbody><tr><td><code>data-ins-tone="ok"</code></td><td>سمة</td><td>لما تم للتو بفعل المستخدم: حُفظ، أُرسل، نُسخ.</td></tr><tr><td><code>data-ins-tone="info"</code></td><td>سمة</td><td>لمعلومة عابرة، وهي النبرة إن لم تذكر غيرها.</td></tr><tr><td><code>data-ins-tone="warn"</code></td><td>سمة</td><td>لما يستحق الانتباه ولا يوقف العمل.</td></tr><tr><td><code>data-ins-tone="bad"</code></td><td>سمة</td><td>لعملية تعذرت.</td></tr></tbody></table></div></div></details></div></div>
 
 <script>
 SitePlay.define({
@@ -345,6 +359,7 @@ SitePlay.define({
   ],
   extra: [
     { group: 'الأساس', first: true, name: 'ins-toast', desc: 'الرسالة نفسها، تبنيها المكتبة فلا تكتبها بنفسك. تطل من أعلى الصفحة وتغيب وحدها بعد خمس ثوانٍ، أو حين تُنقر.' },
+    { group: 'الأساس', name: 'ins-toast--sticky', desc: 'رسالة لا تغيب وحدها، تبقى حتى تُنقر أو تُغلق بـ `Insiyab.toast.dismiss(id)`. تضعها المكتبة حين تمرر `duration: 0`.' },
     { group: 'الأساس', name: 'ins-toasts', desc: 'الشريط الذي تصطف فيه الرسائل، تبنيه المكتبة مرة واحدة، ويقرأ قارئ الشاشة ما فيه دون أن ينتزع التركيز.' }
   ],
   html: function (s) {
@@ -360,7 +375,7 @@ SitePlay.define({
 </script>
         <nav class="site-pager" aria-label="التنقل بين الصفحات"><a class="site-pager-link site-pager-link--prev" href="drawer.html"><span class="site-pager-dir">السابق</span><span class="site-pager-title">الدرج</span></a><a class="site-pager-link site-pager-link--next" href="notify.html"><span class="site-pager-dir">التالي</span><span class="site-pager-title">مركز الإشعارات</span></a></nav>
         </div>
-        <nav class="ins-toc site-toc site-adv" data-ins-scrollspy aria-label="في هذه الصفحة"><div class="ins-toc-title">في هذه الصفحة</div><a href="#toast">الرسالة العابرة</a><a href="#when">متى تستعمل الرسالة العابرة</a><a href="#api">التحكم بـ JavaScript</a><a href="#options">الخيارات</a></nav><nav class="ins-toc site-toc site-simple" data-ins-scrollspy aria-label="في هذه الصفحة"><div class="ins-toc-title">في هذه الصفحة</div><a href="#toast">الرسالة العابرة</a><a href="#when">متى تستعمل الرسالة العابرة</a><a href="#options">الخيارات</a></nav>
+        <nav class="ins-toc site-toc site-adv" data-ins-scrollspy aria-label="في هذه الصفحة"><div class="ins-toc-title">في هذه الصفحة</div><a href="#toast">الرسالة العابرة</a><a href="#when">متى تستعمل الرسالة العابرة</a><a href="#api">التحكم بـ JavaScript</a><a href="#api-options">مدة وزر ومعرّف</a><a href="#options">الخيارات</a></nav><nav class="ins-toc site-toc site-simple" data-ins-scrollspy aria-label="في هذه الصفحة"><div class="ins-toc-title">في هذه الصفحة</div><a href="#toast">الرسالة العابرة</a><a href="#when">متى تستعمل الرسالة العابرة</a><a href="#options">الخيارات</a></nav>
       </div>
     </main>
   </div>

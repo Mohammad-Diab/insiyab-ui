@@ -69,6 +69,7 @@
 
   function text(el) {
     var host = el.closest('[lang]') || document.documentElement;
+    if (Insiyab.words) return Insiyab.words(el, TEXT, 'palette');
     return (host.getAttribute('lang') || 'en').slice(0, 2).toLowerCase() === 'ar' ? TEXT.ar : TEXT.en;
   }
 

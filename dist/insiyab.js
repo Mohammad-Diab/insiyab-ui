@@ -32,6 +32,7 @@
 
   var KEY_THEME = 'ins-theme';
   var KEY_SIDEBAR = 'ins-sidebar';
+  var KEY_BRAND = 'ins-brand';
   /* }boot */
 
   /* ------------------------------------------------------------- storage */
@@ -130,47 +131,108 @@
   // The middle shade small brand accents take, as a shift toward white per theme; big fills keep the primary.
   var MID_SHIFT = { light: 0.20, dark: 0.45 };
 
-  /* One hex in, the whole set out. `theme` decides which way the readable shade
-     and the page washes go — on dark they move toward white, not toward black,
-     and forgetting that is how a brand-tinted foreground ends up invisible. */
-  function derive(hex, theme) {
+  /* One hex in, the whole set out. `theme` decides which way the readable shade and the page washes go — on dark they move toward white, not toward black, and forgetting that is how a brand-tinted foreground ends up invisible. `accent` is a second brand colour, and it is decorative only: the orbs, the page mesh, the second wash. Nothing is ever read on top of it, so it is taken as given rather than measured. Without one, the accent is the gradient's end stop, which is what it always was. */
+  function derive(hex, theme, accent) {
     var dark = theme === 'dark';
     var onPrimary = labelFor(hex);
     var primaryDark = gradientEnd(hex, onPrimary);
     var primaryMid = shift(hex, dark ? MID_SHIFT.dark : MID_SHIFT.light);
+    var second = accent && hexToRgb(accent) ? accent : primaryDark;
     return {
       'primary': hex,
       'primary-dark': primaryDark,
       'primary-darker': shift(hex, dark ? 0.55 : -0.55),
       'primary-rgb': hexToRgb(hex).join(', '),
       'grad-rgb': hexToRgb(primaryDark).join(', '),
-      'accent-rgb': hexToRgb(primaryDark).join(', '),
+      'accent-rgb': hexToRgb(second).join(', '),
       'on-primary': onPrimary,
       'primary-mid': primaryMid,
       'on-primary-mid': labelFor(primaryMid),
       /* Dark gets its depth from the orbs, not from a tinted ground, so the washes
          are near-black constants rather than a wash of the hue. */
       'wash-1': dark ? '#0f1115' : shift(hex, 0.93),
-      'wash-2': dark ? '#12141a' : shift(primaryDark, 0.94)
+      'wash-2': dark ? '#12141a' : shift(second, 0.94)
     };
   }
 
-  var brandCurrent = null;   /* remembered, so a theme change can re-derive */
+  /* Remembered, so a theme change can re-derive: the page's brand, and every element given one of its own (a preview, say). */
+  var brandCurrent = null, accentCurrent = null, brandScopes = [];
 
-  function brand(hex) {
-    if (hex === undefined) return brandCurrent;
+  function paintTokens(el, tokens) {
+    for (var name in tokens) {
+      if (Object.prototype.hasOwnProperty.call(tokens, name)) el.style.setProperty('--ins-' + name, tokens[name]);
+    }
+  }
+
+  function clearTokens(el) {
+    var names = derive('#000000', 'light');
+    for (var name in names) {
+      if (Object.prototype.hasOwnProperty.call(names, name)) el.style.removeProperty('--ins-' + name);
+    }
+  }
+
+  /* The brand saved by `brand(hex, { persist: true })`, read before first paint. */
+  function savedBrand() {
+    var saved = null;
+    try { saved = JSON.parse(read(KEY_BRAND) || 'null'); } catch (e) { return null; }
+    return saved && hexToRgb(saved.primary) ? saved : null;
+  }
+
+  /* brand(hex), brand(hex, { accent, persist, scope }), and brand(null) to go back to the stylesheet's own colours. `scope` is an element (or a selector) that takes the tokens instead of the page, with `ins-brand-scope` so the tokens built from them are rebuilt there too. A saved brand stays saved, and follows every later call, until `persist: false` or `brand(null)`. */
+  function brand(hex, opts) {
+    opts = opts || {};
+    var scope = opts.scope;
+    if (scope && typeof scope === 'string') scope = document.querySelector(scope);
+    if (opts.scope && !scope) return null;
+    if (hex === undefined) return scope ? scopeBrand(scope) : brandCurrent;
+    var accent = opts.accent && hexToRgb(opts.accent) ? opts.accent : null;
+    if (opts.accent && !accent && window.console) window.console.warn('[insiyab] brand(): not a hex colour for the accent:', opts.accent);
+    if (hex === null || hex === false) {
+      if (scope) { unscope(scope); return null; }
+      brandCurrent = accentCurrent = null;
+      clearTokens(root);
+      drop(KEY_BRAND);
+      return null;
+    }
     if (!hexToRgb(hex)) {
       if (window.console) window.console.warn('[insiyab] brand(): not a hex colour:', hex);
-      return brandCurrent;
+      return scope ? scopeBrand(scope) : brandCurrent;
+    }
+    var tokens = derive(hex, effectiveTheme(), accent);
+    if (scope) {
+      unscope(scope);
+      brandScopes.push({ el: scope, hex: hex, accent: accent });
+      scope.classList.add('ins-brand-scope');
+      paintTokens(scope, tokens);
+      return hex;
     }
     brandCurrent = hex;
-    var tokens = derive(hex, effectiveTheme());
-    for (var name in tokens) {
-      if (Object.prototype.hasOwnProperty.call(tokens, name)) {
-        root.style.setProperty('--ins-' + name, tokens[name]);
-      }
-    }
+    accentCurrent = accent;
+    paintTokens(root, tokens);
+    if (opts.persist === false) drop(KEY_BRAND);
+    else if (opts.persist || read(KEY_BRAND)) write(KEY_BRAND, JSON.stringify({ primary: hex, accent: accent }));
     return hex;
+  }
+
+  function scopeBrand(el) {
+    for (var i = 0; i < brandScopes.length; i++) if (brandScopes[i].el === el) return brandScopes[i].hex;
+    return null;
+  }
+
+  function unscope(el) {
+    for (var i = brandScopes.length - 1; i >= 0; i--) if (brandScopes[i].el === el) brandScopes.splice(i, 1);
+    el.classList.remove('ins-brand-scope');
+    clearTokens(el);
+  }
+
+  /* After the theme moves: the page's brand and every scope's, derived again. A scope that has left the page is forgotten here. */
+  function rebrand() {
+    if (brandCurrent) paintTokens(root, derive(brandCurrent, effectiveTheme(), accentCurrent));
+    for (var i = brandScopes.length - 1; i >= 0; i--) {
+      var s = brandScopes[i];
+      if (!s.el.isConnected) { brandScopes.splice(i, 1); continue; }
+      paintTokens(s.el, derive(s.hex, effectiveTheme(), s.accent));
+    }
   }
   /* }boot */
 
@@ -199,7 +261,7 @@
     /* A brand colour set by hand has per-theme values, so it has to be re-derived
        when the theme moves under it — otherwise the readable shade keeps pointing
        the wrong way and the page looks almost right. */
-    if (brandCurrent) brand(brandCurrent);
+    rebrand();
   }
   /* }boot */
 
@@ -777,11 +839,11 @@
     /* And the sidebar's scroll, placed before its first paint as well. */
     if (!booted && document.readyState === 'loading') navWatch(note);
 
-    /* `data-ins-primary` on <html> is the declarative form of brand(): it is read
-       here so a custom brand colour is live for the first paint too, rather than
-       repainting the whole page a moment after it appears. */
+    /* `data-ins-primary` on <html> is the declarative form of brand(): it is read here so a custom brand colour is live for the first paint too, rather than repainting the whole page a moment after it appears. `data-ins-accent` is its second colour. A brand the app saved with `persist: true` wins over both: it is the one this visitor last saw, and painting the page's default first would flash it for the moment before the app sets its own again. */
+    var saved = savedBrand();
     var declared = root.getAttribute('data-ins-primary');
-    if (declared) brand(declared);
+    if (saved) brand(saved.primary, { accent: saved.accent || undefined });
+    else if (declared) brand(declared, { accent: root.getAttribute('data-ins-accent') || undefined });
   }
   /* }boot */
 
@@ -794,7 +856,7 @@
       var mq = window.matchMedia('(prefers-color-scheme: dark)');
       var onChange = function () {
         if (read(KEY_THEME)) return;              /* an explicit choice wins */
-        if (brandCurrent) brand(brandCurrent);    /* re-derive for the new ground */
+        rebrand();                                /* re-derive for the new ground */
         pressToggles(document);
         emit('ins:theme', { theme: effectiveTheme(), mode: 'system' });
       };
@@ -836,12 +898,25 @@
     popShow(layer);
   }
 
+  var toastCount = 0;
+
+  /* toast(message, tone) gives back the element, as it always has. toast(message, { tone, duration, action, id }) gives back the toast's id, for toast.dismiss(id): `duration` in milliseconds (0 keeps it until it is dismissed), `action` a button in it ({ label, run }), and `id` one of your own, which replaces the toast that already has it instead of stacking a second one. An error is announced at once (`role="alert"`); the rest wait their turn. */
   function toast(message, tone) {
     if (!document.body) return null;
-    var kind = TONES[tone] || 'info';
+    var asked = !!tone && typeof tone === 'object';
+    var opts = asked ? tone : { tone: tone };
+    var kind = TONES[opts.tone] || 'info';
+    var id = opts.id != null && opts.id !== '' ? String(opts.id) : 'ins-toast-' + (++toastCount);
+    var before = document.getElementById(id);
+    if (before && !before.classList.contains('ins-toast')) before = null;
 
     var el = document.createElement('div');
     el.className = 'ins-toast ins-alert--' + kind;
+    el.id = id;
+    if (kind === 'bad') el.setAttribute('role', 'alert');
+    var hold = opts.duration;
+    if (hold === 0 || hold === Infinity) el.classList.add('ins-toast--sticky');
+    else if (typeof hold === 'number' && hold > 0) el.style.setProperty('--ins-toast-hold', Math.round(hold) + 'ms');
 
     var ico = document.createElement('span');
     ico.className = 'ins-toast-ico';
@@ -856,6 +931,15 @@
 
     el.appendChild(ico);
     el.appendChild(text);
+    var action = opts.action;
+    if (action && action.label) {
+      var act = document.createElement('button');
+      act.type = 'button';
+      act.className = 'ins-toast-action';
+      act.textContent = action.label;
+      act.addEventListener('click', function (e) { if (typeof action.run === 'function') action.run(e, id); });
+      el.appendChild(act);
+    }
     el.addEventListener('click', function () { el.classList.add('is-going'); });
     /* Two animations run on entry (in, then the delayed out), so wait for the one
        that actually ends with the toast gone. */
@@ -863,9 +947,30 @@
       if (e.animationName === 'ins-toast-out' && el.parentNode) el.parentNode.removeChild(el);
     });
 
-    toastLayer().appendChild(el);
-    return el;
+    var layer = toastLayer();
+    if (before && before.parentNode === layer) {
+      layer.insertBefore(el, before);
+      layer.removeChild(before);
+    } else {
+      if (before && before.parentNode) before.parentNode.removeChild(before);
+      layer.appendChild(el);
+    }
+    return asked ? id : el;
   }
+
+  /* Takes a toast away, as a click on it does: its id or the element; nothing, and every toast on the page goes. */
+  function toastDismiss(target) {
+    var list = target === undefined ? document.querySelectorAll('.ins-toast') : [typeof target === 'string' ? document.getElementById(target) : target];
+    var done = false;
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      if (!t || !t.classList || !t.classList.contains('ins-toast') || t.classList.contains('is-going')) continue;
+      t.classList.add('is-going');
+      done = true;
+    }
+    return done;
+  }
+  toast.dismiss = toastDismiss;
 
   /* --------------------------------------------------------------- dialog */
 
@@ -1657,6 +1762,45 @@
     return STRINGS[langOf(el).slice(0, 2).toLowerCase()] || STRINGS.en;
   }
 
+  /* The words above, replaced or added to by the page: Insiyab.strings('en', { ok: 'Done' }). A plugin's words go under its name, Insiyab.strings('ar', { notify: { title: 'التنبيهات' } }), and reach it through words() below. A language the library does not ship starts as a copy of English, so Insiyab.strings('fr', …) needs only the words it changes. Insiyab.strings('ar') gives the set in use. Set them before the page builds what speaks them: a date field already built keeps the name its calendar button was given. */
+  var OWN_WORDS = {};
+
+  function setStrings(lang, dict) {
+    var key = String(lang || '').slice(0, 2).toLowerCase();
+    if (!key) return null;
+    if (dict === undefined) return STRINGS[key] || null;
+    var set = STRINGS[key];
+    if (!set) {
+      set = STRINGS[key] = {};
+      for (var e in STRINGS.en) if (Object.prototype.hasOwnProperty.call(STRINGS.en, e)) set[e] = STRINGS.en[e];
+    }
+    var own = OWN_WORDS[key] || (OWN_WORDS[key] = {});
+    for (var k in dict) {
+      if (!Object.prototype.hasOwnProperty.call(dict, k)) continue;
+      var v = dict[k];
+      if (v && typeof v === 'object' && !(v instanceof Array)) {
+        var ns = own[k] || (own[k] = {});
+        for (var w in v) if (Object.prototype.hasOwnProperty.call(v, w)) ns[w] = v[w];
+      } else if (v !== undefined && v !== null) {
+        set[k] = v;
+      }
+    }
+    return set;
+  }
+
+  /* A plugin's words for an element: its own table's language (English when it has none), with whatever the page gave under the plugin's name on top. */
+  function words(el, table, ns) {
+    var host = (el && el.closest && el.closest('[lang]')) || root;
+    var key = (host.getAttribute('lang') || 'en').slice(0, 2).toLowerCase();
+    var base = table[key] || table.en;
+    var own = ns && OWN_WORDS[key] && OWN_WORDS[key][ns];
+    if (!own) return base;
+    var out = {}, k;
+    for (k in base) if (Object.prototype.hasOwnProperty.call(base, k)) out[k] = base[k];
+    for (k in own) if (Object.prototype.hasOwnProperty.call(own, k)) out[k] = own[k];
+    return out;
+  }
+
   /* --------------------------------------------------------------- toggle */
   function toggleButton(el) {
     var on = el.getAttribute('aria-pressed') !== 'true';
@@ -2069,8 +2213,9 @@
     if (iso) return iso;
     var parts = s.split(/[^0-9]+/).filter(Boolean);
     if (parts.length !== 3) return null;
-    var y, m, d;
-    if (parts[0].length === 4) { y = +parts[0]; m = +parts[1]; d = +parts[2]; }
+    var y, m, d, order = patternOrder(datePattern(dateFormatOf(input)));
+    if (order) { y = +parts[order.indexOf('y')]; m = +parts[order.indexOf('M')]; d = +parts[order.indexOf('d')]; }
+    else if (parts[0].length === 4) { y = +parts[0]; m = +parts[1]; d = +parts[2]; }
     else if (monthFirst(locale)) { m = +parts[0]; d = +parts[1]; y = +parts[2]; }
     else { d = +parts[0]; m = +parts[1]; y = +parts[2]; }
     if (cal === GREGORY && y < 100) y += 2000;
@@ -2083,7 +2228,62 @@
   function dateOf(input) { var h = dateValue(input); return h ? parseIso(h.value.slice(0, 10)) : null; }
   function dateLocale(input) { return langOf(input); }
   function formatDay(input, d) {
+    var own = datePattern(dateFormatOf(input));
+    if (own) return patternText(own, d, input);
     return sysFormat(viewCalendar(input), dateLocale(input), { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+  }
+
+  /* A display format of the page's own, where the language's long date is not what it wants: `data-ins-format="yyyy-MM-dd"` on a field, or `data-ins-date-format` and `data-ins-time-format` on <html> for every field (a datetime field takes the two joined by a space). yyyy yy MM M dd d are the date's numbers in the calendar on screen, MMMM and MMM its month's name in the field's language; HH H hh h mm the time, in 24 or 12 hours; a is AM or PM; 'text' in quotes is written as it is. The digits are Latin whatever the language, as everywhere in the library. What a person types is still read in any form the field understands, and three numbers are taken in the format's own order. */
+  var FORMAT_TOKEN = /yyyy|yy|MMMM|MMM|MM|M|dd|d|HH|H|hh|h|mm|a|'[^']*'/g;
+
+  function formatOf(input, kind) {
+    var own = input.getAttribute('data-ins-format');
+    if (own) return own;
+    var d = root.getAttribute('data-ins-date-format') || '', t = root.getAttribute('data-ins-time-format') || '';
+    if (kind === 'time') return t;
+    if (kind === 'datetime') return d && t ? d + ' ' + t : '';
+    return d;
+  }
+
+  function dateFormatOf(input) { return formatOf(input, dateMode(input) === 'datetime' ? 'datetime' : 'date'); }
+
+  /* The date half of a format: everything before its first time token. */
+  function datePattern(pattern) {
+    if (!pattern) return '';
+    var at = pattern.replace(/'[^']*'/g, function (q) { return new Array(q.length + 1).join('_'); }).search(/[Hhma]/);
+    return (at === -1 ? pattern : pattern.slice(0, at)).replace(/[\s,:;\-./]+$/, '');
+  }
+
+  /* The order a format writes a date's three numbers in, or null when it does not write all three as numbers. */
+  function patternOrder(pattern) {
+    if (!pattern || /MMM/.test(pattern)) return null;
+    var found = pattern.replace(/'[^']*'/g, '').match(/y+|M+|d+/g), out = [];
+    if (!found) return null;
+    for (var i = 0; i < found.length; i++) if (out.indexOf(found[i].charAt(0)) === -1) out.push(found[i].charAt(0));
+    return out.length === 3 ? out : null;
+  }
+
+  function patternText(pattern, d, input) {
+    var cal = viewCalendar(input), p = cal.parts(d), loc = dateLocale(input), h = d.getHours(), m = d.getMinutes();
+    return pattern.replace(FORMAT_TOKEN, function (tok) {
+      switch (tok) {
+        case 'yyyy': return String(p.y);
+        case 'yy': return pad2(p.y % 100);
+        case 'MMMM': return sysFormat(cal, loc, { month: 'long' }).format(d);
+        case 'MMM': return sysFormat(cal, loc, { month: 'short' }).format(d);
+        case 'MM': return pad2(p.m + 1);
+        case 'M': return String(p.m + 1);
+        case 'dd': return pad2(p.d);
+        case 'd': return String(p.d);
+        case 'HH': return pad2(h);
+        case 'H': return String(h);
+        case 'hh': return pad2(h % 12 || 12);
+        case 'h': return String(h % 12 || 12);
+        case 'mm': return pad2(m);
+        case 'a': return h < 12 ? 'AM' : 'PM';
+        default: return tok.slice(1, -1);
+      }
+    });
   }
   function dateMode(input) { return input.getAttribute('data-ins-date-mode') || ''; }
   function endValue(input) { return resolve(input.getAttribute('data-ins-date-end-value')); }
@@ -2102,10 +2302,11 @@
   /* What the field shows: a day, a span of days, or a day and a time. */
   function dateText(input, d) {
     if (!d) return '';
-    var mode = dateMode(input), sys = viewCalendar(input), loc = dateLocale(input);
+    var mode = dateMode(input), sys = viewCalendar(input), loc = dateLocale(input), own = dateFormatOf(input);
     if (mode === 'range') {
       var to = endOf(input);
       if (!to) return formatDay(input, d) + ' – ';
+      if (own) return formatDay(input, d) + ' – ' + formatDay(input, to);
       var f = sysFormat(sys, loc, { day: 'numeric', month: 'long', year: 'numeric' });
       return f.formatRange ? f.formatRange(d, to) : f.format(d) + ' – ' + f.format(to);
     }
@@ -2113,6 +2314,7 @@
       var t = timeOf(input);
       if (!t) return formatDay(input, d);
       var p = t.split(':');
+      if (own) return patternText(own, new Date(d.getFullYear(), d.getMonth(), d.getDate(), +p[0], +p[1]), input);
       return sysFormat(sys, loc, { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' })
         .format(new Date(d.getFullYear(), d.getMonth(), d.getDate(), +p[0], +p[1]));
     }
@@ -3093,7 +3295,8 @@
   function minutesOf(hhmm) { var p = hhmm.split(':'); return +p[0] * 60 + +p[1]; }
 
   function formatTime(input, hhmm) {
-    var p = hhmm.split(':');
+    var p = hhmm.split(':'), own = formatOf(input, 'time');
+    if (own) return patternText(own, new Date(2000, 0, 1, +p[0], +p[1]), input);
     return dateFormat(langOf(input), { hour: 'numeric', minute: '2-digit' }).format(new Date(2000, 0, 1, +p[0], +p[1]));
   }
 
@@ -3132,6 +3335,9 @@
   /* ----------------------------------------------------------------- drum */
   /* Hour, minute and period wheels that snap under a lens; each wheel is a spinbutton. */
   function hour12(input) {
+    var own = formatOf(input, 'time').replace(/'[^']*'/g, '');
+    if (/h/.test(own)) return true;
+    if (/H/.test(own)) return false;
     try {
       var o = dateFormat(langOf(input), { hour: 'numeric' }).resolvedOptions();
       return o.hourCycle ? o.hourCycle === 'h11' || o.hourCycle === 'h12' : !!o.hour12;
@@ -3139,6 +3345,7 @@
   }
 
   function periodNames(input) {
+    if (/a/.test(formatOf(input, 'time').replace(/'[^']*'/g, ''))) return ['AM', 'PM'];
     var f = dateFormat(langOf(input), { hour: 'numeric', hour12: true }), out = [];
     for (var i = 0; i < 2; i++) {
       var parts = f.formatToParts ? f.formatToParts(new Date(2000, 0, 1, i ? 21 : 9)) : [], name = '';
@@ -5051,9 +5258,13 @@
       var step = Math.max(1, Math.round((parseFloat(input.getAttribute('step')) || 1800) / 60));
       var lo = parseTime(input.getAttribute('min') || '') || '00:00';
       var hi = parseTime(input.getAttribute('max') || '') || '23:59';
-      var box = el('div', 'ins-time');
-      input.parentNode.insertBefore(box, input);
-      box.appendChild(input);
+      /* Already in its box (a framework rendered it there): kept, not moved. */
+      var box = input.parentNode;
+      if (!box.classList || !box.classList.contains('ins-time')) {
+        box = el('div', 'ins-time');
+        input.parentNode.insertBefore(box, input);
+        box.appendChild(input);
+      }
       var hidden = el('input');
       hidden.type = 'hidden';
       if (input.name) { hidden.name = input.name; input.removeAttribute('name'); }
@@ -5625,13 +5836,30 @@
       var dest = step === 'next' ? cur + 1 : step === 'prev' ? cur - 1 : step === 'restart' ? 0 : step;
       return wizardGo(w, dest, { focus: typeof step === 'string' });
     },
+    /* A date field's ISO value, or a time field's HH:MM, or set it ('' clears). A datetime field takes `2026-09-30T14:30`. Setting the value a field already has writes its text again, which is how a changed format or limit is shown. */
     date: function (target, value) {
       var input = resolve(target);
-      if (!input || !input.hasAttribute('data-ins-date-ready')) return null;
+      if (!input) return null;
+      if (input.hasAttribute('data-ins-time-ready')) {
+        var th = timeHidden(input);
+        if (!th) return null;
+        if (value === undefined) return th.value;
+        setTime(input, value ? parseTime(String(value)) || '' : '');
+        return th.value;
+      }
+      if (!input.hasAttribute('data-ins-date-ready')) return null;
       if (value === undefined) { var h = dateValue(input); return h ? h.value : null; }
-      setDate(input, value ? parseIso(value) : null);
+      var iso = value ? String(value) : '';
+      if (dateMode(input) === 'datetime' && iso.length > 10) {
+        var at = parseTime(iso.slice(11, 16));
+        if (at) input.setAttribute('data-ins-at', at);
+      }
+      setDate(input, iso ? parseIso(iso.slice(0, 10)) : null);
       return value;
     },
+    /* The library's words, per language; see setStrings. `words` is the plugins' way in. */
+    strings: setStrings,
+    words: words,
     /* Exposed because they are genuinely useful on their own, and because the
        contrast maths is the part nobody should have to write twice. */
     color: {

@@ -25,11 +25,15 @@
    Types: `bar` (grouped; `data-ins-stack` stacks them), `hbar` (bars along the
    line, for long names), `histogram` (bars that touch, for a distribution; several
    series overlap), `line` (`area` fills under it), `donut`, and `spark`, a line
-   with no axes small enough to sit in a stat tile. The categories run the way the
-   page reads, first at the right on an Arabic page; `dir="ltr"` on the figure turns
-   a chart the other way. Figures are in the page's language with Latin digits.
-   Pointing at a bar, a point or a slice shows its value. It redraws as its box
-   changes size.
+   with no axes small enough to sit in a stat tile, and `radar`, a spoke per category
+   and a polygon per series (`data-ins-max="100"` fixes the outer ring). The
+   categories run the way the page reads, first at the right on an Arabic page (a
+   radar's spokes go round counter-clockwise there); `dir="ltr"` on the figure turns
+   a chart the other way. Figures are in the page's language with Latin digits, as
+   money with `data-ins-currency="USD"` (compact on an axis), or as a
+   `format(value, where)` given to Insiyab.chart() writes them. Pointing at a bar, a
+   point or a slice shows its value. It redraws as its box changes size, and
+   `Insiyab.chart.release(el)` lets a figure go.
    ========================================================================== */
 
 (function (window, document) {
@@ -63,15 +67,32 @@
     return host.getAttribute('lang') || 'en';
   }
 
+  /* A figure in the page's language with Latin digits; as money when the figure says `data-ins-currency="USD"`, compact on an axis. */
   var formats = {};
   function fmt(el, compact) {
-    var locale = lang(el), key = locale + (compact ? '|c' : '');
+    var locale = lang(el), cur = (el.getAttribute('data-ins-currency') || '').trim().toUpperCase();
+    var key = locale + (compact ? '|c' : '') + '|' + cur;
     if (!formats[key]) {
       var tag = locale.indexOf('-u-') === -1 ? locale + '-u-nu-latn' : locale;
-      var opts = compact ? { notation: 'compact', maximumFractionDigits: 1 } : { maximumFractionDigits: 2 };
-      try { formats[key] = new Intl.NumberFormat(tag, opts); } catch (e) { formats[key] = new Intl.NumberFormat('en', opts); }
+      var opts = compact ? { notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 } : cur ? {} : { maximumFractionDigits: 2 };
+      if (cur) { opts.style = 'currency'; opts.currency = cur; }
+      try { formats[key] = new Intl.NumberFormat(tag, opts); }
+      catch (e) {
+        delete opts.style; delete opts.currency;
+        try { formats[key] = new Intl.NumberFormat(tag, opts); } catch (e2) { formats[key] = new Intl.NumberFormat('en', opts); }
+      }
     }
     return formats[key];
+  }
+
+  /* A value as the chart writes it, `where` saying for what: 'axis', 'tip', 'legend', 'total' (a donut's centre) or 'aria' (the words a screen reader gets). A `format(value, where)` handed to Insiyab.chart() decides first; whatever it gives back is written, and null or undefined leaves it to the built-in format. */
+  function show(fig, v, where) {
+    if (typeof fig.__insFormat === 'function') {
+      var own = fig.__insFormat(v, where);
+      if (own !== null && own !== undefined) return String(own);
+    }
+    if (isNaN(v)) return '';
+    return fmt(fig, where === 'axis' || (where === 'total' && Math.abs(v) >= 10000)).format(v);
   }
 
   /* A figure in a cell, in either set of digits, with its separators and signs. */
@@ -150,7 +171,7 @@
   /* The frame every axis chart shares: the plot's box, a value-to-position scale
      and a category-to-position one, both turned round for a right-to-left page. */
   function frame(fig, box, data, opts) {
-    var f = fmt(fig, true);
+    var f = { format: function (v) { return show(fig, v, 'axis'); } };
     var r = range(data.series, opts.stacked);
     var t = ticks(r.lo, r.hi, box.h < 140 ? 3 : 4);
     var labelW = Math.max.apply(null, t.list.map(function (v) { return f.format(v).length; })) * 7 + 12;
@@ -317,13 +338,70 @@
       at += len;
     });
     var center = node('text', { x: cx, y: cy + 2, 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'class': 'ins-chart-total' }, svg);
-    center.textContent = fig.getAttribute('data-ins-center') || fmt(fig, total >= 10000).format(total);
+    center.textContent = fig.getAttribute('data-ins-center') || show(fig, total, 'total');
     var sub = fig.getAttribute('data-ins-center-label');
     if (sub) {
       center.setAttribute('y', cy - 6);
       var t = node('text', { x: cx, y: cy + 14, 'text-anchor': 'middle', 'class': 'ins-chart-total-label' }, svg);
       t.textContent = sub;
     }
+  }
+
+  /* A radar: one spoke per category from the top, clockwise on a left-to-right page and the other way on a right-to-left one, rings at round values, and a polygon per series with a dot on each spoke. The scale runs from 0 (or a lower `min`) to `max` when the data gives one, else to the round value above the largest. */
+  function radar(svg, fig, box, data) {
+    var n = data.labels.length;
+    if (n < 3) return;
+    var given = fig.__insChart || {}, attr = function (n) { var v = fig.getAttribute(n); return v === null ? NaN : num(v); };
+    var own = { min: isFinite(given.min) ? given.min : attr('data-ins-min'), max: isFinite(given.max) ? given.max : attr('data-ins-max') };
+    var r0 = range(data.series, false);
+    var lo = isFinite(own.min) ? own.min : Math.min(0, r0.lo);
+    var hi = isFinite(own.max) ? own.max : r0.hi;
+    var t = ticks(lo, hi > lo ? hi : lo + 1, box.h < 200 ? 3 : 4);
+    if (isFinite(own.max)) t = { lo: t.lo, hi: own.max, list: t.list.filter(function (v) { return v <= own.max; }) };
+    if (isFinite(own.min)) { t.lo = own.min; t.list = t.list.filter(function (v) { return v >= own.min; }); }
+    var span = (t.hi - t.lo) || 1;
+    var longest = Math.max.apply(null, data.labels.map(function (l) { return String(l).length; }).concat([2]));
+    var room = Math.min(box.w * .3, longest * 6.5 + 10);
+    var R = Math.max(20, Math.min(box.w / 2 - room, box.h / 2 - 22));
+    var cx = box.w / 2, cy = box.h / 2, side = box.rtl ? -1 : 1;
+    var at = function (i, v) {
+      var a = -Math.PI / 2 + i * 2 * Math.PI / n, d = Math.max(0, Math.min(1, (v - t.lo) / span)) * R;
+      return [cx + side * d * Math.cos(a), cy + d * Math.sin(a)];
+    };
+    var pts = function (list) { return list.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '); };
+    var g = node('g', { 'class': 'ins-chart-grid ins-chart-web' }, svg);
+    t.list.forEach(function (v) {
+      if (v <= t.lo) return;
+      var ring = [];
+      for (var i = 0; i < n; i++) ring.push(at(i, v));
+      node('polygon', { points: pts(ring) }, g);
+      var p = at(0, v);
+      var tx = node('text', { x: p[0] + side * 4, y: p[1] + 4, 'text-anchor': box.rtl ? 'end' : 'start' }, g);
+      tx.textContent = show(fig, v, 'axis');
+    });
+    var labels = node('g', { 'class': 'ins-chart-labels' }, svg);
+    for (var i = 0; i < n; i++) {
+      var end = at(i, t.hi);
+      node('line', { x1: cx, y1: cy, x2: end[0], y2: end[1] }, g);
+      var a = -Math.PI / 2 + i * 2 * Math.PI / n, dx = side * Math.cos(a), dy = Math.sin(a);
+      var lx = cx + dx * (R + 10), ly = cy + dy * (R + 10);
+      var text = node('text', {
+        x: lx, y: ly + (dy < -.5 ? -2 : dy > .5 ? 10 : 4),
+        'text-anchor': Math.abs(dx) < .2 ? 'middle' : dx > 0 ? 'start' : 'end'
+      }, labels);
+      text.textContent = data.labels[i];
+    }
+    var marks = node('g', { 'class': 'ins-chart-marks' }, svg);
+    data.series.forEach(function (s, k) {
+      var shape = [];
+      for (var i = 0; i < n; i++) shape.push(at(i, isNaN(s.values[i]) ? t.lo : s.values[i]));
+      var poly = node('polygon', { points: pts(shape), 'class': 'ins-chart-radar ' + tone(k) }, marks);
+      poly.style.animationDelay = Math.min(k * 80, 400) + 'ms';
+      shape.forEach(function (q, i) {
+        if (isNaN(s.values[i])) return;
+        mark(node('circle', { cx: q[0], cy: q[1], r: 3, 'class': 'ins-chart-dot ' + tone(k) }, marks), data.labels[i], s.name, s.values[i]);
+      });
+    });
   }
 
   /* ---------------------------------------------------------------- legend */
@@ -339,7 +417,7 @@
       li.insertBefore(html('span', 'ins-chart-key ' + tone(i)), li.firstChild);
       if (type === 'donut') {
         var v = data.series[0].values[i];
-        li.appendChild(html('b', 'ins-chart-key-value', isNaN(v) ? '' : fmt(fig).format(v)));
+        li.appendChild(html('b', 'ins-chart-key-value', isNaN(v) ? '' : show(fig, v, 'legend')));
       }
       list.appendChild(li);
     });
@@ -363,7 +441,7 @@
     var name = m.getAttribute('data-name'), label = m.getAttribute('data-label');
     t.textContent = '';
     t.appendChild(html('span', 'ins-chart-tip-label', label + (name && name !== label ? ' · ' + name : '')));
-    t.appendChild(html('b', '', fmt(fig).format(parseFloat(m.getAttribute('data-value')))));
+    t.appendChild(html('b', '', show(fig, parseFloat(m.getAttribute('data-value')), 'tip')));
     t.hidden = false;
     var box = fig.getBoundingClientRect(), r = m.getBoundingClientRect();
     var x = r.left + r.width / 2 - box.left, y = r.top - box.top;
@@ -391,11 +469,13 @@
     plot.textContent = '';
     var table = fig.querySelector('table');
     if (table) table.classList.add('ins-chart-data');
-    else if (!fig.hasAttribute('aria-label') && data.series[0]) {
+    else if ((!fig.hasAttribute('aria-label') || fig.__insLabel) && data.series[0]) {
+      /* The figure's own words are kept; ones the plugin wrote follow the data. */
       fig.setAttribute('role', 'img');
       fig.setAttribute('aria-label', data.labels.map(function (l, i) {
-        return (l ? l + ': ' : '') + fmt(fig).format(data.series[0].values[i]);
+        return (l ? l + ': ' : '') + show(fig, data.series[0].values[i], 'aria');
       }).join('، '));
+      fig.__insLabel = true;
     }
     var box = { w: plot.clientWidth, h: plot.clientHeight, rtl: window.getComputedStyle(fig).direction === 'rtl' };
     if (box.w < 10 || box.h < 10 || !data.series.length) return;
@@ -403,6 +483,7 @@
     if (type === 'line' || type === 'area') lines(svg, fig, box, data, type, false);
     else if (type === 'spark') lines(svg, fig, box, data, type, true);
     else if (type === 'donut') donut(svg, fig, box, data);
+    else if (type === 'radar') radar(svg, fig, box, data);
     else bars(svg, fig, box, data, type);
     legend(fig, data, type);
     fig.__insWidth = box.w;
@@ -411,6 +492,8 @@
   var watcher = window.ResizeObserver ? new ResizeObserver(function (entries) {
     entries.forEach(function (e) {
       var fig = e.target;
+      /* A figure taken out of the page is let go, so it can be collected. */
+      if (!fig.isConnected) { release(fig); return; }
       if (Math.abs((fig.__insWidth || 0) - fig.clientWidth) < 2) return;
       window.cancelAnimationFrame(fig.__insFrame);
       fig.__insFrame = window.requestAnimationFrame(function () { draw(fig); });
@@ -427,6 +510,18 @@
     draw(fig);
   }
 
+  /* Lets a figure go: no longer watched for size, no pointer listeners, its pending redraw dropped and the data and format handed to it forgotten. What it drew stays. */
+  function release(fig) {
+    if (!fig || !fig.__insReady) return;
+    fig.__insReady = false;
+    fig.removeEventListener('pointermove', onMove);
+    fig.removeEventListener('pointerleave', onLeave);
+    if (watcher) watcher.unobserve(fig);
+    window.cancelAnimationFrame(fig.__insFrame);
+    fig.__insChart = null;
+    fig.__insFormat = null;
+  }
+
   function scan(scope) {
     var figs = scope.querySelectorAll('.ins-chart[data-ins-chart]');
     for (var i = 0; i < figs.length; i++) setup(figs[i]);
@@ -434,15 +529,22 @@
   Insiyab.define('charts', scan);
   if (document.readyState !== 'loading') scan(document);
 
-  /* Draw from data: `{ type, labels, series: [{ name, values }] }`, or with no data
-     draw again from the table (after the page has changed it). A data table is
-     written into the figure too, so the numbers are still there for a screen reader. */
+  /* Draw from data: `{ type, labels, series: [{ name, values }] }`, or with no data draw again from the table (after the page has changed it). A data table is written into the figure too, so the numbers are still there for a screen reader, each cell in the chart's own format with the figure itself in `data-value`. Also in the data: `format(value, where)`, `currency` ('USD'; null takes it off), `stack` (true or false) and, for a radar, `min` and `max`. */
   Insiyab.chart = function (target, data) {
     var fig = typeof target === 'string' ? document.querySelector(target) : target;
     if (!fig) return null;
     if (data) {
       if (data.type) fig.setAttribute('data-ins-chart', data.type);
-      fig.__insChart = { labels: data.labels || [], series: data.series || [] };
+      if ('format' in data) fig.__insFormat = typeof data.format === 'function' ? data.format : null;
+      if ('currency' in data) {
+        if (data.currency) fig.setAttribute('data-ins-currency', data.currency);
+        else fig.removeAttribute('data-ins-currency');
+      }
+      if ('stack' in data) {
+        if (data.stack) fig.setAttribute('data-ins-stack', '');
+        else fig.removeAttribute('data-ins-stack');
+      }
+      fig.__insChart = { labels: data.labels || [], series: data.series || [], min: data.min, max: data.max };
       var table = fig.querySelector('table') || fig.insertBefore(html('table'), fig.firstChild);
       table.textContent = '';
       var head = table.appendChild(html('thead')).appendChild(html('tr'));
@@ -452,7 +554,10 @@
       fig.__insChart.labels.forEach(function (l, i) {
         var tr = body.appendChild(html('tr'));
         tr.appendChild(html('th', '', l));
-        fig.__insChart.series.forEach(function (s) { tr.appendChild(html('td', '', String(s.values[i]))); });
+        fig.__insChart.series.forEach(function (s) {
+          var v = s.values[i], td = tr.appendChild(html('td', '', show(fig, v, 'aria')));
+          td.setAttribute('data-value', String(v));
+        });
       });
     } else {
       fig.__insChart = null;
@@ -462,4 +567,5 @@
     setup(fig);
     return fig;
   };
+  Insiyab.chart.release = release;
 })(window, document);

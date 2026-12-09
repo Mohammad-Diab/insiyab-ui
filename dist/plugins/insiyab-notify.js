@@ -27,7 +27,7 @@
   };
 
   function lang(el) { var h = el.closest('[lang]') || document.documentElement; return h.getAttribute('lang') || 'en'; }
-  function text(el) { return lang(el).slice(0, 2).toLowerCase() === 'ar' ? TEXT.ar : TEXT.en; }
+  function text(el) { return Insiyab.words ? Insiyab.words(el, TEXT, 'notify') : lang(el).slice(0, 2).toLowerCase() === 'ar' ? TEXT.ar : TEXT.en; }
   function make(tag, cls, words) {
     var el = document.createElement(tag);
     if (cls) el.className = cls;
