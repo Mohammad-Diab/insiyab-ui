@@ -52,7 +52,8 @@ SitePlay.define({
   wide: true,
   controls: [
     { key: 'sticky', label: 'تثبيت الرأس', type: 'switch', name: 'ins-table-wrap--sticky', desc: 'يضع الجدول الطويل في صندوق يتمرر ضمن ارتفاع تحدده `data-ins-height`، وهو 32rem إن لم تذكره، ويبقي رأسه ظاهرًا.' },
-    { key: 'pin', label: 'تثبيت العمود الأول', type: 'switch', name: 'ins-table-wrap--pin', desc: 'يبقي العمود الأول ظاهرًا حين يتمرر الجدول العريض أفقيًا. ولك أن تجمعه مع `--sticky`.' }
+    { key: 'pin', label: 'تثبيت العمود الأول', type: 'switch', name: 'ins-table-wrap--pin', desc: 'يبقي العمود الأول ظاهرًا حين يتمرر الجدول العريض أفقيًا. ولك أن تجمعه مع `--sticky`.' },
+    { key: 'stack', label: 'بطاقات في الضيق', type: 'switch', name: 'ins-table-wrap--stack', desc: 'إذا ضاق صندوق الجدول عن 40rem صار كل صف بطاقة، وقبل كل قيمة عنوان عمودها من `data-label` على خليتها.' }
   ],
   extra: [
     { group: 'الأساس', first: true, name: 'ins-table-wrap', desc: 'يغلف الجدول، فإذا ضاق عنه تمرر أفقيًا وبقيت الصفحة على عرضها.' }
@@ -65,14 +66,17 @@ SitePlay.define({
       ['كريم', 'دبي', 'karim@example.com', '+971 50 000 0004', 'نشط'],
       ['نور', 'الدوحة', 'nour@example.com', '+974 5000 0005', 'نشط']
     ];
-    var cls = 'ins-table-wrap' + (s.sticky ? ' ins-table-wrap--sticky' : '') + (s.pin ? ' ins-table-wrap--pin' : '');
-    return '<div class="' + cls + '"' + (s.sticky ? ' data-ins-height="16rem"' : '') + '>\n  <table class="ins-table" style="min-inline-size: 48rem">\n' +
-      '    <thead><tr><th>الاسم</th><th>المدينة</th><th>البريد</th><th>الهاتف</th><th>الحالة</th></tr></thead>\n    <tbody>\n' +
+    var cls = 'ins-table-wrap' + (s.sticky ? ' ins-table-wrap--sticky' : '') + (s.pin ? ' ins-table-wrap--pin' : '') + (s.stack ? ' ins-table-wrap--stack' : '');
+    var heads = ['الاسم', 'المدينة', 'البريد', 'الهاتف', 'الحالة'];
+    var cell = function (i, v, ltr) { return '<td' + (s.stack ? ' data-label="' + heads[i] + '"' : '') + (ltr ? ' dir="ltr"' : '') + '>' + v + '</td>'; };
+    return (s.stack ? '<div style="max-inline-size: 22rem">\n' : '') + '<div class="' + cls + '"' + (s.sticky ? ' data-ins-height="16rem"' : '') + '>\n  <table class="ins-table"' + (s.stack ? '' : ' style="min-inline-size: 48rem"') + '>\n' +
+      '    <thead><tr>' + heads.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead>\n    <tbody>\n' +
       rows.map(function (r) {
-        return '      <tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td dir="ltr">' + r[2] + '</td><td dir="ltr">' + r[3] + '</td><td>' + r[4] + '</td></tr>';
-      }).join('\n') + '\n    </tbody>\n  </table>\n</div>';
+        return '      <tr>' + cell(0, r[0]) + cell(1, r[1]) + cell(2, r[2], true) + cell(3, r[3], true) + cell(4, r[4]) + '</tr>';
+      }).join('\n') + '\n    </tbody>\n  </table>\n</div>' + (s.stack ? '\n</div>' : '');
   },
   notes: function (s) {
+    if (s.stack) return ['الصندوق هنا أضيق من 40rem، فكل صف بطاقة، وعنوان كل قيمة من `data-label`.'];
     if (s.sticky && s.pin) return ['مرر الجدول عموديًا وأفقيًا، فيبقى رأسه وعموده الأول ظاهرين.'];
     if (s.sticky) return ['مرر الجدول داخل صندوقه، وقد قصّرناه بـ`data-ins-height`، فيبقى رأسه ظاهرًا.'];
     if (s.pin) return ['مرر الجدول أفقيًا، فيبقى العمود الأول في مكانه.'];
