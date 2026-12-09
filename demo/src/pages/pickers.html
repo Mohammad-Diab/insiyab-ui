@@ -49,6 +49,24 @@
 </p>
 <demo-play of="time"></demo-play>
 
+<h2 id="format" data-level="advanced">صيغة العرض</h2>
+<p>
+  يعرض الحقل التاريخ والوقت كما تكتبهما لغة الصفحة. فإن أردت صيغة ثابتة فضعها في <code>data-ins-format</code> على الحقل، أو في
+  <code>data-ins-date-format</code> و<code>data-ins-time-format</code> على <code>&lt;html&gt;</code> للصفحة كلها. الرموز:
+  <code>yyyy</code> و<code>MM</code> و<code>dd</code> للتاريخ، و<code>MMMM</code> لاسم الشهر بلغة الحقل، و<code>HH</code> للساعة من 24،
+  و<code>hh</code> من 12، و<code>mm</code> للدقائق، و<code>a</code> لـ AM أو PM، وما بين علامتي <code>'…'</code> يُكتب كما هو. والأرقام لاتينية
+  دائمًا، ويبقى ما يرسله النموذج بصيغة ISO، وتُقرأ الأرقام الثلاثة التي يكتبها المستخدم بترتيب الصيغة.
+</p>
+<demo-code lang="html">
+<input class="ins-input" type="date" data-ins-date data-ins-format="yyyy-MM-dd" name="day">
+<input class="ins-input" type="time" data-ins-time data-ins-format="hh:mm a" name="at">       <!-- 02:30 PM -->
+<html data-ins-date-format="yyyy-MM-dd" data-ins-time-format="hh:mm a">                       <!-- للصفحة كلها -->
+</demo-code>
+<p>
+  ويقرأ <code>Insiyab.date(field)</code> قيمة حقل الوقت أيضًا (<code>14:30</code>) ويضبطها، وقيمة حقل التاريخ والوقت معًا
+  (<code>2026-09-30T14:30</code>). وإذا غيرت الصيغة أو الحد الأدنى بعد البناء فاضبط القيمة نفسها مرة أخرى ليُعاد رسمها.
+</p>
+
 <h2 id="range" data-level="advanced">المنزلق</h2>
 <p>
   المنزلق عنصر <code>&lt;input type="range" class="ins-range"&gt;</code> أصلي، فلوحة المفاتيح والقيمة وما يسمعه قارئ الشاشة

@@ -1209,6 +1209,11 @@ form[data-ins-validate] .ins-field:not(:has(:user-invalid, [data-ins-reported]:i
 /* The prompt is for an empty field; once there are chips it would read as one more. */
 .ins-tags:has(> .ins-chip) .ins-tags-input::placeholder { color: transparent; }
 
+/* A date or a time in a format of the page's own (`data-ins-format`, or the formats on <html>) is a run of Latin digits, and an "AM" after it: laid out by its own first letter, so "02:30 PM" does not come out as "PM 02:30" in an Arabic field. */
+.ins-input[data-ins-format]:is([data-ins-date-ready], [data-ins-time-ready]),
+:root[data-ins-date-format] .ins-input[data-ins-date-ready],
+:root[data-ins-time-format] .ins-input[data-ins-time-ready] { unicode-bidi: plaintext; }
+
 /* --------------------------------------------------------------- time */
 /* `<input type="time" data-ins-time>` becomes a text field showing the time the way
    the page's language writes it ("2:30 م"), with a list of times under it every

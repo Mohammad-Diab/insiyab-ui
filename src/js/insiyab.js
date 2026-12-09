@@ -2212,8 +2212,9 @@
     if (iso) return iso;
     var parts = s.split(/[^0-9]+/).filter(Boolean);
     if (parts.length !== 3) return null;
-    var y, m, d;
-    if (parts[0].length === 4) { y = +parts[0]; m = +parts[1]; d = +parts[2]; }
+    var y, m, d, order = patternOrder(datePattern(dateFormatOf(input)));
+    if (order) { y = +parts[order.indexOf('y')]; m = +parts[order.indexOf('M')]; d = +parts[order.indexOf('d')]; }
+    else if (parts[0].length === 4) { y = +parts[0]; m = +parts[1]; d = +parts[2]; }
     else if (monthFirst(locale)) { m = +parts[0]; d = +parts[1]; y = +parts[2]; }
     else { d = +parts[0]; m = +parts[1]; y = +parts[2]; }
     if (cal === GREGORY && y < 100) y += 2000;
@@ -2226,7 +2227,62 @@
   function dateOf(input) { var h = dateValue(input); return h ? parseIso(h.value.slice(0, 10)) : null; }
   function dateLocale(input) { return langOf(input); }
   function formatDay(input, d) {
+    var own = datePattern(dateFormatOf(input));
+    if (own) return patternText(own, d, input);
     return sysFormat(viewCalendar(input), dateLocale(input), { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+  }
+
+  /* A display format of the page's own, where the language's long date is not what it wants: `data-ins-format="yyyy-MM-dd"` on a field, or `data-ins-date-format` and `data-ins-time-format` on <html> for every field (a datetime field takes the two joined by a space). yyyy yy MM M dd d are the date's numbers in the calendar on screen, MMMM and MMM its month's name in the field's language; HH H hh h mm the time, in 24 or 12 hours; a is AM or PM; 'text' in quotes is written as it is. The digits are Latin whatever the language, as everywhere in the library. What a person types is still read in any form the field understands, and three numbers are taken in the format's own order. */
+  var FORMAT_TOKEN = /yyyy|yy|MMMM|MMM|MM|M|dd|d|HH|H|hh|h|mm|a|'[^']*'/g;
+
+  function formatOf(input, kind) {
+    var own = input.getAttribute('data-ins-format');
+    if (own) return own;
+    var d = root.getAttribute('data-ins-date-format') || '', t = root.getAttribute('data-ins-time-format') || '';
+    if (kind === 'time') return t;
+    if (kind === 'datetime') return d && t ? d + ' ' + t : '';
+    return d;
+  }
+
+  function dateFormatOf(input) { return formatOf(input, dateMode(input) === 'datetime' ? 'datetime' : 'date'); }
+
+  /* The date half of a format: everything before its first time token. */
+  function datePattern(pattern) {
+    if (!pattern) return '';
+    var at = pattern.replace(/'[^']*'/g, function (q) { return new Array(q.length + 1).join('_'); }).search(/[Hhma]/);
+    return (at === -1 ? pattern : pattern.slice(0, at)).replace(/[\s,:;\-./]+$/, '');
+  }
+
+  /* The order a format writes a date's three numbers in, or null when it does not write all three as numbers. */
+  function patternOrder(pattern) {
+    if (!pattern || /MMM/.test(pattern)) return null;
+    var found = pattern.replace(/'[^']*'/g, '').match(/y+|M+|d+/g), out = [];
+    if (!found) return null;
+    for (var i = 0; i < found.length; i++) if (out.indexOf(found[i].charAt(0)) === -1) out.push(found[i].charAt(0));
+    return out.length === 3 ? out : null;
+  }
+
+  function patternText(pattern, d, input) {
+    var cal = viewCalendar(input), p = cal.parts(d), loc = dateLocale(input), h = d.getHours(), m = d.getMinutes();
+    return pattern.replace(FORMAT_TOKEN, function (tok) {
+      switch (tok) {
+        case 'yyyy': return String(p.y);
+        case 'yy': return pad2(p.y % 100);
+        case 'MMMM': return sysFormat(cal, loc, { month: 'long' }).format(d);
+        case 'MMM': return sysFormat(cal, loc, { month: 'short' }).format(d);
+        case 'MM': return pad2(p.m + 1);
+        case 'M': return String(p.m + 1);
+        case 'dd': return pad2(p.d);
+        case 'd': return String(p.d);
+        case 'HH': return pad2(h);
+        case 'H': return String(h);
+        case 'hh': return pad2(h % 12 || 12);
+        case 'h': return String(h % 12 || 12);
+        case 'mm': return pad2(m);
+        case 'a': return h < 12 ? 'AM' : 'PM';
+        default: return tok.slice(1, -1);
+      }
+    });
   }
   function dateMode(input) { return input.getAttribute('data-ins-date-mode') || ''; }
   function endValue(input) { return resolve(input.getAttribute('data-ins-date-end-value')); }
@@ -2245,10 +2301,11 @@
   /* What the field shows: a day, a span of days, or a day and a time. */
   function dateText(input, d) {
     if (!d) return '';
-    var mode = dateMode(input), sys = viewCalendar(input), loc = dateLocale(input);
+    var mode = dateMode(input), sys = viewCalendar(input), loc = dateLocale(input), own = dateFormatOf(input);
     if (mode === 'range') {
       var to = endOf(input);
       if (!to) return formatDay(input, d) + ' – ';
+      if (own) return formatDay(input, d) + ' – ' + formatDay(input, to);
       var f = sysFormat(sys, loc, { day: 'numeric', month: 'long', year: 'numeric' });
       return f.formatRange ? f.formatRange(d, to) : f.format(d) + ' – ' + f.format(to);
     }
@@ -2256,6 +2313,7 @@
       var t = timeOf(input);
       if (!t) return formatDay(input, d);
       var p = t.split(':');
+      if (own) return patternText(own, new Date(d.getFullYear(), d.getMonth(), d.getDate(), +p[0], +p[1]), input);
       return sysFormat(sys, loc, { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' })
         .format(new Date(d.getFullYear(), d.getMonth(), d.getDate(), +p[0], +p[1]));
     }
@@ -3236,7 +3294,8 @@
   function minutesOf(hhmm) { var p = hhmm.split(':'); return +p[0] * 60 + +p[1]; }
 
   function formatTime(input, hhmm) {
-    var p = hhmm.split(':');
+    var p = hhmm.split(':'), own = formatOf(input, 'time');
+    if (own) return patternText(own, new Date(2000, 0, 1, +p[0], +p[1]), input);
     return dateFormat(langOf(input), { hour: 'numeric', minute: '2-digit' }).format(new Date(2000, 0, 1, +p[0], +p[1]));
   }
 
@@ -3275,6 +3334,9 @@
   /* ----------------------------------------------------------------- drum */
   /* Hour, minute and period wheels that snap under a lens; each wheel is a spinbutton. */
   function hour12(input) {
+    var own = formatOf(input, 'time').replace(/'[^']*'/g, '');
+    if (/h/.test(own)) return true;
+    if (/H/.test(own)) return false;
     try {
       var o = dateFormat(langOf(input), { hour: 'numeric' }).resolvedOptions();
       return o.hourCycle ? o.hourCycle === 'h11' || o.hourCycle === 'h12' : !!o.hour12;
@@ -3282,6 +3344,7 @@
   }
 
   function periodNames(input) {
+    if (/a/.test(formatOf(input, 'time').replace(/'[^']*'/g, ''))) return ['AM', 'PM'];
     var f = dateFormat(langOf(input), { hour: 'numeric', hour12: true }), out = [];
     for (var i = 0; i < 2; i++) {
       var parts = f.formatToParts ? f.formatToParts(new Date(2000, 0, 1, i ? 21 : 9)) : [], name = '';
@@ -5194,9 +5257,13 @@
       var step = Math.max(1, Math.round((parseFloat(input.getAttribute('step')) || 1800) / 60));
       var lo = parseTime(input.getAttribute('min') || '') || '00:00';
       var hi = parseTime(input.getAttribute('max') || '') || '23:59';
-      var box = el('div', 'ins-time');
-      input.parentNode.insertBefore(box, input);
-      box.appendChild(input);
+      /* Already in its box (a framework rendered it there): kept, not moved. */
+      var box = input.parentNode;
+      if (!box.classList || !box.classList.contains('ins-time')) {
+        box = el('div', 'ins-time');
+        input.parentNode.insertBefore(box, input);
+        box.appendChild(input);
+      }
       var hidden = el('input');
       hidden.type = 'hidden';
       if (input.name) { hidden.name = input.name; input.removeAttribute('name'); }
@@ -5768,11 +5835,25 @@
       var dest = step === 'next' ? cur + 1 : step === 'prev' ? cur - 1 : step === 'restart' ? 0 : step;
       return wizardGo(w, dest, { focus: typeof step === 'string' });
     },
+    /* A date field's ISO value, or a time field's HH:MM, or set it ('' clears). A datetime field takes `2026-09-30T14:30`. Setting the value a field already has writes its text again, which is how a changed format or limit is shown. */
     date: function (target, value) {
       var input = resolve(target);
-      if (!input || !input.hasAttribute('data-ins-date-ready')) return null;
+      if (!input) return null;
+      if (input.hasAttribute('data-ins-time-ready')) {
+        var th = timeHidden(input);
+        if (!th) return null;
+        if (value === undefined) return th.value;
+        setTime(input, value ? parseTime(String(value)) || '' : '');
+        return th.value;
+      }
+      if (!input.hasAttribute('data-ins-date-ready')) return null;
       if (value === undefined) { var h = dateValue(input); return h ? h.value : null; }
-      setDate(input, value ? parseIso(value) : null);
+      var iso = value ? String(value) : '';
+      if (dateMode(input) === 'datetime' && iso.length > 10) {
+        var at = parseTime(iso.slice(11, 16));
+        if (at) input.setAttribute('data-ins-at', at);
+      }
+      setDate(input, iso ? parseIso(iso.slice(0, 10)) : null);
       return value;
     },
     /* The library's words, per language; see setStrings. `words` is the plugins' way in. */

@@ -492,6 +492,7 @@ Everything below works as markup, with no JavaScript in your page:
 <input type="checkbox" data-ins-select>          <!-- a row's box; ="all" in the header; the bar: data-ins-bulk="#table" -->
 <td data-ins-edit>…</td>                          <!-- edit in place; ="number", or ="select" with data-ins-options="a|b" -->
 <input type="time" data-ins-time step="900">      <!-- a time field in the page's language, with a list of times (on a <time>, the timeline plugin's relative time) -->
+<input type="date" data-ins-date data-ins-format="yyyy-MM-dd">   <!-- shown in a format of your own; also on a time field: "hh:mm a" -->
 <div class="ins-tags" data-ins-name="tags">…</div> <!-- several values as chips; with a .ins-combo-list, a multi-select -->
 <textarea data-ins-count="words" data-ins-max="300"></textarea> <!-- a counter under it; or data-ins-count with maxlength -->
 <mark class="ins-mark" data-ins-note="#n1">…</mark>     <!-- lights with its note, brings it into view, reads it out -->
@@ -542,7 +543,7 @@ Insiyab.sidebar(state?)               // 'open' | 'collapsed' | 'toggle'
 Insiyab.sidebarSelect(link)           // move the selected sidebar item, marker and all
 Insiyab.confirm(message, options?)    // Promise<boolean>; options: title, confirm, cancel, tone: 'danger'
 Insiyab.wizard(target, step?)         // the current step (0-based), or go to one with no validation: a number, 'next', 'prev', 'restart'; 'stay' ends a wait
-Insiyab.date(input, iso?)             // read a date field's ISO value, or set it ('' clears)
+Insiyab.date(input, iso?)             // read a date field's ISO value, or set it ('' clears); a time field's HH:MM; a datetime's 2026-09-30T14:30
 Insiyab.calendar(name, calendar?)     // register a calendar system for date fields, or look one up
 Insiyab.norm(text)                    // text as the autocomplete compares it: no hamza seats or harakat, Latin digits
 Insiyab.flyMarker(box, from, to, opts) // the sidebar's marker flight, for a list whose items have the same ::before marker
