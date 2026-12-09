@@ -6,16 +6,20 @@ import {
   useImperativeHandle,
   useMemo,
   useRef,
+  useState,
   type CSSProperties,
+  type DetailsHTMLAttributes,
   type DialogHTMLAttributes,
   type HTMLAttributes,
   type InputHTMLAttributes,
+  type ReactElement,
   type ReactNode,
   type RefObject,
   type TimeHTMLAttributes
 } from 'react';
 import { core, type PaletteItemSpec, type PhoneValue } from './core.js';
 import { useFieldControl } from './forms.js';
+import { drawLink, useInsiyab, type LinkAs } from './provider.js';
 import { childrenWithClass, cx, useEnhance, useInsEvent, useIsoLayoutEffect, useLatest, useOwned, useWhenGone, withClass } from './util.js';
 
 /* The plugins, each needing its own file loaded after insiyab.js (and its
@@ -535,5 +539,157 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
       data-ins-palette-placeholder={placeholder}
       {...rest}
     />
+  );
+});
+
+/* ------------------------------------------------------------ notifications */
+
+export interface NotificationItem extends LinkAs {
+  /** Stable across renders: the item's key, and what `onRead` reports. */
+  id: string;
+  title: ReactNode;
+  desc?: ReactNode;
+  /** At the far end: «الآن», a `<RelativeTime>`. */
+  time?: ReactNode;
+  /** Before the text: an icon chip. */
+  icon?: ReactNode;
+  unread?: boolean;
+  /** The item is a link. */
+  href?: string;
+  /** Pressed: open what it is about, say. It is marked read by the plugin either way. */
+  onSelect?: () => void;
+}
+
+export interface NotificationBellProps extends Omit<DetailsHTMLAttributes<HTMLDetailsElement>, 'title'> {
+  items: NotificationItem[];
+  /** The bell: your own icon. */
+  icon: ReactNode;
+  /** The bell's name for a screen reader; the plugin adds how many are unread. «الإشعارات» by default. */
+  label?: string;
+  /** Over the list. The label by default. */
+  title?: ReactNode;
+  /** The mark-all-read button's text; `false` for none. */
+  markAllLabel?: ReactNode | false;
+  /** With no items. «لا إشعارات» by default. */
+  emptyText?: ReactNode;
+  /** Under the list: a link to every notification, say. It takes the foot's look. */
+  footer?: ReactElement;
+  /** Marked read by a press: one item's id, or `null` with `all` for mark-all. The items stay as given until `items` says otherwise, so this is where to say it. */
+  onRead?: (id: string | null, all: boolean) => void;
+  /** Classes for the bell, an island by default. */
+  summaryClassName?: string;
+  /** Hang from the bell's trailing edge, for a bell at the far end of a bar. */
+  end?: boolean;
+}
+
+/* The notify plugin's bell: a menu of notifications with the unread count on its corner, a ring when one arrives, read on a press. The items are React's: an item's unread mark comes from `items`, and one the plugin cleared on a press is put back if `items` still says unread after `onRead`. The plugin's own parts (the count, the hidden "unread" words) are added beside them, never in place of them. */
+export const NotificationBell = forwardRef<HTMLDetailsElement, NotificationBellProps>(function NotificationBell(
+  { items, icon, label, title, markAllLabel, emptyText, footer, onRead, summaryClassName, end, className, ...rest },
+  ref
+) {
+  const settings = useInsiyab();
+  const s = settings.strings;
+  const el = useRef<HTMLDetailsElement>(null);
+  useImperativeHandle(ref, () => el.current!, []);
+  const [, force] = useState(0);
+  useEnhance(el, { 'data-ins-notify': '' }, { scope: 'parent' });
+  useInsEvent<{ el: Element; item: Element | null; all: boolean }>(
+    'ins:notify',
+    (d) => {
+      onRead?.(d.item ? d.item.getAttribute('data-id') : null, d.all);
+      force((n) => n + 1);
+    },
+    (d) => d.el === el.current
+  );
+  /* What `items` says is what the list shows. */
+  useIsoLayoutEffect(() => {
+    const box = el.current;
+    if (!box) return;
+    for (const item of items) {
+      const node = box.querySelector(`.ins-list-item[data-id="${CSS.escape(item.id)}"]`);
+      if (node && node.hasAttribute('data-ins-unread') !== !!item.unread) node.toggleAttribute('data-ins-unread', !!item.unread);
+    }
+  });
+  const name = label ?? s.notifications;
+  return (
+    <details ref={el} className={cx('ins-pop', 'ins-notify', end && 'ins-pop--end', className)} {...rest}>
+      <summary className={summaryClassName ?? 'ins-island ins-island--icon'} aria-label={name}>
+        {icon}
+      </summary>
+      <div className="ins-pop-body ins-notify-body">
+        <div className="ins-notify-head">
+          <b className="ins-notify-title">{title ?? name}</b>
+          {markAllLabel !== false && (
+            <button className="ins-btn ins-btn--bare ins-btn--sm" type="button" data-ins-notify-read="">
+              {markAllLabel ?? s.markAllRead}
+            </button>
+          )}
+        </div>
+        <ul className="ins-list ins-notify-list" hidden={!items.length || undefined}>
+          {items.map((item) => {
+            const inner = (
+              <>
+                {item.icon != null && <span className="ins-panel-ico">{item.icon}</span>}
+                <span className="ins-list-text">
+                  <span className="ins-list-title">{item.title}</span>
+                  {item.desc != null && <span className="ins-list-desc">{item.desc}</span>}
+                </span>
+                {item.time != null && <span className="ins-list-end">{item.time}</span>}
+              </>
+            );
+            const own = { className: 'ins-list-item', 'data-id': item.id, 'data-ins-unread': item.unread ? '' : undefined, onClick: item.onSelect, children: inner };
+            if (item.href != null || item.as) {
+              const { as, to, replace, state, end: exact } = item;
+              return <li key={item.id}>{drawLink(settings, as, { ...own, href: item.href, to, replace, state, end: exact })}</li>;
+            }
+            return <li key={item.id} {...own} />;
+          })}
+        </ul>
+        <div className="ins-empty ins-notify-empty" hidden={items.length > 0 || undefined}>
+          <span className="ins-empty-title">{emptyText ?? s.noNotifications}</span>
+        </div>
+        {footer != null && withClass(footer, 'ins-notify-foot')}
+      </div>
+    </details>
+  );
+});
+
+/* -------------------------------------------------------------- birth date */
+
+export interface BirthDateFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'defaultValue'>, Outer {
+  /** ISO, `1993-01-22`. */
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (iso: string) => void;
+  /** The youngest allowed, in years. */
+  minAge?: number;
+  /** The oldest offered, in years; 120 by default. */
+  maxAge?: number;
+  /** Where the year wheel starts, in years of age; 31 by default. */
+  startAge?: number;
+  /** The wheels always showing, under the field, instead of in a pop-up. */
+  inline?: boolean;
+}
+/* The birth-date plugin's field: day, month and year typed or picked from three wheels, the age and the Hijri date read out under it, ISO sent under its name. The plugin builds it beside the input, inside this component's box. */
+export const BirthDateField = forwardRef<HTMLInputElement, BirthDateFieldProps>(function BirthDateField(
+  { value, defaultValue, onValueChange, minAge, maxAge, startAge, inline, className, style, inputClassName, ...rest },
+  ref
+) {
+  const f = useFieldControl(rest);
+  const input = useRef<HTMLInputElement>(null);
+  useImperativeHandle(ref, () => input.current!, []);
+  const owned = useOwned(input);
+  const num = (n?: number) => (n === undefined ? undefined : String(n));
+  useEnhance(
+    input,
+    { 'data-ins-birth': inline ? 'inline' : '', 'data-ins-age-min': num(minAge), 'data-ins-age-max': num(maxAge), 'data-ins-age-start': num(startAge) },
+    { scope: 'parent', onUpdate: (el) => core()?.birth?.reconfigure(el) }
+  );
+  useInsEvent<{ input: Element; value: string }>('ins:birth', (d) => onValueChange?.(d.value), (d) => d.input === input.current);
+  useSync(input, value, (el) => core()?.birth?.(el), (el, v) => core()?.birth?.(el, v));
+  return (
+    <div className={className} style={style}>
+      <input ref={input} className={inputClassName} defaultValue={value ?? defaultValue} {...rest} {...f} type={owned('type', 'date')} />
+    </div>
   );
 });

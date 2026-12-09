@@ -206,6 +206,295 @@ ok('remount: they come back built', (await E(`document.querySelectorAll('input[t
 ok('behaviour: no console errors, warnings or exceptions', b.logs.length === 0, b.logs.join(' | '));
 b.logs.length = 0;
 
+// ------------------------------------------------------------------ the adoption layer The extras in packages/react/test/extras.tsx, each mounted alone in the parity page.
+await b.goto(`${BASE}${OUT}/parity.html`);
+const mount = async (name) => {
+  await E(`(() => { const s = document.getElementById('stage'); s.innerHTML = '<div id="x"></div>'; __react.mount(${JSON.stringify(name)}, document.getElementById('x')); return 0; })()`);
+  await b.sleep(250);
+};
+const unmountAll = () => E(`__react.unmount(); document.getElementById('stage').innerHTML = ''; 0`);
+const txt = (id) => E(`document.getElementById('${id}').textContent`);
+const attr = (sel, a) => E(`document.querySelector(${JSON.stringify(sel)})?.getAttribute(${JSON.stringify(a)}) ?? null`);
+
+// links through a router
+await mount('router');
+ok('router: a NavLink given as `as` that is current is the selected sidebar link', await E(`document.getElementById('r-a').classList.contains('is-active') && document.getElementById('r-a').getAttribute('aria-current') === 'page' && !document.getElementById('r-b').classList.contains('is-active')`));
+ok('router: the provider\'s renderLink draws a Button, a ListItem, a MenuItem and the breadcrumb', (await attr('#r-btn', 'data-to')) === '/b' && (await attr('#r-li', 'data-to')) === '/a' &&
+  (await attr('#r-mi', 'data-to')) === '/b' && (await attr('#r-mi', 'role')) === 'menuitem' && (await attr('#r-bc a', 'data-to')) === '/' && (await attr('#r-btn', 'class')).includes('ins-btn'));
+ok('router: pagination with `as` gets `to` for each page, and the current page no link', (await E(`[...document.querySelectorAll('#r-pages a.ins-page[data-to]')].map((a) => a.dataset.to).join(',')`)) === '/p/2,/p/3,/p/2' &&
+  (await E(`!document.querySelector('#r-pages [aria-current=page]').hasAttribute('href')`)));
+await click('#r-b');
+await b.sleep(700);
+ok('router: a press navigates and the marker follows the NavLink', (await txt('r-path')) === '/b' && (await E(`document.getElementById('r-b').classList.contains('is-active') && !document.getElementById('r-a').classList.contains('is-active') && document.getElementById('r-b').classList.contains('active')`)));
+ok('router: a NavbarLink takes its active state from the NavLink', (await attr('#rn-b', 'aria-current')) === 'page' && (await attr('#rn-a', 'aria-current')) === null);
+await click('#r-btn');
+ok('router: a Button with href went through the router, not a page load', (await txt('r-path')) === '/b' && (await E(`!!window.__react`)));
+await unmountAll();
+
+// the confirmation
+await mount('confirm');
+await click('#cf-open');
+ok('confirm: opens, with the confirm button held until the word is typed', await E(`document.getElementById('cf').open && document.querySelector('#cf .ins-btn--danger').disabled`));
+ok('confirm: as an alertdialog, the type field focused', (await attr('#cf', 'role')) === 'alertdialog' && (await E(`document.activeElement.tagName === 'INPUT' && document.getElementById('cf').contains(document.activeElement)`)));
+await b.type('حذف');
+await b.sleep(100);
+ok('confirm: the word typed, the button is live', await E(`!document.querySelector('#cf .ins-btn--danger').disabled`));
+await click('#cf .ins-btn--danger');
+ok('confirm: busy while the action runs', (await attr('#cf .ins-btn--danger', 'aria-busy')) === 'true' && (await E(`!!document.querySelector('#cf .ins-btn--danger .ins-spinner') && document.querySelector('#cf .ins-btn--bare').disabled`)));
+await b.key('Escape');
+await b.sleep(100);
+ok('confirm: Escape does not close it meanwhile', await E(`document.getElementById('cf').open`));
+await b.sleep(500);
+ok('confirm: a rejection keeps it open and shows the error', (await E(`document.getElementById('cf').open`)) && (await E(`document.querySelector('#cf [role=alert]')?.textContent.includes('رفض الخادم الطلب')`)) &&
+  (await attr('#cf .ins-btn--danger', 'aria-busy')) === null);
+await click('#cf .ins-btn--danger');
+await b.sleep(700);
+ok('confirm: a second try that works closes it', (await E(`!document.getElementById('cf').open`)) && (await txt('cf-log')) === 'done', await txt('cf-log'));
+await click('#cf-open');
+ok('confirm: opened again, the word and the error are gone', await E(`document.querySelector('#cf input').value === '' && !document.querySelector('#cf [role=alert]') && document.querySelector('#cf .ins-btn--danger').disabled`));
+await click('#cf .ins-btn--bare');
+await b.sleep(300);
+ok('confirm: cancel closes it and says so', (await E(`!document.getElementById('cf').open`)) && (await txt('cf-log')) === 'donecancel', await txt('cf-log'));
+await unmountAll();
+
+// toasts
+await mount('toast');
+await click('#ts-ok');
+ok('useToast: success shows a toast and gives its id', (await txt('ts-id')) === 'ts-a' && (await E(`document.getElementById('ts-a').classList.contains('ins-alert--ok')`)));
+await click('#ts-a .ins-toast-action');
+ok('useToast: its action runs', (await txt('ts-id')) === 'undone');
+await click('#ts-bad');
+const errId = await txt('ts-id');
+ok('useToast: error is an alert', /^ins-toast-/.test(errId) && (await attr('#' + errId, 'role')) === 'alert', errId);
+await click('#ts-off');
+await b.sleep(500);
+ok('useToast: dismiss() with nothing takes them all', (await E(`document.querySelectorAll('.ins-toast').length`)) === 0);
+await unmountAll();
+
+// fields whose props change after mount
+await mount('fields');
+const hid = (name) => E(`document.querySelector('input[type=hidden][name=${name}]')?.value ?? null`);
+ok('DateField: format', (await E(`document.getElementById('f-date').value`)) === '2026-09-15' && (await hid('fd')) === '2026-09-15');
+ok('DateField: min reaches the core', (await attr('#f-date', 'data-ins-min')) === '2026-09-01' && (await E(`document.getElementById('f-date').checkValidity()`)));
+await click('#f-min');
+ok('useEnhance: a min changed after mount reaches the core, and the field is checked against it', (await attr('#f-date', 'data-ins-min')) === '2026-09-20' && (await attr('#f-date', 'min')) === null &&
+  (await E(`!document.getElementById('f-date').checkValidity()`)) && (await txt('f-date-out')) === '2026-09-15');
+ok('TimeField: built in the box it was rendered in', await E(`(() => { const i = document.getElementById('f-time'); return i.parentNode.classList.contains('ins-time') && i.parentNode.parentNode.id === 'f-form' && document.querySelectorAll('#f-form .ins-time').length === 1; })()`));
+ok('TimeField: format', (await E(`document.getElementById('f-time').value`)) === '02:30 PM' && (await hid('ft')) === '14:30');
+await click('#f-fmt');
+ok('useEnhance: a format changed after mount shows at once', (await E(`document.getElementById('f-time').value`)) === '14:30' && (await txt('f-time-out')) === '14:30');
+await click('#f-time-set');
+ok('TimeField: a value set from React is shown and sent, not reported back', (await E(`document.getElementById('f-time').value`)) === '08:05' && (await hid('ft')) === '08:05' && (await txt('f-time-out')) === '08:05');
+await E(`(() => { const i = document.getElementById('f-time'); i.focus(); i.select(); return 0; })()`);
+await b.type('9 pm');
+await b.key('Tab');
+await b.key('Escape');
+await b.sleep(100);
+ok('TimeField: typing reaches onValueChange', (await txt('f-time-out')) === '21:00', await txt('f-time-out'));
+ok('DateTimeField: both halves in one format, ISO sent', (await E(`document.getElementById('f-dt').value`)) === '2026-09-30 09:00 AM' && (await hid('fdt')) === '2026-09-30T09:00');
+ok('BirthDateField: the plugin builds beside the input, in the component\'s box', await E(`(() => { const i = document.getElementById('f-birth'); return i.type === 'hidden' && i.value === '1990-05-06' && !!i.parentNode.querySelector(':scope > .ins-birth'); })()`));
+await unmountAll();
+
+// the bell
+await mount('notify');
+const count = () => E(`(() => { const c = document.querySelector('#nb .ins-notify-count'); return c ? (c.hidden ? '' : c.textContent) : null; })()`);
+ok('NotificationBell: the plugin counts React\'s unread items', (await count()) === '2' && (await attr('#nb > summary', 'aria-label')) === 'الإشعارات، إشعاران غير مقروءين', await attr('#nb > summary', 'aria-label'));
+ok('NotificationBell: head, foot and the hidden empty state', (await E(`document.querySelector('#nb .ins-notify-title').textContent === 'الإشعارات' && document.querySelector('#nb a[href="#all"]').classList.contains('ins-notify-foot') && document.querySelector('#nb .ins-notify-empty').hidden`)));
+await click('#nb > summary');
+await click('#nb [data-id=n1]');
+ok('NotificationBell: a press reads one, onRead hears its id', (await txt('nb-log')) === 'n1' && (await count()) === '1');
+await click('#nb-add');
+await b.sleep(150);
+ok('NotificationBell: an item React adds is counted', (await count()) === '2');
+await click('#nb > summary');
+await click('#nb [data-ins-notify-read]');
+ok('NotificationBell: mark all', (await txt('nb-log')) === 'n1all' && (await count()) === '');
+await unmountAll();
+
+// chips and tags
+await mount('tags');
+ok('Tags: the id is on the text box, as in every composite field', (await attr('#tg', 'class')) === 'ins-tags-input');
+ok('Tags: React draws the chips, each with its hidden input', (await E(`document.querySelectorAll('.ins-tags:has(#tg) > .ins-chip').length`)) === 1 && (await E(`document.querySelector('.ins-tags:has(#tg) input[type=hidden][name=cities]').value`)) === 'ruh');
+await E(`document.querySelector('#tg').focus(); 0`);
+await b.type('جد');
+await b.sleep(150);
+await b.key('ArrowDown');
+await b.key('Enter');
+await b.sleep(250);
+ok('Tags: a choice from the list reaches onValueChange, and only React\'s chips are left', (await txt('tg-out')) === 'ruh,jed' && (await E(`document.querySelectorAll('.ins-tags:has(#tg) > .ins-chip').length`)) === 2 &&
+  (await E(`document.querySelector('.ins-tags:has(#tg) .ins-combo-option[data-value=jed]').hasAttribute('data-ins-chosen')`)), await txt('tg-out'));
+await click('.ins-tags:has(#tg) > .ins-chip .ins-chip-x');
+await b.sleep(200);
+ok('Tags: the × takes one away through React', (await txt('tg-out')) === 'jed' && (await E(`document.querySelectorAll('.ins-tags:has(#tg) > .ins-chip').length`)) === 1);
+ok('Chip: the × is named with the chip', (await attr('#ch-0 .ins-chip-x', 'aria-label')) === 'إزالة أ' && (await attr('#chs', 'role')) === 'group');
+await click('#ch-0 .ins-chip-x');
+await b.sleep(200);
+ok('Chip: onRemove, and React takes it away', (await txt('ch-out')) === 'ب' && (await E(`document.querySelectorAll('#chs .ins-chip').length`)) === 1);
+await unmountAll();
+
+// the provider
+await mount('provider');
+ok('provider: the components speak its language', (await attr('#pv-close', 'aria-label')) === 'Dismiss' && (await attr('#pv-loading [role=status]', 'aria-label')) === 'Loading' &&
+  (await E(`document.querySelector('#pv-pages .ins-page--prev').textContent`)) === 'Previous');
+ok('provider: and hands the core its words', (await E(`Insiyab.strings('en').ok`)) === 'Fine');
+ok('Tooltip: written onto the child, no wrapper', (await attr('#pv-tip', 'data-ins-tip')) === 'Delete the visit' && (await attr('#pv-tip', 'data-ins-tip-side')) === 'bottom');
+ok('BrandScope: its own brand inside', (await E(`document.getElementById('pv-scope').classList.contains('ins-brand-scope') && getComputedStyle(document.getElementById('pv-pill')).backgroundColor === 'rgba(179, 31, 72, 0.12)'`)));
+ok('Pill: a category tone', (await attr('#pv-cat', 'class')) === 'ins-pill ins-pill--cat-3');
+await click('#pv-brand');
+ok('useBrand: sets the page\'s brand and accent', (await E(`Insiyab.brand()`)) === '#0A7F5C' && (await E(`getComputedStyle(document.documentElement).getPropertyValue('--ins-accent-rgb').trim()`)) === '46, 123, 246');
+await click('#pv-unbrand');
+ok('useBrand: null goes back to the stylesheet\'s', (await E(`Insiyab.brand()`)) === null);
+await unmountAll();
+ok('BrandScope: unmounted, nothing is left behind', (await E(`document.querySelectorAll('.ins-brand-scope').length`)) === 0);
+
+// the data table
+const pointAt = (sel) => E(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); el.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+await mount('table');
+ok('DataTable: sections from groupBy, each a tbody under a rowgroup heading', (await E(`document.querySelectorAll('#dt > tbody').length`)) === 2 &&
+  (await E(`[...document.querySelectorAll('#dt tr.ins-table-group > th[scope=rowgroup]')].map((t) => t.textContent).join('|')`)) === 'د. سامر (2)|د. هالة (2)' &&
+  (await attr('#dt tr.ins-table-group > th', 'colspan')) === '5');
+ok('DataTable: sortable headings are buttons, aria-sort none, and nothing for the core to sort', (await attr('#dt thead th:nth-child(2)', 'aria-sort')) === 'none' &&
+  (await E(`!!document.querySelector('#dt thead th:nth-child(2) > button.ins-sort') && !document.querySelector('#dt [data-ins-sort]') && !document.querySelector('#dt [data-ins-select]')`)) &&
+  (await attr('#dt thead th:nth-child(3)', 'aria-sort')) === null);
+ok('DataTable: a label for each value, from its heading', (await attr('#dt tbody tr:not(.ins-table-group) td:nth-child(4)', 'data-label')) === 'المبلغ' && (await attr('#dt tbody tr:not(.ins-table-group) td:nth-child(4)', 'class')) === 'ins-num');
+await click('#dt thead th:nth-child(2) .ins-sort');
+ok('DataTable: a heading asks for the sort, React draws the order, the core moves nothing', (await txt('dt-sort')) === 'name:asc' && (await attr('#dt thead th:nth-child(2)', 'aria-sort')) === 'ascending' &&
+  (await E(`[...document.querySelectorAll('#dt tbody tr:not(.ins-table-group) td:nth-child(2)')].map((t) => t.textContent).join(',')`)) === 'سارة,عمر,كريم,ليلى' &&
+  (await E(`!document.getElementById('dt').classList.contains('is-sorted')`)), await E(`[...document.querySelectorAll('#dt tbody td:nth-child(2)')].map((t) => t.textContent).join(',')`));
+await click('#dt thead th:nth-child(4) .ins-sort');
+await click('#dt thead th:nth-child(4) .ins-sort');
+ok('DataTable: the same heading again turns the direction', (await txt('dt-sort')) === 'amount:desc' && (await attr('#dt thead th:nth-child(4)', 'aria-sort')) === 'descending' &&
+  (await attr('#dt thead th:nth-child(2)', 'aria-sort')) === 'none' && (await E(`document.querySelector('#dt tbody tr td:nth-child(2)').textContent`)) === 'سارة');
+await click('#dt tbody tr:first-child td:nth-child(3)');
+ok('DataTable: a press on a row reaches onRowClick', (await txt('dt-log')) === 'r3', await txt('dt-log'));
+await E(`document.querySelector('#dt tbody tr:nth-child(2)').focus(); 0`);
+await b.key('Enter');
+await b.key(' ');
+ok('DataTable: a row takes Enter and Space', (await txt('dt-log')) === 'r3r1r1' && (await attr('#dt tbody tr:nth-child(2)', 'tabindex')) === '0', await txt('dt-log'));
+await click('#dt tbody tr:first-child .ins-table-expand');
+ok('DataTable: the toggle opens the row in place, named and controlled', (await txt('dt-open')) === '3' && (await attr('#dt tbody tr:first-child .ins-table-expand', 'aria-expanded')) === 'true' &&
+  (await E(`(() => { const b = document.querySelector('#dt tbody tr:first-child .ins-table-expand'); const d = document.getElementById(b.getAttribute('aria-controls')); return !!d && d.classList.contains('ins-table-detail') && d.previousElementSibling.classList.contains('is-expanded') && d.querySelector('td').colSpan === 5 && !!d.querySelector('#dt-detail-3'); })()`)));
+ok('DataTable: a row canExpand refuses has no toggle', (await E(`[...document.querySelectorAll('#dt tbody tr:not(.ins-table-detail)')].filter((r) => r.querySelector('.ins-table-expand')).length`)) === 3);
+await click('#dt tbody tr:first-child .ins-table-expand');
+ok('DataTable: and closes it again', (await txt('dt-open')) === '' && (await E(`!document.querySelector('#dt .ins-table-detail')`)));
+await click('#dt tbody tr:nth-child(1) .ins-table-check input');
+const shiftAt = await pointAt('#dt tbody tr:nth-child(3) .ins-table-check input');
+await b.mouse(shiftAt.x, shiftAt.y, 8);
+await b.sleep(150);
+ok('DataTable: a box ticks its row, Shift ticks the rows between', (await txt('dt-picked')) === '3,1,4' && (await E(`document.querySelectorAll('#dt tbody tr[aria-selected=true]').length`)) === 3, await txt('dt-picked'));
+ok('DataTable: a press on a checkbox is not a row press', (await txt('dt-log')) === 'r3r1r1', await txt('dt-log'));
+ok('DataTable: the header box is mixed, the bar counts', (await E(`document.querySelector('#dt thead input').indeterminate`)) && (await E(`document.querySelector('.ins-bulkbar-count').textContent`)) === '3 عناصر محددة' &&
+  (await E(`!!document.querySelector('.ins-bulkbar #dt-bulk')`)));
+await click('#dt thead .ins-table-check input');
+ok('DataTable: the header box takes them all', (await txt('dt-picked')).split(',').length === 4 && (await E(`document.querySelector('#dt thead input').checked && !document.querySelector('#dt thead input').indeterminate`)));
+await click('.ins-bulkbar .ins-btn--bare');
+ok('DataTable: the bar clears the selection and goes', (await txt('dt-picked')) === '' && (await E(`!document.querySelector('.ins-bulkbar')`)));
+await click('#dt-load');
+ok('DataTable: loading draws skeleton rows and says it is busy', (await E(`document.querySelectorAll('#dt tr.ins-table-skel .ins-skel').length`)) === 12 && (await attr('#dt', 'aria-busy')) === 'true');
+await click('#dt-empty');
+ok('DataTable: no rows is the empty state, the heading strip hidden', (await E(`document.querySelector('#dt .ins-empty .ins-empty-title').textContent`)) === 'لا زيارات' && (await E(`getComputedStyle(document.querySelector('#dt thead')).display`)) === 'none');
+await click('#dt-rows');
+await click('#dt-narrow');
+await b.sleep(150);
+const stacked = await E(`(() => { const td = document.querySelector('#dt tbody tr:not(.ins-table-group) td:nth-child(2)'); return { tr: getComputedStyle(td.parentNode).display, td: getComputedStyle(td).display, label: getComputedStyle(td, '::before').content, head: getComputedStyle(document.querySelector('#dt thead')).position }; })()`);
+ok('DataTable: in a narrow box each row is a card, each value under its heading', stacked.tr === 'block' && stacked.td === 'flex' && stacked.label === '"المريض"' && stacked.head === 'absolute', JSON.stringify(stacked));
+await unmountAll();
+
+// the sortable list
+await mount('sortable');
+const order = () => txt('sl-order');
+ok('SortableList: the plugin takes it once mounted; a grip on each item but the fixed one', (await attr('#sl', 'data-ins-sortable')) === '' && (await E(`document.querySelectorAll('#sl .ins-sortable-handle').length`)) === 3 &&
+  (await attr('#sl > li:nth-child(3)', 'data-ins-sortable-fixed')) === '' && (await attr('#sl .ins-sortable-handle', 'aria-label')) === 'اسحب لإعادة الترتيب' &&
+  !!(await attr('#sl .ins-sortable-handle', 'aria-describedby')));
+const dragBy = async (sel, dy) => {
+  const p = await pointAt(sel);
+  await b.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p.x, y: p.y });
+  await b.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: p.x, y: p.y, button: 'left', buttons: 1, clickCount: 1 });
+  for (let i = 1; i <= 8; i++) { await b.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p.x, y: p.y + (dy * i) / 8, button: 'left', buttons: 1 }); await b.sleep(16); }
+  await b.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: p.x, y: p.y + dy, button: 'left', buttons: 0, clickCount: 1 });
+  await b.sleep(400);
+};
+const step = await E(`document.querySelector('#sl > li:nth-child(2)').getBoundingClientRect().top - document.querySelector('#sl > li:nth-child(1)').getBoundingClientRect().top`);
+await dragBy('#sl-a .ins-sortable-handle', step * 1.2);
+ok('SortableList: a drag by the grip reaches onReorder, and React\'s order is the list\'s', (await order()) === 'bamc' && (await txt('sl-log')) === '0>1;' &&
+  (await E(`[...document.querySelectorAll('#sl > li')].map((l) => l.firstElementChild.id).join(',')`)) === 'sl-b,sl-a,sl-m,sl-c', await order());
+ok('SortableList: nothing left moved once it settles', (await E(`[...document.querySelectorAll('#sl > li')].every((l) => !l.style.transform)`)));
+await E(`document.querySelector('#sl-a .ins-sortable-handle').focus(); 0`);
+await b.key(' ');
+ok('SortableList: Space picks the item up and says where it is', (await E(`document.querySelector('#sl > li:nth-child(2)').classList.contains('is-grabbed')`)) &&
+  (await E(`new Promise((r) => setTimeout(() => r(document.getElementById('ins-sortable-live').textContent), 120))`)) === 'التُقط أحمد، الموضع 2 من 4.');
+await b.key('ArrowDown');
+await b.sleep(300);
+ok('SortableList: an arrow moves it one place, past a fixed item, focus kept', (await order()) === 'bmac' && (await txt('sl-log')) === '0>1;1>2k;' &&
+  (await E(`document.activeElement === document.querySelector('#sl-a .ins-sortable-handle')`)) &&
+  (await E(`new Promise((r) => setTimeout(() => r(document.getElementById('ins-sortable-live').textContent), 120))`)) === 'أحمد في الموضع 3 من 4.', await order());
+await b.key(' ');
+ok('SortableList: Space puts it down', (await E(`!document.querySelector('#sl .is-grabbed')`)) &&
+  (await E(`new Promise((r) => setTimeout(() => r(document.getElementById('ins-sortable-live').textContent), 120))`)) === 'أُفلت أحمد في الموضع 3 من 4.');
+await b.key(' ');
+await b.key('ArrowUp');
+await b.sleep(300);
+ok('SortableList: picked up again, it moves back up', (await order()) === 'bamc', await order());
+await b.key('Escape');
+await b.sleep(300);
+ok('SortableList: Escape takes it back to where it was picked up', (await order()) === 'bmac' && (await E(`!document.querySelector('#sl .is-grabbed')`)), await order());
+await click('#sl-keep');
+await dragBy('#sl-b .ins-sortable-handle', step * 2.2);
+await b.sleep(200);
+ok('SortableList: a move the page keeps out of items glides back', (await order()) === 'bmac' && (await txt('sl-log')).endsWith('0>2;') &&
+  (await E(`[...document.querySelectorAll('#sl > li')].map((l) => l.firstElementChild.id).join(',')`)) === 'sl-b,sl-m,sl-a,sl-c', await txt('sl-log'));
+await unmountAll();
+
+// charts from data
+await mount('chart');
+ok('Chart: drawn from data, the caption last, no trigger rendered by React', (await attr('#ch-bar', 'data-ins-chart')) === 'bar' && (await E(`document.querySelectorAll('#ch-bar .ins-chart-bar').length`)) === 3 &&
+  (await E(`document.getElementById('ch-bar').lastElementChild.tagName`)) === 'FIGCAPTION' && (await E(`document.querySelector('#ch-bar .ins-chart-plot').offsetHeight`)) === 200);
+ok('Chart: a currency on the axis, compact, and in the hidden table', (await E(`[...document.querySelectorAll('#ch-bar .ins-chart-grid text')].some((t) => /^\\$\\d/.test(t.textContent))`)) &&
+  (await E(`document.querySelector('#ch-bar table td').textContent`)) === '$1,200.00' && (await E(`document.querySelector('#ch-bar table td').dataset.value`)) === '1200');
+ok('Chart: colours of its own', (await E(`document.getElementById('ch-bar').style.getPropertyValue('--ins-chart-1')`)) === '#1D9E75');
+await b.hover('#ch-bar .ins-chart-bar:nth-child(2)');
+await b.sleep(150);
+ok('Chart: the tooltip in the currency', (await E(`document.querySelector('#ch-bar .ins-chart-tip b').textContent`)) === '$3,400.00', await E(`document.querySelector('#ch-bar .ins-chart-tip b')?.textContent`));
+const radarGeo = await E(`(() => { const f = document.getElementById('ch-radar'), svg = f.querySelector('svg'), w = svg.getBoundingClientRect(), mid = w.left + w.width / 2;
+  const labels = [...f.querySelectorAll('.ins-chart-labels text')].map((t) => { const r = t.getBoundingClientRect(); return r.left + r.width / 2; });
+  return { polys: f.querySelectorAll('.ins-chart-radar').length, dots: f.querySelectorAll('.ins-chart-dot[data-value]').length, rings: f.querySelectorAll('.ins-chart-web polygon').length,
+    legend: f.querySelectorAll('.ins-chart-legend li').length, top: Math.abs(labels[0] - mid) < 6, second: labels[1] > mid, rings100: [...f.querySelectorAll('.ins-chart-web text')].map((t) => t.textContent).pop() }; })()`);
+ok('Chart: a radar, a polygon and dots per series, rings to the max, a legend', radarGeo.polys === 2 && radarGeo.dots === 10 && radarGeo.rings === 2 && radarGeo.legend === 2 && radarGeo.rings100 === '100', JSON.stringify(radarGeo));
+ok('Chart: its spokes start at the top and go clockwise on a left-to-right page', radarGeo.top && radarGeo.second, JSON.stringify(radarGeo));
+await b.hover('#ch-radar .ins-chart-dot');
+await b.sleep(150);
+ok('Chart: format(value, where) writes the tooltip', (await E(`document.querySelector('#ch-radar .ins-chart-tip b').textContent`)) === '80%', await E(`document.querySelector('#ch-radar .ins-chart-tip b')?.textContent`));
+await click('#ch-more');
+ok('Chart: new data, drawn again', (await E(`document.querySelector('#ch-bar .ins-chart-bar').getAttribute('data-value')`)) === '5000');
+await E(`window.__fig = document.getElementById('ch-bar'); 0`);
+await click('#ch-hide');
+await b.sleep(100);
+ok('Chart: released once it leaves the page', (await E(`!window.__fig.isConnected && window.__fig.__insReady === false && window.__fig.__insChart === null`)));
+await unmountAll();
+
+// the month calendar from data
+await mount('month');
+ok('MonthCalendar: the plugin draws the month of the date', (await E(`document.getElementById('mc').classList.contains('ins-month') && !!document.querySelector('#mc .ins-month-grid')`)) &&
+  (await attr('#mc', 'data-ins-month')) === '2026-09' && (await attr('#mc', 'data-ins-day-hours')) === '8-17');
+ok('MonthCalendar: an event with an id is a button, in its tone', (await E(`document.querySelector('#mc button.ins-month-event[data-id=e2]')?.classList.contains('ins-month-event--cat-3')`)) === true);
+await click('#mc button.ins-month-event[data-id=e1]');
+ok('MonthCalendar: a press on an event reaches onEventClick', (await txt('mc-log')) === 'e:e1;', await txt('mc-log'));
+await click('#mc td[data-date="2026-09-16"]');
+ok('MonthCalendar: a press on a day reaches onDayClick', (await txt('mc-log')) === 'e:e1;d:2026-09-16;', await txt('mc-log'));
+await click('#mc-add');
+ok('MonthCalendar: events React adds are drawn', await E(`!!document.querySelector('#mc td[data-date="2026-09-20"] .ins-month-event--bad')`));
+await click('#mc [data-ins-month-go=next]');
+ok('MonthCalendar: the header\'s move reaches onDateChange', (await txt('mc-date')) === '2026-10-01' && (await attr('#mc', 'data-ins-month')) === '2026-10', await txt('mc-date'));
+await click('#mc-week');
+ok('MonthCalendar: a view set from React is drawn, in the work hours', (await attr('#mc', 'data-ins-view')) === 'week' && (await E(`!!document.querySelector('#mc .ins-month-week')`)) &&
+  (await E(`document.querySelectorAll('#mc .ins-month-hour').length`)) === 9);
+await click('#mc [data-ins-month-view=day]');
+ok('MonthCalendar: the header\'s view switch reaches onViewChange', (await txt('mc-view')) === 'day' && (await attr('#mc', 'data-ins-view')) === 'day');
+await unmountAll();
+
+ok('adoption layer: no console errors, warnings or exceptions', b.logs.length === 0, b.logs.join(' | '));
+b.logs.length = 0;
+
 // ------------------------------------------------------------------ from nothing
 await b.goto(`${BASE}${OUT}/spa.html`);
 for (let i = 0; i < 50 && !(await E(`!!window.__mounted`)); i++) await b.sleep(100);

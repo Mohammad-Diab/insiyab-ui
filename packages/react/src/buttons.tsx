@@ -1,5 +1,7 @@
+'use client';
 import { forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
 import type { Tone } from './core.js';
+import { drawLink, useInsiyab, useStrings, type LinkAs } from './provider.js';
 import { cx } from './util.js';
 
 /* The attributes the core already listens for, as props. They render exactly the
@@ -75,8 +77,8 @@ export function buttonClass(p: ButtonLook, ...more: Array<string | undefined | f
   );
 }
 
-export interface ButtonProps extends ButtonLook, ActionProps, ButtonHTMLAttributes<HTMLButtonElement> {
-  /** A link that looks like a button. */
+export interface ButtonProps extends ButtonLook, ActionProps, LinkAs, ButtonHTMLAttributes<HTMLButtonElement> {
+  /** A link that looks like a button; with the provider's `renderLink`, or `as`, a router's. */
   href?: string;
   target?: string;
   rel?: string;
@@ -86,7 +88,8 @@ export interface ButtonProps extends ButtonLook, ActionProps, ButtonHTMLAttribut
 
 export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(function Button(props, ref) {
   const [action, own] = splitAction(props);
-  const { variant, size, iconOnly, full, lift, loading, href, className, children, disabled, ...rest } = own;
+  const { variant, size, iconOnly, full, lift, loading, href, as, className, children, disabled, ...rest } = own;
+  const settings = useInsiyab();
   const cls = buttonClass({ variant, size, iconOnly, full, lift }, className);
   const inner = (
     <>
@@ -94,12 +97,16 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
       {children}
     </>
   );
-  if (href != null) {
-    return (
-      <a ref={ref as never} className={cls} href={href} aria-disabled={disabled || undefined} {...actionAttrs(action)} {...(rest as HTMLAttributes<HTMLAnchorElement>)}>
-        {inner}
-      </a>
-    );
+  if (href != null || as) {
+    return drawLink(settings, as, {
+      ref,
+      className: cls,
+      href,
+      'aria-disabled': disabled || undefined,
+      ...actionAttrs(action),
+      ...(rest as HTMLAttributes<HTMLAnchorElement>),
+      children: inner
+    });
   }
   return (
     <button ref={ref as never} className={cls} disabled={disabled || loading} {...actionAttrs(action)} {...rest}>
@@ -134,7 +141,8 @@ export interface CloseButtonProps extends ActionProps, ButtonHTMLAttributes<HTML
 }
 export const CloseButton = forwardRef<HTMLButtonElement, CloseButtonProps>(function CloseButton(props, ref) {
   const [action, own] = splitAction(props);
-  const { size, bare, label = 'إغلاق', className, ...rest } = own;
+  const s = useStrings();
+  const { size, bare, label = s.close, className, ...rest } = own;
   return (
     <button
       ref={ref}

@@ -13,7 +13,8 @@ import {
   type ReactNode
 } from 'react';
 import { core, type ThemeMode } from './core.js';
-import { cx } from './util.js';
+import { drawLink, useInsiyab, useStrings, type LinkAs } from './provider.js';
+import { cx, useIsoLayoutEffect } from './util.js';
 
 /* The application shell: a glass sidebar, and a transparent top bar of islands
    that frosts once the page scrolls under it. Below 900px the sidebar is a drawer. */
@@ -92,20 +93,21 @@ export function SidebarGroup({ label, children }: SidebarGroupProps) {
   );
 }
 
-export interface SidebarLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+export interface SidebarLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement>, LinkAs {
   icon?: ReactNode;
-  /** The page being shown. When it moves to another link, the marker flies there. */
+  /** The page being shown. When it moves to another link, the marker flies there. Left out, a router's `NavLink` (as `as`) decides, by its `aria-current`. */
   current?: boolean;
   /** A count at the end (`.ins-shell-link-badge`). */
   badge?: ReactNode;
   /** More words the sidebar filter finds it by (`data-keywords`). */
   keywords?: string;
 }
-/* The selected link is drawn from the first render; after that the core owns the
-   selection, so a `current` that moves is handed to `Insiyab.sidebarSelect`, which
-   flies the marker from the old link to the new one as the Windows navigation
-   pane's does. */
-export const SidebarLink = forwardRef<HTMLAnchorElement, SidebarLinkProps>(function SidebarLink({ icon, current, badge, keywords, className, children, ...rest }, ref) {
+/* Each sidebar's last current link, so a router's link that becomes current flies the marker from it even after the router has already redrawn the old one's class. */
+const lastCurrent = new WeakMap<Element, Element>();
+
+/* The selected link is drawn from the first render; after that the core owns the selection, so a `current` that moves is handed to `Insiyab.sidebarSelect`, which flies the marker from the old link to the new one as the Windows navigation pane's does. A router's `NavLink` given as `as` says which link is current with its own `aria-current`, so with no `current` that is watched instead. */
+export const SidebarLink = forwardRef<HTMLAnchorElement, SidebarLinkProps>(function SidebarLink({ icon, current, badge, keywords, as, className, children, ...rest }, ref) {
+  const settings = useInsiyab();
   const el = useRef<HTMLAnchorElement>(null);
   useImperativeHandle(ref, () => el.current!, []);
   const [first] = useState(!!current);
@@ -117,13 +119,42 @@ export const SidebarLink = forwardRef<HTMLAnchorElement, SidebarLinkProps>(funct
     }
     if (current && el.current) core()?.sidebarSelect(el.current);
   }, [current]);
-  return (
-    <a ref={el} className={cx('ins-shell-link', first && 'is-active', className)} aria-current={first ? 'page' : undefined} data-keywords={keywords} {...rest}>
-      {icon}
-      {children}
-      {badge != null && <span className="ins-shell-link-badge">{badge}</span>}
-    </a>
-  );
+  useIsoLayoutEffect(() => {
+    const a = el.current;
+    if (!a || current !== undefined) return;
+    const side = a.closest('.ins-shell-side');
+    const take = (fly: boolean) => {
+      if (a.getAttribute('aria-current') !== 'page') return;
+      if (!a.classList.contains('is-active')) {
+        const api = core(), old = side && lastCurrent.get(side);
+        if (fly && api) {
+          if (old && old !== a && old.isConnected && old.getAttribute('aria-current') !== 'page') old.classList.add('is-active');
+          api.sidebarSelect(a);
+        } else {
+          a.classList.add('is-active');
+        }
+      }
+      if (side) lastCurrent.set(side, a);
+    };
+    take(false);
+    const mo = new MutationObserver(() => take(true));
+    mo.observe(a, { attributes: true, attributeFilter: ['aria-current', 'class'] });
+    return () => mo.disconnect();
+  }, [current]);
+  return drawLink(settings, as, {
+    ref: el,
+    className: cx('ins-shell-link', first && 'is-active', className),
+    'aria-current': first ? 'page' : undefined,
+    'data-keywords': keywords,
+    ...rest,
+    children: (
+      <>
+        {icon}
+        {children}
+        {badge != null && <span className="ins-shell-link-badge">{badge}</span>}
+      </>
+    )
+  });
 });
 
 export interface TopbarProps extends HTMLAttributes<HTMLElement> {
@@ -176,8 +207,9 @@ export interface SidebarToggleProps extends ButtonHTMLAttributes<HTMLButtonEleme
   label?: string;
 }
 /* The menu button: collapses the sidebar on a desktop, opens the drawer on a phone. */
-export const SidebarToggle = forwardRef<HTMLButtonElement, SidebarToggleProps>(function SidebarToggle({ label = 'القائمة', className, ...rest }, ref) {
-  return <button ref={ref} type="button" className={cx('ins-island', 'ins-island--icon', className)} data-ins-sidebar="" aria-label={label} {...rest} />;
+export const SidebarToggle = forwardRef<HTMLButtonElement, SidebarToggleProps>(function SidebarToggle({ label, className, ...rest }, ref) {
+  const s = useStrings();
+  return <button ref={ref} type="button" className={cx('ins-island', 'ins-island--icon', className)} data-ins-sidebar="" aria-label={label ?? s.menu} {...rest} />;
 });
 
 export interface ThemeToggleProps extends ButtonHTMLAttributes<HTMLButtonElement> {

@@ -16,6 +16,7 @@ import {
   type TextareaHTMLAttributes
 } from 'react';
 import { buttonClass, type ButtonLook } from './buttons.js';
+import { useStrings } from './provider.js';
 import { cx, useInsEvent, useInsId, useIsoLayoutEffect, useOwned, withClass } from './util.js';
 
 /* ------------------------------------------------------------------ Form */
@@ -271,9 +272,10 @@ export interface PasswordInputProps extends Omit<InputHTMLAttributes<HTMLInputEl
 /* A password field with the show-password button. The core flips the field's type
    and the button's `aria-pressed`. */
 export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(function PasswordInput(
-  { toggleLabel = 'إظهار كلمة المرور', toggleTip, invalid, className, style, inputClassName, ...rest },
+  { toggleLabel, toggleTip, invalid, className, style, inputClassName, ...rest },
   ref
 ) {
+  const s = useStrings();
   const f = useFieldControl({ ...rest, invalid });
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current!, []);
@@ -282,7 +284,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(fu
   return (
     <div className={cx('ins-input-group', className)} style={style}>
       <input ref={input} className={cx('ins-input', inputClassName)} {...rest} {...f} type={owned('type', 'password')} />
-      <button className="ins-password-toggle" data-ins-password="" aria-label={toggleLabel} data-ins-tip={toggleTip ? '' : undefined} type="button" aria-pressed="false" />
+      <button className="ins-password-toggle" data-ins-password="" aria-label={toggleLabel ?? s.showPassword} data-ins-tip={toggleTip ? '' : undefined} type="button" aria-pressed="false" />
     </div>
   );
 });
@@ -296,9 +298,10 @@ export interface NumberInputProps extends Omit<InputHTMLAttributes<HTMLInputElem
    `change` as typing would (so `onChange` sees every step), and disables a button at
    its limit. */
 export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(function NumberInput(
-  { downLabel = 'إنقاص', upLabel = 'زيادة', invalid, className, style, inputClassName, ...rest },
+  { downLabel, upLabel, invalid, className, style, inputClassName, ...rest },
   ref
 ) {
+  const s = useStrings();
   const f = useFieldControl({ ...rest, invalid });
   const id = useInsId(f.id);
   const value = parseFloat(String(rest.value ?? rest.defaultValue ?? ''));
@@ -308,9 +311,9 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
   const atMax = !!rest.disabled || (!isNaN(value) && !isNaN(max) && value >= max);
   return (
     <div className={cx('ins-input-group', className)} style={style}>
-      <button className="ins-spin" data-ins-spin="down" aria-label={downLabel} type="button" aria-controls={id} disabled={atMin} />
+      <button className="ins-spin" data-ins-spin="down" aria-label={downLabel ?? s.decrease} type="button" aria-controls={id} disabled={atMin} />
       <input ref={ref} className={cx('ins-input', inputClassName)} type="number" {...rest} {...f} id={id} />
-      <button className="ins-spin" data-ins-spin="up" aria-label={upLabel} type="button" aria-controls={id} disabled={atMax} />
+      <button className="ins-spin" data-ins-spin="up" aria-label={upLabel ?? s.increase} type="button" aria-controls={id} disabled={atMax} />
     </div>
   );
 });

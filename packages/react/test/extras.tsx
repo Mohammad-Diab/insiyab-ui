@@ -1,0 +1,403 @@
+/* Small apps for the components added for adopting apps: the data table, the sortable list, charts and the month calendar from data, links through a router, the confirmation, toasts, the date and time fields with props that change after mount, the notification bell, chips and tags, and the provider. Each is mounted on its own in the parity page, used with real clicks and keys, and read back. */
+import { createContext, forwardRef, useContext, useRef, useState, type MouseEvent, type ReactElement } from 'react';
+import {
+  BirthDateField, BrandScope, Breadcrumb, Button, Chart, Chip, Chips, CloseButton, ConfirmDialog, DataTable, DateField, DateTimeField, InsiyabProvider,
+  List, ListItem, Loading, Menu, MenuItem, MonthCalendar, Navbar, NavbarLink, NotificationBell, Pagination, Pill, Sidebar, SidebarLink, SortableList,
+  Tags, TimeField, Tooltip, useBrand, useToast, type DataSort, type MonthEvent, type MonthView, type NotificationItem, type RowKey
+} from '../src/index.js';
+
+/* ------------------------------------------------------------ a tiny router */
+/* What react-router's Link and NavLink do that matters here: `to`, a click that navigates without loading, and on NavLink, `aria-current` and an `active` class that follow the location. */
+const Route = createContext({ path: '/a', go: (_: string) => {} });
+
+type LinkProps = { to?: string; replace?: boolean; state?: unknown; end?: boolean; className?: string; onClick?: (e: MouseEvent<HTMLAnchorElement>) => void; [k: string]: unknown };
+const FakeLink = forwardRef<HTMLAnchorElement, LinkProps>(function FakeLink({ to, replace, state, end, onClick, ...rest }, ref) {
+  const r = useContext(Route);
+  return (
+    <a
+      ref={ref}
+      {...rest}
+      href={String(to)}
+      data-to={String(to)}
+      onClick={(e) => {
+        (onClick as ((e: MouseEvent<HTMLAnchorElement>) => void) | undefined)?.(e);
+        e.preventDefault();
+        r.go(String(to));
+      }}
+    />
+  );
+});
+const FakeNavLink = forwardRef<HTMLAnchorElement, LinkProps>(function FakeNavLink({ className, ...rest }, ref) {
+  const r = useContext(Route);
+  const active = r.path === rest.to;
+  const current = (rest['aria-current'] as string | undefined) ?? 'page';
+  return <FakeLink ref={ref} {...rest} className={[className, active ? 'active' : null].filter(Boolean).join(' ')} aria-current={active ? current : undefined} />;
+});
+
+function RouterApp() {
+  const [path, go] = useState('/a');
+  return (
+    <Route.Provider value={{ path, go }}>
+      <InsiyabProvider renderLink={(p) => <FakeLink {...p} to={p.href} />}>
+        <Sidebar id="r-side" label="أقسام" style={{ position: 'relative', inlineSize: '16rem' }}>
+          <SidebarLink as={FakeNavLink} to="/a" id="r-a">أ</SidebarLink>
+          <SidebarLink as={FakeNavLink} to="/b" id="r-b">ب</SidebarLink>
+        </Sidebar>
+        <Navbar id="r-nav" brand="س" static>
+          <NavbarLink as={FakeNavLink} to="/a" id="rn-a">أ</NavbarLink>
+          <NavbarLink as={FakeNavLink} to="/b" id="rn-b">ب</NavbarLink>
+        </Navbar>
+        <Button href="/b" id="r-btn">إلى ب</Button>
+        <List>
+          <ListItem href="/a" id="r-li" title="أ" />
+        </List>
+        <Menu id="r-menu" label="قائمة">
+          <MenuItem href="/b" id="r-mi">ب</MenuItem>
+        </Menu>
+        <Pagination id="r-pages" page={1} count={3} href={(n) => '/p/' + n} as={FakeLink} />
+        <Breadcrumb id="r-bc" items={[{ label: 'الرئيسية', href: '/' }, { label: 'هنا' }]} />
+        <output id="r-path">{path}</output>
+      </InsiyabProvider>
+    </Route.Provider>
+  );
+}
+
+/* ------------------------------------------------------------ confirmation */
+function ConfirmApp() {
+  const [open, setOpen] = useState(false);
+  const [log, setLog] = useState('');
+  const tries = useRef(0);
+  return (
+    <>
+      <Button id="cf-open" onClick={() => setOpen(true)}>احذف</Button>
+      <ConfirmDialog
+        id="cf"
+        open={open}
+        onOpenChange={setOpen}
+        danger
+        title="حذف المريض"
+        message="لا يمكن التراجع عن هذا."
+        typeToConfirm="حذف"
+        confirmLabel="احذف"
+        onConfirm={() =>
+          new Promise<void>((resolve, reject) =>
+            setTimeout(() => {
+              tries.current++;
+              if (tries.current === 1) reject(new Error('رفض الخادم الطلب'));
+              else {
+                setLog((l) => l + 'done');
+                resolve();
+              }
+            }, 400)
+          )
+        }
+        onCancel={() => setLog((l) => l + 'cancel')}
+      />
+      <output id="cf-log">{log}</output>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ toasts */
+function ToastApp() {
+  const toast = useToast();
+  const [ids, setIds] = useState('');
+  return (
+    <>
+      <Button id="ts-ok" onClick={() => setIds(toast.success('حُفظ', { id: 'ts-a', duration: 0, action: { label: 'تراجع', run: () => setIds('undone') } }) ?? '')}>نجاح</Button>
+      <Button id="ts-bad" onClick={() => setIds(toast.error('تعذّر الحفظ', { duration: 0 }) ?? '')}>خطأ</Button>
+      <Button id="ts-off" onClick={() => toast.dismiss()}>أغلق الكل</Button>
+      <output id="ts-id">{ids}</output>
+    </>
+  );
+}
+
+/* ------------------------------------------------- fields with changing props */
+function FieldsApp() {
+  const [min, setMin] = useState('2026-09-01');
+  const [date, setDate] = useState('2026-09-15');
+  const [time, setTime] = useState('14:30');
+  const [fmt, setFmt] = useState('hh:mm a');
+  const [dt, setDt] = useState('2026-09-30T09:00');
+  const [birth, setBirth] = useState('');
+  return (
+    <form id="f-form">
+      <DateField id="f-date" name="fd" value={date} min={min} format="yyyy-MM-dd" onValueChange={setDate} />
+      <Button id="f-min" onClick={() => setMin('2026-09-20')}>حدّ أدنى</Button>
+      <output id="f-date-out">{date}</output>
+      <TimeField id="f-time" name="ft" value={time} format={fmt} onValueChange={setTime} />
+      <Button id="f-fmt" onClick={() => setFmt('HH:mm')}>٢٤ ساعة</Button>
+      <Button id="f-time-set" onClick={() => setTime('08:05')}>٨:٠٥</Button>
+      <output id="f-time-out">{time}</output>
+      <DateTimeField id="f-dt" name="fdt" value={dt} format="yyyy-MM-dd hh:mm a" onValueChange={setDt} />
+      <output id="f-dt-out">{dt}</output>
+      <BirthDateField id="f-birth" name="fb" defaultValue="1990-05-06" minAge={18} onValueChange={setBirth} />
+      <output id="f-birth-out">{birth}</output>
+    </form>
+  );
+}
+
+/* --------------------------------------------------------------- the bell */
+const BELL = (
+  <svg className="ico" viewBox="0 0 24 24">
+    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+  </svg>
+);
+function NotifyApp() {
+  const [items, setItems] = useState<NotificationItem[]>([
+    { id: 'n1', title: 'موعد جديد', time: 'الآن', unread: true },
+    { id: 'n2', title: 'طلب إلغاء', unread: true },
+    { id: 'n3', title: 'تم الحفظ' }
+  ]);
+  const [log, setLog] = useState('');
+  return (
+    <>
+      <NotificationBell
+        id="nb"
+        icon={BELL}
+        items={items}
+        onRead={(id, all) => {
+          setLog((l) => l + (all ? 'all' : id));
+          setItems((list) => list.map((i) => (all || i.id === id ? { ...i, unread: false } : i)));
+        }}
+        footer={<a href="#all">عرض الكل</a>}
+      />
+      <Button id="nb-add" onClick={() => setItems((l) => [{ id: 'n4', title: 'رسالة', unread: true }, ...l])}>أضف</Button>
+      <output id="nb-log">{log}</output>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------ chips, tags */
+const cities = [
+  { value: 'ruh', label: 'الرياض' },
+  { value: 'jed', label: 'جدّة' },
+  { value: 'dam', label: 'دمشق' }
+];
+function TagsApp() {
+  const [vals, setVals] = useState(['ruh']);
+  const [chips, setChips] = useState(['أ', 'ب']);
+  return (
+    <>
+      <Tags id="tg" name="cities" options={cities} value={vals} onValueChange={setVals} aria-label="المدن" />
+      <output id="tg-out">{vals.join(',')}</output>
+      <Chips id="chs" label="فلاتر">
+        {chips.map((c) => (
+          <Chip key={c} id={'ch-' + chips.indexOf(c)} onRemove={() => setChips((l) => l.filter((x) => x !== c))}>
+            {c}
+          </Chip>
+        ))}
+      </Chips>
+      <output id="ch-out">{chips.join(',')}</output>
+    </>
+  );
+}
+
+/* ----------------------------------------------------------------- provider */
+function BrandButton() {
+  const [color, setColor] = useState<string | null | undefined>(undefined);
+  useBrand(color, { accent: '#2E7BF6' });
+  return (
+    <>
+      <Button id="pv-brand" onClick={() => setColor('#0A7F5C')}>علامة</Button>
+      <Button id="pv-unbrand" onClick={() => setColor(null)}>بلا علامة</Button>
+    </>
+  );
+}
+function ProviderApp() {
+  return (
+    <InsiyabProvider lang="en" strings={{ close: 'Dismiss', ok: 'Fine' }}>
+      <div lang="en" dir="ltr">
+        <CloseButton id="pv-close" />
+        <Loading id="pv-loading" />
+        <Pagination id="pv-pages" page={2} count={3} onPageChange={() => {}} />
+        <Tooltip content="Delete the visit" side="bottom">
+          <button id="pv-tip" type="button">×</button>
+        </Tooltip>
+        <BrandScope id="pv-scope" primary="#B31F48" accent="#E07A1F">
+          <Pill tone="brand" id="pv-pill">x</Pill>
+        </BrandScope>
+        <Pill tone="cat-3" id="pv-cat">c</Pill>
+        <BrandButton />
+      </div>
+    </InsiyabProvider>
+  );
+}
+
+/* --------------------------------------------------------------- data table */
+interface Visit { id: number; name: string; doctor: string; amount: number }
+const VISITS: Visit[] = [
+  { id: 1, name: 'ليلى', doctor: 'د. سامر', amount: 120 },
+  { id: 2, name: 'عمر', doctor: 'د. سامر', amount: 40 },
+  { id: 3, name: 'سارة', doctor: 'د. هالة', amount: 300 },
+  { id: 4, name: 'كريم', doctor: 'د. هالة', amount: 75 }
+];
+function TableApp() {
+  const [sort, setSort] = useState<DataSort | null>(null);
+  const [picked, setPicked] = useState<RowKey[]>([]);
+  const [open, setOpen] = useState<RowKey[]>([]);
+  const [mode, setMode] = useState<'rows' | 'loading' | 'empty'>('rows');
+  const [narrow, setNarrow] = useState(false);
+  const [log, setLog] = useState('');
+  /* Sorted "on the server": React's own order, never the core's. */
+  const rows = sort ? [...VISITS].sort((a, b) => (sort.key === 'amount' ? a.amount - b.amount : a.name.localeCompare(b.name, 'ar')) * (sort.dir === 'asc' ? 1 : -1)) : VISITS;
+  const grouped = !sort;
+  return (
+    <div style={{ inlineSize: narrow ? '22rem' : '48rem' }}>
+      <Button id="dt-load" onClick={() => setMode('loading')}>تحميل</Button>
+      <Button id="dt-empty" onClick={() => setMode('empty')}>فارغ</Button>
+      <Button id="dt-rows" onClick={() => setMode('rows')}>صفوف</Button>
+      <Button id="dt-narrow" onClick={() => setNarrow((n) => !n)}>ضيق</Button>
+      <DataTable<Visit>
+        id="dt"
+        aria-label="الزيارات"
+        columns={[
+          { key: 'name', header: 'المريض', sortable: true },
+          { key: 'doctor', header: 'الطبيب' },
+          { key: 'amount', header: 'المبلغ', sortable: true, numeric: true, render: (r) => r.amount + ' $' }
+        ]}
+        rows={mode === 'rows' ? rows : []}
+        rowKey="id"
+        loading={mode === 'loading'}
+        empty="لا زيارات"
+        sort={sort}
+        onSortChange={setSort}
+        onRowClick={(r) => setLog((l) => l + 'r' + r.id)}
+        renderDetail={(r) => <p id={'dt-detail-' + r.id}>تفاصيل {r.name}</p>}
+        canExpand={(r) => r.id !== 4}
+        expanded={open}
+        onExpandedChange={setOpen}
+        groupBy={grouped ? (r) => r.doctor : undefined}
+        groupHeader={(g, list) => `${g} (${list.length})`}
+        selectable
+        selection={picked}
+        onSelectionChange={setPicked}
+        bulkActions={<Button id="dt-bulk" size="sm">تصدير</Button>}
+      />
+      <output id="dt-sort">{sort ? sort.key + ':' + sort.dir : ''}</output>
+      <output id="dt-picked">{picked.join(',')}</output>
+      <output id="dt-open">{open.join(',')}</output>
+      <output id="dt-log">{log}</output>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------ sortable list */
+interface Patient { id: string; name: string; fixed?: boolean }
+function SortApp() {
+  const [queue, setQueue] = useState<Patient[]>([
+    { id: 'a', name: 'أحمد' },
+    { id: 'b', name: 'بشرى' },
+    { id: 'm', name: 'موعد ١٠:٣٠', fixed: true },
+    { id: 'c', name: 'جمال' }
+  ]);
+  const [keep, setKeep] = useState(false);
+  const [log, setLog] = useState('');
+  return (
+    <div style={{ inlineSize: '24rem' }}>
+      <SortableList<Patient>
+        id="sl"
+        label="قائمة الانتظار"
+        items={queue}
+        itemKey="id"
+        handle
+        isFixed={(p) => !!p.fixed}
+        itemLabel={(p) => p.name}
+        onReorder={(next, move) => {
+          setLog((l) => l + `${move.from}>${move.to}${move.keyboard ? 'k' : ''};`);
+          if (!keep) setQueue(next);
+        }}
+        renderItem={(p, { handle }) => (
+          <div className="ins-card ins-flex ins-items-center ins-gap-2" id={'sl-' + p.id} style={{ padding: '.5rem' }}>
+            {handle}
+            <span>{p.name}</span>
+          </div>
+        )}
+      />
+      <Button id="sl-keep" onClick={() => setKeep(true)}>ثبّت</Button>
+      <output id="sl-order">{queue.map((p) => p.id).join('')}</output>
+      <output id="sl-log">{log}</output>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------- chart */
+function ChartApp() {
+  const [values, setValues] = useState([1200, 3400, 2100]);
+  const [shown, setShown] = useState(true);
+  return (
+    <div lang="en" dir="ltr" style={{ inlineSize: '36rem' }}>
+      {shown && (
+        <Chart
+          id="ch-bar"
+          type="bar"
+          labels={['Jan', 'Feb', 'Mar']}
+          series={[{ name: 'Collected', values }]}
+          currency="USD"
+          height={200}
+          colors={['#1D9E75']}
+          caption="Collected per month"
+        />
+      )}
+      <Chart
+        id="ch-radar"
+        type="radar"
+        labels={['Total', 'Attendance', 'Cancelled', 'No-show', 'Response']}
+        series={[
+          { name: 'Clinic A', values: [80, 90, 10, 5, 70] },
+          { name: 'Clinic B', values: [60, 75, 20, 15, 90] }
+        ]}
+        max={100}
+        format={(v, where) => (where === 'tip' ? v + '%' : undefined)}
+        height="16rem"
+      />
+      <Button id="ch-more" onClick={() => setValues([5000, 400, 900])}>بيانات</Button>
+      <Button id="ch-hide" onClick={() => setShown(false)}>إخفاء</Button>
+    </div>
+  );
+}
+
+/* ----------------------------------------------------------- month calendar */
+function MonthApp() {
+  const [date, setDate] = useState('2026-09-14');
+  const [view, setView] = useState<MonthView>('month');
+  const [log, setLog] = useState('');
+  const [events, setEvents] = useState<MonthEvent[]>([
+    { id: 'e1', date: '2026-09-14', time: '09:30', title: 'ليلى', tone: 'ok' },
+    { id: 'e2', date: '2026-09-14', time: '11:00', title: 'عمر', tone: 'cat-3', duration: 30 }
+  ]);
+  return (
+    <div style={{ inlineSize: '56rem' }}>
+      <MonthCalendar
+        id="mc"
+        events={events}
+        date={date}
+        onDateChange={setDate}
+        view={view}
+        onViewChange={setView}
+        workHours={[8, 17]}
+        onEventClick={(e) => setLog((l) => l + 'e:' + e.id + ';')}
+        onDayClick={(d, t) => setLog((l) => l + 'd:' + d + (t ? '@' + t : '') + ';')}
+      />
+      <Button id="mc-add" onClick={() => setEvents((l) => [...l, { id: 'e3', date: '2026-09-20', title: 'سارة', tone: 'bad' }])}>أضف</Button>
+      <Button id="mc-week" onClick={() => setView('week')}>أسبوع</Button>
+      <output id="mc-date">{date}</output>
+      <output id="mc-view">{view}</output>
+      <output id="mc-log">{log}</output>
+    </div>
+  );
+}
+
+export const extras: Record<string, () => ReactElement> = {
+  table: () => <TableApp />,
+  sortable: () => <SortApp />,
+  chart: () => <ChartApp />,
+  month: () => <MonthApp />,
+  router: () => <RouterApp />,
+  confirm: () => <ConfirmApp />,
+  toast: () => <ToastApp />,
+  fields: () => <FieldsApp />,
+  notify: () => <NotifyApp />,
+  tags: () => <TagsApp />,
+  provider: () => <ProviderApp />
+};

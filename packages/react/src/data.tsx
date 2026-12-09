@@ -1,3 +1,4 @@
+'use client';
 import {
   forwardRef,
   type AnchorHTMLAttributes,
@@ -6,6 +7,7 @@ import {
   type ReactNode,
   type TableHTMLAttributes
 } from 'react';
+import { drawLink, useInsiyab, type LinkAs } from './provider.js';
 import { cx } from './util.js';
 
 export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
@@ -56,8 +58,12 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(function Stat(
   );
 });
 
+/** The eight category tones, for a status set larger than the five states. */
+export type CategoryTone = 'cat-1' | 'cat-2' | 'cat-3' | 'cat-4' | 'cat-5' | 'cat-6' | 'cat-7' | 'cat-8';
+
+/* A tone of the page's own goes in `className`: a class that sets `--ins-mark`, `--ins-mark-bg` and `--ins-mark-bd` (see the README). */
 export interface PillProps extends HTMLAttributes<HTMLElement> {
-  tone?: 'ok' | 'warn' | 'bad' | 'info' | 'brand';
+  tone?: 'ok' | 'warn' | 'bad' | 'info' | 'brand' | 'mute' | CategoryTone;
   /** The dot before the text. On by default. */
   dot?: boolean;
   /** `button` for a pill that filters, say. */
@@ -73,7 +79,7 @@ export const Pill = forwardRef<HTMLElement, PillProps>(function Pill({ tone, dot
 });
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
-  tone?: 'ok' | 'warn' | 'bad' | 'mute';
+  tone?: 'ok' | 'warn' | 'bad' | 'info' | 'mute' | 'brand' | CategoryTone;
 }
 export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge({ tone, className, ...rest }, ref) {
   return <span ref={ref} className={cx('ins-badge', tone && 'ins-badge--' + tone, className)} {...rest} />;
@@ -94,23 +100,24 @@ export const List = forwardRef<HTMLElement, ListProps>(function List({ as: Tag =
   return <Tag ref={ref} className={cx('ins-list', className)} {...rest} />;
 });
 
-export interface ListItemProps extends Omit<AnchorHTMLAttributes<HTMLElement>, 'title'> {
+/* `end` is the item's far end here, so a NavLink's own `end` is not offered. */
+export interface ListItemProps extends Omit<AnchorHTMLAttributes<HTMLElement>, 'title'>, Omit<LinkAs, 'end'> {
   title?: ReactNode;
   desc?: ReactNode;
   /** Before the text: an avatar or an icon chip. */
   start?: ReactNode;
   /** At the far end: a pill, a badge, a button. */
   end?: ReactNode;
-  /** With `href` the item is a link, and `current` marks it as this page. */
+  /** With `href` (or `as`) the item is a link, and `current` marks it as this page. */
   current?: boolean;
 }
 export const ListItem = forwardRef<HTMLElement, ListItemProps>(function ListItem(
-  { title, desc, start, end, href, current, className, children, ...rest },
+  { title, desc, start, end, href, as, current, className, children, ...rest },
   ref
 ) {
-  const Tag: ElementType = href != null ? 'a' : 'li';
-  return (
-    <Tag ref={ref as never} className={cx('ins-list-item', className)} href={href} aria-current={current ? 'page' : undefined} {...rest}>
+  const settings = useInsiyab();
+  const inner = (
+    <>
       {start}
       {(title != null || desc != null) && (
         <span className="ins-list-text">
@@ -120,6 +127,9 @@ export const ListItem = forwardRef<HTMLElement, ListItemProps>(function ListItem
       )}
       {children}
       {end != null && <span className="ins-list-end">{end}</span>}
-    </Tag>
+    </>
   );
+  const props = { ref, className: cx('ins-list-item', className), 'aria-current': current ? 'page' : undefined, ...rest, children: inner };
+  if (href != null || as) return drawLink(settings, as, { ...props, href });
+  return <li {...(props as HTMLAttributes<HTMLLIElement>)} />;
 });

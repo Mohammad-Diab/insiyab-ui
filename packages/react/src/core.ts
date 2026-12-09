@@ -7,6 +7,26 @@ export type Tone = 'ok' | 'warn' | 'bad' | 'info';
 export type ThemeMode = 'dark' | 'light' | 'system';
 type Target = Element | string;
 
+/** `toast(message, options)`: the toast's id comes back, for `dismissToast(id)`. */
+export interface ToastOptions {
+  tone?: Tone;
+  /** Milliseconds before it leaves; `0` keeps it until it is dismissed. Five seconds by default. */
+  duration?: number;
+  /** One button in the toast: «تراجع», «عرض». The toast goes once it is pressed. */
+  action?: { label: string; run: (event: MouseEvent, id: string) => void };
+  /** Your own id: a toast with the same id replaces the one already showing. */
+  id?: string;
+}
+
+export interface BrandOptions {
+  /** A second, decorative colour: the orbs, the page mesh, the second wash. */
+  accent?: string;
+  /** Saved, so the boot script paints it before the first paint of the next visit. `false` forgets it. */
+  persist?: boolean;
+  /** An element (or a selector) that takes the brand instead of the page. */
+  scope?: Element | string;
+}
+
 export interface ConfirmOptions {
   title?: string;
   confirm?: string;
@@ -39,8 +59,14 @@ export interface InsiyabApi {
   toggleTheme(): void;
   sidebar(state?: 'open' | 'collapsed' | 'toggle'): unknown;
   sidebarSelect(link: Target): unknown;
-  brand(hex?: string): unknown;
-  toast(message: string, tone?: Tone): HTMLElement | null;
+  brand(hex?: string | null, options?: BrandOptions): string | null;
+  toast: {
+    (message: string, tone?: Tone): HTMLElement | null;
+    (message: string, options: ToastOptions): string | null;
+    dismiss(target?: string | Element): boolean;
+  };
+  strings(lang: string, dict?: Record<string, unknown>): Record<string, unknown> | null;
+  words<T>(el: Element | null, table: Record<string, T>, ns?: string): T;
   dialog(target: Target, action?: 'open' | 'close'): HTMLDialogElement | null;
   dismiss(target: Target): Element | null;
   tab(tab: Target): Element | null;
@@ -49,10 +75,13 @@ export interface InsiyabApi {
   calendar(name: string, calendar?: unknown): unknown;
   norm(text: string): string;
   wizard(target: Target, step?: number): number | null;
+  /** A date field's ISO value, a datetime field's `YYYY-MM-DDTHH:MM`, a time field's `HH:MM`; or set it. */
   date(input: Target, iso?: string): string | null;
+  birth?: ((field: Target, value?: string) => string | null) & { reconfigure(field: Target): void };
+  notify?(box: Target, which?: Element | string | 'all'): number | null;
   scrollTop(): number;
   color: {
-    derive(hex: string, theme: 'dark' | 'light'): Record<string, string>;
+    derive(hex: string, theme: 'dark' | 'light', accent?: string): Record<string, string>;
     shift(hex: string, amount: number): string;
     contrast(a: string, b: string): number | null;
     labelFor(hex: string): string;
@@ -73,6 +102,41 @@ export interface InsiyabApi {
   palette?: ((target?: Target | 'open' | 'close' | 'toggle', action?: 'open' | 'close' | 'toggle') => HTMLDialogElement | null) & {
     add(items: PaletteItemSpec | PaletteItemSpec[], target?: Target): HTMLElement[];
   };
+  chart?: ((target: Target, data?: ChartDataSpec) => Element | null) & { release(fig: Element): void };
+  month?(target: Target, value?: string | MonthSpec): string | null;
+  sortable?(target: Target): Element[] | null;
+}
+
+/** Where a chart writes a value: on an axis, in the tooltip, in the legend, a donut's centre, or the words a screen reader gets. */
+export type ChartWhere = 'axis' | 'tip' | 'legend' | 'total' | 'aria';
+
+export interface ChartDataSpec {
+  type?: string;
+  labels: string[];
+  series: Array<{ name: string; values: number[] }>;
+  format?: ((value: number, where: ChartWhere) => string | null | undefined) | null;
+  currency?: string | null;
+  stack?: boolean;
+  min?: number;
+  max?: number;
+}
+
+export interface MonthEventSpec {
+  date: string;
+  title: string;
+  id?: string;
+  time?: string;
+  duration?: number;
+  tone?: string;
+  href?: string;
+  className?: string;
+}
+
+export interface MonthSpec {
+  month?: string;
+  date?: string;
+  view?: 'month' | 'week' | 'day';
+  events?: MonthEventSpec[];
 }
 
 declare global {
@@ -99,8 +163,17 @@ export function core(): InsiyabApi | undefined {
 /* The imperative calls, safe to make anywhere: on a server or with no core they do
    nothing and return what "nothing happened" looks like. */
 
-export function toast(message: string, tone?: Tone): HTMLElement | null {
-  return core()?.toast(message, tone) ?? null;
+export function toast(message: string, tone?: Tone): HTMLElement | null;
+export function toast(message: string, options: ToastOptions): string | null;
+export function toast(message: string, tone?: Tone | ToastOptions): HTMLElement | string | null {
+  const api = core();
+  if (!api) return null;
+  return typeof tone === 'object' ? api.toast(message, tone) : api.toast(message, tone);
+}
+
+/** Takes a toast away by its id (or element); with nothing, every toast. */
+export function dismissToast(target?: string | Element): boolean {
+  return core()?.toast.dismiss(target) ?? false;
 }
 
 export function confirm(message: string, options?: ConfirmOptions): Promise<boolean> {
@@ -115,8 +188,13 @@ export function toggleTheme(): void {
   core()?.toggleTheme();
 }
 
-export function brand(hex: string): void {
-  core()?.brand(hex);
+export function brand(hex: string | null, options?: BrandOptions): void {
+  core()?.brand(hex, options);
+}
+
+/** The core's words for a language, replaced or added to: `strings('en', { ok: 'Done' })`. */
+export function strings(lang: string, dict: Record<string, unknown>): void {
+  core()?.strings(lang, dict);
 }
 
 export function sidebar(state?: 'open' | 'collapsed' | 'toggle'): void {

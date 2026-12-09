@@ -4,6 +4,7 @@ import {
   cloneElement,
   createContext,
   forwardRef,
+  Fragment,
   isValidElement,
   useContext,
   useImperativeHandle,
@@ -19,6 +20,7 @@ import {
 } from 'react';
 import { core } from './core.js';
 import { Form, type FormProps } from './forms.js';
+import { drawLink, useInsiyab, useStrings, type LinkAs } from './provider.js';
 import { cx, useInsEvent, useInsId, useIsoLayoutEffect } from './util.js';
 
 /* ------------------------------------------------------------- page head */
@@ -59,16 +61,25 @@ export interface BreadcrumbProps extends HTMLAttributes<HTMLElement> {
   /** The last one is the current page, and needs no `href`. */
   items: Crumb[];
   label?: string;
-  /** Renders a link, for a router's own `<Link>`. */
+  /** The link component for every crumb, given `href` and `to`: a router's `Link`. The provider's `renderLink` does the same for every component at once. */
+  as?: ElementType;
+  /** Renders one crumb's link yourself. Kept for older code; `as` or the provider's `renderLink` is the same for every component. */
   renderLink?: (crumb: Crumb) => ReactNode;
 }
-export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(function Breadcrumb({ items, label = 'مسار التنقّل', renderLink, className, ...rest }, ref) {
+export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(function Breadcrumb({ items, label, as, renderLink, className, ...rest }, ref) {
+  const settings = useInsiyab();
   return (
-    <nav ref={ref} className={cx('ins-breadcrumb', className)} aria-label={label} {...rest}>
+    <nav ref={ref} className={cx('ins-breadcrumb', className)} aria-label={label ?? settings.strings.breadcrumb} {...rest}>
       <ol>
         {items.map((c, i) => (
           <li key={i}>
-            {i === items.length - 1 ? <span aria-current="page">{c.label}</span> : renderLink ? renderLink(c) : <a href={c.href}>{c.label}</a>}
+            {i === items.length - 1 ? (
+              <span aria-current="page">{c.label}</span>
+            ) : renderLink ? (
+              renderLink(c)
+            ) : (
+              drawLink(settings, as, { href: c.href, ...(as ? { to: c.href } : null), children: c.label })
+            )}
           </li>
         ))}
       </ol>
@@ -216,6 +227,8 @@ export interface PaginationProps extends HTMLAttributes<HTMLElement> {
   count: number;
   /** Pages as links: the address of page `n`. */
   href?: (page: number) => string;
+  /** The link component for those pages, given `href` and `to`: a router's `Link`. */
+  as?: ElementType;
   /** Pages as buttons, for a list that changes in place. */
   onPageChange?: (page: number) => void;
   /** Pages shown either side of the current one. */
@@ -237,17 +250,27 @@ function pageWindow(page: number, count: number, siblings: number): Array<number
 }
 
 export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagination(
-  { page, count, href, onPageChange, siblings = 1, label, prevLabel = 'السابق', nextLabel = 'التالي', className, ...rest },
+  { page, count, href, as, onPageChange, siblings = 1, label, prevLabel, nextLabel, className, ...rest },
   ref
 ) {
+  const settings = useInsiyab();
   const link = (n: number, content: ReactNode, cls: string | undefined, key?: string | number) => {
     const current = n === page && !cls;
     const off = n < 1 || n > count;
     if (href) {
+      const to = current || off ? undefined : href(n);
+      /* A page with nowhere to go is a plain <a> with no address, router or not. */
       return (
-        <a key={key} className={cx('ins-page', cls)} href={current || off ? undefined : href(n)} aria-current={current ? 'page' : undefined} aria-disabled={off ? true : undefined}>
-          {content}
-        </a>
+        <Fragment key={key}>
+          {drawLink(settings, to === undefined ? undefined : as, {
+            className: cx('ins-page', cls),
+            href: to,
+            ...(as && to !== undefined ? { to } : null),
+            'aria-current': current ? 'page' : undefined,
+            'aria-disabled': off ? true : undefined,
+            children: content
+          })}
+        </Fragment>
       );
     }
     return (
@@ -258,7 +281,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
   };
   return (
     <nav ref={ref} className={cx('ins-pagination', className)} aria-label={label} {...rest}>
-      {link(page - 1, prevLabel, 'ins-page--prev', 'prev')}
+      {link(page - 1, prevLabel ?? settings.strings.prev, 'ins-page--prev', 'prev')}
       {pageWindow(page, count, siblings).map((n, i) =>
         n === 'gap' ? (
           <span key={'gap' + i} className="ins-page-gap">
@@ -268,7 +291,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
           link(n, n, undefined, n)
         )
       )}
-      {link(page + 1, nextLabel, 'ins-page--next', 'next')}
+      {link(page + 1, nextLabel ?? settings.strings.next, 'ins-page--next', 'next')}
     </nav>
   );
 });
@@ -293,9 +316,10 @@ export interface NavbarProps extends HTMLAttributes<HTMLElement> {
 /* A site's top bar. Below 900px the links fold behind the toggle, which the core
    opens and closes. */
 export const Navbar = forwardRef<HTMLElement, NavbarProps>(function Navbar(
-  { brand, brandHref = '/', label, toggleLabel = 'القائمة', end, static: isStatic, open, defaultOpen, onOpenChange, className, children, ...rest },
+  { brand, brandHref = '/', label, toggleLabel, end, static: isStatic, open, defaultOpen, onOpenChange, className, children, ...rest },
   ref
 ) {
+  const s = useStrings();
   const el = useRef<HTMLElement>(null);
   useImperativeHandle(ref, () => el.current!, []);
   const menuId = useInsId() + '-menu';
@@ -330,7 +354,7 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(function Navbar(
           {brand}
         </a>
       )}
-      <button className="ins-navbar-toggle" data-ins-navbar="" aria-label={toggleLabel} aria-expanded={isOpen} aria-controls={menuId} type="button" />
+      <button className="ins-navbar-toggle" data-ins-navbar="" aria-label={toggleLabel ?? s.menu} aria-expanded={isOpen} aria-controls={menuId} type="button" />
       <nav className="ins-navbar-menu" id={menuId} aria-label={label}>
         {children}
         {end != null && <div className="ins-navbar-end">{end}</div>}
@@ -339,12 +363,13 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(function Navbar(
   );
 });
 
-export interface NavbarLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
-  /** This page: `aria-current="page"`. */
+export interface NavbarLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement>, LinkAs {
+  /** This page: `aria-current="page"`. A router's `NavLink` as `as` sets it itself. */
   current?: boolean;
 }
-export const NavbarLink = forwardRef<HTMLAnchorElement, NavbarLinkProps>(function NavbarLink({ current, className, ...rest }, ref) {
-  return <a ref={ref} className={cx('ins-navbar-link', className)} aria-current={current ? 'page' : undefined} {...rest} />;
+export const NavbarLink = forwardRef<HTMLAnchorElement, NavbarLinkProps>(function NavbarLink({ current, as, className, ...rest }, ref) {
+  const settings = useInsiyab();
+  return drawLink(settings, as, { ref, className: cx('ins-navbar-link', className), 'aria-current': current ? 'page' : undefined, ...rest });
 });
 
 /* ------------------------------------------------------------- accordion */
@@ -431,9 +456,10 @@ export interface WizardProps extends Omit<FormProps, 'validate'> {
 /* A form in steps. Next checks the step's own fields with the browser's validation
    before it moves on. Without script it is one long form, which still submits. */
 export const Wizard = forwardRef<HTMLFormElement, WizardProps>(function Wizard(
-  { steps, step, defaultStep = 0, onStepChange, validate = true, prevLabel = 'السابق', nextLabel = 'التالي', finishLabel = 'إنهاء', bodyClassName, motion, dots, className, children, ...rest },
+  { steps, step, defaultStep = 0, onStepChange, validate = true, prevLabel, nextLabel, finishLabel, bodyClassName, motion, dots, className, children, ...rest },
   ref
 ) {
+  const s = useStrings();
   const el = useRef<HTMLFormElement>(null);
   useImperativeHandle(ref, () => el.current!, []);
   const [own, setOwn] = useState(defaultStep);
@@ -484,12 +510,12 @@ export const Wizard = forwardRef<HTMLFormElement, WizardProps>(function Wizard(
           )}
           <div className="ins-wizard-foot">
             <button type="button" className="ins-btn ins-btn--secondary" data-ins-wizard="prev">
-              {prevLabel}
+              {prevLabel ?? s.prev}
             </button>
             <button type="button" className="ins-btn ins-btn--primary" data-ins-wizard="next">
-              {nextLabel}
+              {nextLabel ?? s.next}
             </button>
-            <button className="ins-btn ins-btn--primary ins-wizard-finish">{finishLabel}</button>
+            <button className="ins-btn ins-btn--primary ins-wizard-finish">{finishLabel ?? s.finish}</button>
           </div>
         </div>
       </Form>

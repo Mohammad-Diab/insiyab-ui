@@ -1,12 +1,4 @@
-/* Builds what the React tests load, into test/out/ (not committed):
-
-     harness.js   the cases, the behaviour app and React, for the browser
-     parity.html  a page for the parity cases
-     spa.html     the app rendered in the browser, from nothing, by spa.js, which
-                  imports the core and the plugins as a bundled app would
-     ssr.html     the app rendered here with react-dom/server, hydrated on load
-
-   Every page loads the library and all ten plugins from the repository's dist/. */
+/* Builds what the React tests load, into test/out/ (not committed): harness.js   the cases, the behaviour app and React, for the browser parity.html  a page for the parity cases spa.html     the app rendered in the browser, from nothing, by spa.js, which imports the core and the plugins as a bundled app would ssr.html     the app rendered here with react-dom/server, hydrated on load Every page loads the library and the plugins from the repository's dist/. */
 import { build } from 'esbuild';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -22,7 +14,7 @@ await build({ ...common, entryPoints: [join(HERE, 'spa.tsx')], outfile: join(OUT
 await build({ ...common, entryPoints: [join(HERE, 'ssr.tsx')], outfile: join(OUT, 'ssr.mjs'), format: 'esm', platform: 'node', packages: 'external' });
 
 const DIST = '/dist';
-const PLUGINS = ['palette', 'otp', 'phone', 'file', 'scrollspy', 'timeline', 'tree', 'color', 'carousel'];
+const PLUGINS = ['palette', 'otp', 'phone', 'file', 'scrollspy', 'timeline', 'tree', 'color', 'carousel', 'notify', 'birthdate', 'chart', 'month', 'sortable'];
 const head = [
   `<link rel="stylesheet" href="${DIST}/insiyab.css">`,
   ...PLUGINS.map((p) => `<link rel="stylesheet" href="${DIST}/plugins/insiyab-${p}.css">`),

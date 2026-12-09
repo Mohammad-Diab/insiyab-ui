@@ -1,5 +1,6 @@
 'use client';
 import {
+  cloneElement,
   forwardRef,
   useEffect,
   useImperativeHandle,
@@ -11,13 +12,17 @@ import {
   type DialogHTMLAttributes,
   type ElementType,
   type HTMLAttributes,
+  type ReactElement,
   type ReactNode,
   type Ref,
   type RefObject
 } from 'react';
-import { buttonClass, CloseButton, type ButtonLook } from './buttons.js';
+import { Button, buttonClass, CloseButton, type ButtonLook } from './buttons.js';
 import { core } from './core.js';
-import { cx, useInsEvent, useIsoLayoutEffect, useLatest } from './util.js';
+import { Alert } from './feedback.js';
+import { Field, Input } from './forms.js';
+import { drawLink, useInsiyab, useStrings, type LinkAs } from './provider.js';
+import { cx, useInsEvent, useInsId, useIsoLayoutEffect, useLatest } from './util.js';
 
 /* ---------------------------------------------------------- dialog, drawer */
 
@@ -161,14 +166,17 @@ export const Popover = forwardRef<HTMLDetailsElement, MenuProps>(function Popove
 });
 
 type ItemProps = ButtonHTMLAttributes<HTMLButtonElement> &
-  Pick<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'target' | 'rel'> & {
+  Pick<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'target' | 'rel'> &
+  LinkAs & {
     /** The destructive look. */
     tone?: 'bad';
   };
 
-export const MenuItem = forwardRef<HTMLButtonElement | HTMLAnchorElement, ItemProps>(function MenuItem({ tone, href, className, ...rest }, ref) {
+/* An item: a button, or a link with `href` (or `as`, for a router's own link). */
+export const MenuItem = forwardRef<HTMLButtonElement | HTMLAnchorElement, ItemProps>(function MenuItem({ tone, href, as, className, ...rest }, ref) {
+  const settings = useInsiyab();
   const cls = cx('ins-pop-item', tone && 'ins-pop-item--' + tone, className);
-  if (href != null) return <a ref={ref as never} className={cls} href={href} role="menuitem" tabIndex={-1} {...(rest as HTMLAttributes<HTMLAnchorElement>)} />;
+  if (href != null || as) return drawLink(settings, as, { ref, className: cls, href, role: 'menuitem', tabIndex: -1, ...rest });
   return <button ref={ref as never} type="button" className={cls} role="menuitem" tabIndex={-1} {...rest} />;
 });
 
@@ -229,3 +237,156 @@ export const MenuSeparator = forwardRef<HTMLHRElement, HTMLAttributes<HTMLHRElem
 export const MenuGroup = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function MenuGroup(props, ref) {
   return <div ref={ref} role="group" {...props} />;
 });
+
+/* ------------------------------------------------------------ confirmation */
+
+export interface ConfirmDialogProps extends Omit<DialogProps, 'title' | 'footer' | 'children' | 'onCancel'> {
+  /** The question. «هل أنت متأكد؟» when left out. */
+  title?: ReactNode;
+  /** What will happen, under the question. */
+  message?: ReactNode;
+  /** More, under the message. */
+  children?: ReactNode;
+  /** The action. A promise keeps the dialog open and busy until it settles; a rejection (or a throw) keeps it open and shows the error. */
+  onConfirm: () => unknown;
+  /** Closed without confirming: Cancel, Escape, the close button. */
+  onCancel?: () => void;
+  confirmLabel?: ReactNode;
+  cancelLabel?: ReactNode;
+  /** The destructive look: a red confirm button. */
+  danger?: boolean;
+  /** A word the person has to type before confirming, for what cannot be undone. */
+  typeToConfirm?: string;
+  /** Over that field. «اكتب «…» للتأكيد» when left out. */
+  typeToConfirmLabel?: ReactNode;
+  /** What a failure says. The error's own message, or «تعذّر إتمام العملية.», when left out. */
+  errorMessage?: (error: unknown) => ReactNode;
+}
+
+/* A confirmation on the library's dialog, for an action that takes a moment: the confirm button waits on the action's promise, the dialog cannot be closed meanwhile, and a failure stays on screen in the dialog rather than closing it. */
+export const ConfirmDialog = forwardRef<HTMLDialogElement, ConfirmDialogProps>(function ConfirmDialog(props, ref) {
+  const s = useStrings();
+  const {
+    title, message, children, onConfirm, onCancel, confirmLabel, cancelLabel, danger, typeToConfirm, typeToConfirmLabel, errorMessage,
+    onOpenChange, size = 'sm', onClick, ...rest
+  } = props;
+  const el = useRef<HTMLDialogElement>(null);
+  useImperativeHandle(ref, () => el.current!, []);
+  const typeRef = useRef<HTMLInputElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const confirmed = useRef(false);
+  const busyRef = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [error, setError] = useState<ReactNode>(null);
+  const typeId = useInsId();
+  const ready = !typeToConfirm || typed.trim() === typeToConfirm;
+
+  const close = () => {
+    const d = el.current;
+    if (!d || !d.open) return;
+    const api = core();
+    if (api) api.dialog(d, 'close');
+    else d.close();
+  };
+  const run = async () => {
+    if (!ready || busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    setError(null);
+    try {
+      await onConfirm();
+      confirmed.current = true;
+      busyRef.current = false;
+      setBusy(false);
+      close();
+    } catch (e) {
+      busyRef.current = false;
+      setBusy(false);
+      setError(errorMessage ? errorMessage(e) : (e instanceof Error && e.message) || (typeof e === 'string' && e) || s.failed);
+    }
+  };
+
+  return (
+    <Dialog
+      ref={el}
+      size={size}
+      title={title ?? s.confirmTitle}
+      role="alertdialog"
+      onOpenChange={(open) => {
+        if (open) {
+          confirmed.current = false;
+          setTyped('');
+          setError(null);
+          (typeRef.current ?? cancelRef.current)?.focus();
+        } else if (!confirmed.current) {
+          onCancel?.();
+        }
+        onOpenChange?.(open);
+      }}
+      onCancel={(e) => {
+        if (busyRef.current) e.preventDefault();
+      }}
+      onClick={(e) => {
+        /* Nothing closes it while the action runs: the head's close button included. */
+        if (busyRef.current && (e.target as Element).closest?.('[data-ins-dismiss], [data-ins-dialog-close]')) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        onClick?.(e);
+      }}
+      footer={
+        <>
+          <Button ref={cancelRef as never} variant="bare" dismiss disabled={busy}>
+            {cancelLabel ?? s.cancel}
+          </Button>
+          <Button variant={danger ? 'danger' : 'primary'} loading={busy} aria-busy={busy || undefined} disabled={!ready} onClick={run}>
+            {confirmLabel ?? s.confirm}
+          </Button>
+        </>
+      }
+      {...rest}
+    >
+      {message != null && <p className="ins-m-0">{message}</p>}
+      {children}
+      {typeToConfirm != null && (
+        <Field label={typeToConfirmLabel ?? s.typeToConfirm(typeToConfirm)} controlId={typeId}>
+          <Input
+            ref={typeRef}
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            placeholder={typeToConfirm}
+            autoComplete="off"
+            spellCheck={false}
+            dir="auto"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                void run();
+              }
+            }}
+          />
+        </Field>
+      )}
+      {error != null && error !== false && (
+        <Alert tone="bad" role="alert">
+          {error}
+        </Alert>
+      )}
+    </Dialog>
+  );
+});
+
+/* --------------------------------------------------------------- tooltip */
+
+export interface TooltipProps {
+  /** The tip's text. Left empty, the element's `aria-label` is read. */
+  content?: string;
+  side?: 'top' | 'bottom' | 'start' | 'end';
+  /** One element: the tip is written onto it, not around it. */
+  children: ReactElement;
+}
+/* The core's tooltip on any element: `data-ins-tip` and `data-ins-tip-side` written onto the child, so no wrapper is added and the core's delegated listener does the rest (hover, focus, Escape, `aria-describedby`). */
+export function Tooltip({ content = '', side, children }: TooltipProps) {
+  return cloneElement(children as ReactElement<Record<string, unknown>>, { 'data-ins-tip': content, 'data-ins-tip-side': side });
+}

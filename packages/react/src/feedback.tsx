@@ -1,6 +1,7 @@
 'use client';
 import { forwardRef, useImperativeHandle, useRef, type CSSProperties, type ElementType, type HTMLAttributes, type ProgressHTMLAttributes, type ReactNode } from 'react';
 import { CloseButton } from './buttons.js';
+import { useStrings } from './provider.js';
 import type { Tone } from './core.js';
 import { cx, useInsEvent } from './util.js';
 
@@ -120,10 +121,11 @@ export interface LoadingProps extends HTMLAttributes<HTMLDivElement> {
   label?: string;
 }
 /* A panel's worth of waiting: a spinner in the middle of the space. */
-export const Loading = forwardRef<HTMLDivElement, LoadingProps>(function Loading({ label = 'جارٍ التحميل', className, ...rest }, ref) {
+export const Loading = forwardRef<HTMLDivElement, LoadingProps>(function Loading({ label, className, ...rest }, ref) {
+  const s = useStrings();
   return (
     <div ref={ref} className={cx('ins-loading', className)} {...rest}>
-      <Spinner label={label} />
+      <Spinner label={label ?? s.loading} />
     </div>
   );
 });

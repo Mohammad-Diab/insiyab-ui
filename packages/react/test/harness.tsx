@@ -6,11 +6,18 @@ import { flushSync } from 'react-dom';
 import { createRoot, hydrateRoot, type Root } from 'react-dom/client';
 import { App } from './app.js';
 import { cases } from './cases.js';
+import { extras } from './extras.js';
 
 let root: Root | null = null;
 
 (window as unknown as { __react: unknown }).__react = {
   cases: Object.keys(cases),
+  extras: Object.keys(extras),
+  mount(name: string, container: HTMLElement) {
+    root = createRoot(container);
+    flushSync(() => root!.render(<StrictMode>{extras[name]()}</StrictMode>));
+    return 0;
+  },
   render(name: string, container: HTMLElement) {
     root = createRoot(container);
     flushSync(() => root!.render(<StrictMode>{cases[name].el}</StrictMode>));
