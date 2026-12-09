@@ -40,9 +40,9 @@
 > the shell, with every example's markup printed under it, and a set of page
 > templates (a dashboard, a list page, a detail page, settings, a review against
 > criteria, a timed multi-step form, an error page, a login) built from the
-> library's parts alone. Thirteen plugins: the Hijri calendar, the command palette,
+> library's parts alone. Fourteen plugins: the Hijri calendar, the command palette,
 > the one-time code, the phone number, the birth date, file upload, scrollspy, the timeline, the
-> tree, the color picker, the carousel, charts and the month calendar.
+> tree, the color picker, the carousel, charts, the month calendar and the sortable list.
 > Two wrappers cover the same classes: React components in
 > [packages/react](packages/react/README.md), and Jinja macros in
 > [packages/jinja](packages/jinja/README.md); they live in this repository and are
@@ -602,6 +602,7 @@ document.addEventListener('ins:date', (e) => console.log(e.detail.value, e.detai
 document.addEventListener('ins:wizard', (e) => console.log(e.detail.step, e.detail.panel));
 document.addEventListener('ins:wizard-leave', (e) => e.preventDefault()); // before Next moves: cancel to wait on a server
 document.addEventListener('ins:sort', (e) => e.preventDefault());  // before rows move: cancel to sort on the server
+document.addEventListener('ins:sortable', (e) => e.preventDefault()); // a sortable list's move (plugin): cancel to keep the order yourself
 document.addEventListener('ins:select', (e) => console.log(e.detail.rows, e.detail.count));
 document.addEventListener('ins:tags', (e) => console.log(e.detail.values, e.detail.added, e.detail.removed));
 document.addEventListener('ins:time', (e) => console.log(e.detail.value));   // '14:30'
@@ -1173,6 +1174,44 @@ on any event says `ins:month-event` ({ el, id, date, event }), where `event` is 
 data it was drawn from. The tones take the eight categories as well (`cat-1` …
 `cat-8`, as the pills do), and an event's `className` goes on its chip, for a tone of
 your own.
+
+### Sortable list
+
+```html
+<link rel="stylesheet" href="insiyab/plugins/insiyab-sortable.css">
+<script src="insiyab/plugins/insiyab-sortable.js" defer></script>
+
+<ul class="ins-sortable" data-ins-sortable aria-label="قائمة الانتظار">
+  <li><button class="ins-sortable-handle" type="button"></button> أحمد</li>
+  <li><button class="ins-sortable-handle" type="button"></button> سارة</li>
+  <li data-ins-sortable-fixed>موعد ١٠:٣٠</li>
+</ul>
+```
+
+A list put in order by dragging or from the keys. Its element children are the
+items. One with a handle (`.ins-sortable-handle`, a grip drawn by the stylesheet,
+named «اسحب لإعادة الترتيب» when it has no name) moves by it; one without moves by
+any part that is not a control of its own, and is made a focus stop.
+`data-ins-sortable-fixed` keeps an item where it is (the others pass it), and
+`aria-disabled="true"` on the list stops it. `data-ins-sortable="x"` is a row, which
+runs the way the page reads.
+
+A mouse or a pen picks an item up once it has moved a few pixels, so a click is
+still a click; a finger on a handle at once, and on an item without one after a short
+hold, so the page still scrolls under a swipe. The others make room as it passes, and
+the box it is in (or the page) scrolls while it is held near the edge. From the keys,
+Space or Enter picks the focused item up, the arrows move it a place (Home and End to
+either end), Space or Enter puts it down, Escape takes it back and Tab puts it down
+where it is; each step is read out, with the item's `data-ins-sortable-label` or its
+text.
+
+Every move asks first with `ins:sortable` ({ el, item, from, to, keyboard }),
+cancelable; nothing cancelled, the item moves in the page. A page that keeps the
+order itself cancels it and draws the list again in the new order: the items glide
+from where they were drawn to where they land, and back if the list is never redrawn.
+`Insiyab.sortable(list)` prepares a list built after the page loaded (items added to
+a prepared list are seen by themselves) and gives its items. The words are under
+`sortable` in `Insiyab.strings`.
 
 ## React
 

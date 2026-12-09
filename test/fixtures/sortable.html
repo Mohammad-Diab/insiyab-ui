@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- Fixtures for sortable.test.mjs: a list with handles and a fixed item, one moved by the whole item, a row, an English list, one that refuses, one in a short scrolling box, and a stopped one. -->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Insiyab sortable fixtures</title>
+  <link rel="stylesheet" href="../../dist/insiyab.css">
+  <link rel="stylesheet" href="../../dist/plugins/insiyab-sortable.css">
+  <script src="../../dist/insiyab.js"></script>
+  <script src="../../dist/plugins/insiyab-sortable.js"></script>
+  <style>
+    .card { display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem; border: 1px solid var(--ins-rim); border-radius: var(--ins-r-md); background: var(--ins-surface); block-size: 2.5rem; }
+  </style>
+</head>
+<body>
+<main class="ins-container ins-stack" style="padding-block: 2rem 30rem; max-inline-size: 30rem">
+  <ul class="ins-sortable" data-ins-sortable aria-label="الانتظار" id="q">
+    <li class="card" id="q-a"><button class="ins-sortable-handle" type="button"></button>أحمد</li>
+    <li class="card" id="q-b"><button class="ins-sortable-handle" type="button"></button>بشرى</li>
+    <li class="card" id="q-m" data-ins-sortable-fixed>موعد ١٠:٣٠</li>
+    <li class="card" id="q-c"><button class="ins-sortable-handle" type="button"></button>جمال <button class="ins-btn ins-btn--sm" type="button" id="q-c-btn">حذف</button></li>
+  </ul>
+
+  <ol class="ins-sortable" data-ins-sortable id="w">
+    <li class="card" id="w-1" data-ins-sortable-label="الأول">واحد <a href="#x" id="w-link">رابط</a></li>
+    <li class="card" id="w-2">اثنان</li>
+    <li class="card" id="w-3">ثلاثة</li>
+  </ol>
+
+  <ul class="ins-sortable" data-ins-sortable="x" id="row">
+    <li class="card" id="r-1">١</li>
+    <li class="card" id="r-2">٢</li>
+    <li class="card" id="r-3">٣</li>
+  </ul>
+
+  <div lang="en" dir="ltr">
+    <ul class="ins-sortable" data-ins-sortable id="en">
+      <li class="card" id="en-1"><button class="ins-sortable-handle" type="button"></button>One</li>
+      <li class="card" id="en-2"><button class="ins-sortable-handle" type="button"></button>Two</li>
+    </ul>
+  </div>
+
+  <ul class="ins-sortable" data-ins-sortable id="no">
+    <li class="card" id="no-1">ألف</li>
+    <li class="card" id="no-2">باء</li>
+  </ul>
+
+  <div id="scroller" style="block-size: 9rem; overflow: auto">
+    <ul class="ins-sortable" data-ins-sortable id="long">
+      <li class="card" id="l-0">0</li><li class="card">1</li><li class="card">2</li><li class="card">3</li><li class="card">4</li>
+      <li class="card">5</li><li class="card">6</li><li class="card">7</li><li class="card">8</li><li class="card" id="l-9">9</li>
+    </ul>
+  </div>
+
+  <ul class="ins-sortable" data-ins-sortable aria-disabled="true" id="off">
+    <li class="card" id="off-1">س</li>
+    <li class="card" id="off-2">ص</li>
+  </ul>
+</main>
+</body>
+</html>
