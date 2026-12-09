@@ -1111,6 +1111,29 @@ and then the tones, as `--ins-chart-1` … `--ins-chart-6`; the plot is
 { type, labels, series: [{ name, values }] })` draws from data and writes the table
 for it, or with no data draws again from the table.
 
+`radar` is a spoke per category and a polygon per series, with dots the tooltip
+reads; the first spoke points up and the rest go round clockwise, counter-clockwise
+on a right-to-left page. Its rings run to the round value above the largest, or to
+`data-ins-max` (and from `data-ins-min`). `data-ins-currency="USD"` writes every
+value as money: compact on an axis and in a large donut total, in full in the
+tooltip, the legend and the hidden table. For anything else, a function:
+
+```js
+Insiyab.chart(el, {
+  type: 'line', labels, series,
+  currency: 'SYP',                 // or null to take it off; `stack: true|false` the same way
+  max: 100,                        // a radar's outer ring (and `min`)
+  format: (value, where) => where === 'tip' ? value + ' %' : null
+});
+Insiyab.chart.release(el);         // stop watching a figure you are taking away
+```
+
+`where` is `'axis'`, `'tip'`, `'legend'`, `'total'` (a donut's centre) or `'aria'`
+(the hidden table's cells, or the figure's label when it has no table); returning
+`null` or nothing keeps the built-in format. The table written from data keeps each
+figure in `data-value`. A figure that leaves the page is let go by itself the next
+time it would have been measured; `release` does it at once.
+
 ### Month calendar
 
 ```html

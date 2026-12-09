@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- Fixtures for chart.test.mjs: a bar chart from a table, a currency, a donut, a radar from a table and from script, an English radar, and one built and released by script. -->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Insiyab chart fixtures</title>
+  <link rel="stylesheet" href="../../dist/insiyab.css">
+  <link rel="stylesheet" href="../../dist/plugins/insiyab-chart.css">
+  <script src="../../dist/insiyab.js"></script>
+  <script src="../../dist/plugins/insiyab-chart.js"></script>
+</head>
+<body>
+<main class="ins-container ins-stack" style="padding-block: 2rem; max-inline-size: 44rem">
+  <figure class="ins-chart" data-ins-chart="bar" id="bar">
+    <table>
+      <thead><tr><th></th><th>الطلبات</th><th>المرتجع</th></tr></thead>
+      <tbody>
+        <tr><th>يناير</th><td>120</td><td>14</td></tr>
+        <tr><th>فبراير</th><td>٢٠٠</td><td>20</td></tr>
+        <tr><th>مارس</th><td>90</td><td>8</td></tr>
+      </tbody>
+    </table>
+    <figcaption>الطلبات والمرتجع</figcaption>
+  </figure>
+
+  <figure class="ins-chart" data-ins-chart="bar" data-ins-currency="USD" data-ins-values="1200,34000,2100" data-ins-labels="أ,ب,ج" id="money" lang="en"></figure>
+
+  <figure class="ins-chart" data-ins-chart="donut" data-ins-currency="USD" data-ins-values="12000,8000" data-ins-labels="نقدًا,بطاقة" id="donut" lang="en"></figure>
+
+  <figure class="ins-chart" data-ins-chart="radar" data-ins-max="100" id="radar">
+    <table>
+      <thead><tr><th></th><th>العيادة أ</th><th>العيادة ب</th></tr></thead>
+      <tbody>
+        <tr><th>المواعيد</th><td>80</td><td>60</td></tr>
+        <tr><th>الحضور</th><td>90</td><td>75</td></tr>
+        <tr><th>الإلغاء</th><td>10</td><td>20</td></tr>
+        <tr><th>الغياب</th><td>5</td><td>15</td></tr>
+        <tr><th>الاستجابة</th><td>70</td><td>90</td></tr>
+      </tbody>
+    </table>
+  </figure>
+
+  <div lang="en" dir="ltr">
+    <figure class="ins-chart" id="radar-en"></figure>
+  </div>
+
+  <div id="box"></div>
+</main>
+</body>
+</html>

@@ -97,6 +97,26 @@
 .ins-chart-total { fill: var(--ins-text-1); font-family: var(--ins-font-body-en); font-size: 1.5rem; font-weight: 800; }
 .ins-chart-total-label { fill: var(--ins-text-3); font-family: var(--ins-font-body); font-size: 11px; }
 
+/* A radar: the web of rings and spokes in the grid's hairline, each series a tinted polygon under its own outline, growing out of the centre. */
+.ins-chart-web polygon { fill: none; stroke: var(--ins-line); stroke-width: 1; }
+.ins-chart-web line { shape-rendering: auto; }
+.ins-chart-radar {
+  fill: var(--ins-chart-c);
+  fill-opacity: .14;
+  stroke: var(--ins-chart-c);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: ins-chart-pop var(--ins-t-enter) var(--ins-ease) backwards;
+  transition: fill-opacity var(--ins-t-pop) var(--ins-ease), opacity var(--ins-t-pop) var(--ins-ease);
+}
+.ins-chart[data-ins-chart="radar"] .ins-chart-dot { r: 3; }
+.ins-chart[data-ins-chart="radar"] .ins-chart-dot.is-lit { r: 5; }
+.ins-chart-marks:has(.is-lit) .ins-chart-radar { opacity: .5; }
+.ins-chart[data-ins-chart="radar"] .ins-chart-legend { justify-content: center; }
+:root[data-ins-theme="dark"] .ins-chart-radar { fill-opacity: .2; }
+
 /* A spark: a line and its fill, the size of a word. */
 .ins-chart[data-ins-chart="spark"] { display: inline-block; inline-size: 6rem; vertical-align: middle; --ins-chart-h: 2rem; }
 .ins-chart[data-ins-chart="spark"] .ins-chart-line { stroke-width: 2; }
@@ -143,9 +163,10 @@
 @keyframes ins-chart-grow-x { from { transform: scaleX(0); } }
 @keyframes ins-chart-draw { from { stroke-dashoffset: 1; } }
 @keyframes ins-chart-fade { from { opacity: 0; } }
+@keyframes ins-chart-pop { from { transform: scale(0); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .ins-chart-bar, .ins-chart-line, .ins-chart-slice { animation: none; }
+  .ins-chart-bar, .ins-chart-line, .ins-chart-slice, .ins-chart-radar { animation: none; }
 }
-[data-ins-fx="off"] :is(.ins-chart-bar, .ins-chart-line, .ins-chart-slice) { animation: none; }
+[data-ins-fx="off"] :is(.ins-chart-bar, .ins-chart-line, .ins-chart-slice, .ins-chart-radar) { animation: none; }
 [data-ins-fx="off"] .ins-chart-tip { backdrop-filter: none; -webkit-backdrop-filter: none; }
