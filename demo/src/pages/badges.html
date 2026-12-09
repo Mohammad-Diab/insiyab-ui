@@ -14,6 +14,24 @@
 </p>
 <demo-play of="pill"></demo-play>
 
+<h2 id="own-tones" data-level="advanced">نبرات من عندك</h2>
+<p>
+  تأخذ الشارة ألوانها من ثلاثة متغيرات: <code>--ins-mark</code> للنص، و<code>--ins-mark-bg</code> للخلفية، و<code>--ins-mark-bd</code> للحد.
+  وللحالات الكثيرة ثماني نبرات للفئات جاهزة، من <code>ins-pill--cat-1</code> إلى <code>ins-pill--cat-8</code>. فإن احتجت غيرها فعرّف
+  ألوانها لكل وضع، ثم كلاسًا يضعها في المتغيرات الثلاثة، فيغلب نبرة المكتبة أينما كتبته.
+</p>
+<demo-code lang="css">
+:root { --app-rose: #9F1239; --app-rose-bg: rgba(225, 29, 72, .10); --app-rose-bd: rgba(225, 29, 72, .20); }
+:root[data-ins-theme="dark"] { --app-rose: #FDA4AF; --app-rose-bg: rgba(225, 29, 72, .18); --app-rose-bd: rgba(225, 29, 72, .28); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-ins-theme="light"]) { --app-rose: #FDA4AF; --app-rose-bg: rgba(225, 29, 72, .18); --app-rose-bd: rgba(225, 29, 72, .28); }
+}
+.tone-rose { --ins-mark: var(--app-rose); --ins-mark-bg: var(--app-rose-bg); --ins-mark-bd: var(--app-rose-bd); }
+</demo-code>
+<demo-code lang="html">
+<span class="ins-pill tone-rose"><span class="ins-pill-dot"></span>طلب إلغاء</span>
+</demo-code>
+
 <h2 id="count">شارات العدد</h2>
 <p>تحمل <code>.ins-badge</code> عددًا صغيرًا، فهي للعدد لا للحالة: بلا حد ولا نقطة، وتسكن على شيء آخر.</p>
 <demo-play of="count"></demo-play>

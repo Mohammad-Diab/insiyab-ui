@@ -15,19 +15,33 @@
   gap: .3125rem;
   padding: .1875rem .75rem;
   border-radius: var(--ins-r-pill);
-  border: 1px solid var(--ins-tone-mute-bd);
-  background: var(--ins-tone-mute-bg);
-  color: var(--ins-tone-mute);
+  border: 1px solid var(--ins-mark-bd);
+  background: var(--ins-mark-bg);
+  color: var(--ins-mark);
   font-size: .75rem;
   font-weight: 700;
   white-space: nowrap;
   line-height: 1.5;
 }
-.ins-pill--ok    { background: var(--ins-tone-ok-bg);    color: var(--ins-tone-ok);    border-color: var(--ins-tone-ok-bd); }
-.ins-pill--warn  { background: var(--ins-tone-warn-bg);  color: var(--ins-tone-warn);  border-color: var(--ins-tone-warn-bd); }
-.ins-pill--bad   { background: var(--ins-tone-bad-bg);   color: var(--ins-tone-bad);   border-color: var(--ins-tone-bad-bd); }
-.ins-pill--info  { background: var(--ins-tone-info-bg);  color: var(--ins-tone-info);  border-color: var(--ins-tone-info-bd); }
-.ins-pill--brand { background: var(--ins-tone-brand-bg); color: var(--ins-tone-brand); border-color: var(--ins-tone-brand-bd); }
+/* A pill and a badge paint from three properties of their own, so a tone is nothing but the three: the ink, the tint and the edge. The library's tones set them from the semantic triad, and the category ones from the eight category hues. A tone of your own is the same three, from tokens you declare per theme: :root { --app-rose: #9F1239; --app-rose-bg: rgba(225, 29, 72, .10); --app-rose-bd: rgba(225, 29, 72, .20); } :root[data-ins-theme="dark"] { --app-rose: #FDA4AF; --app-rose-bg: rgba(225, 29, 72, .18); --app-rose-bd: rgba(225, 29, 72, .28); } @media (prefers-color-scheme: dark) { :root:not([data-ins-theme="light"]) { the dark three again } } .tone-rose { --ins-mark: var(--app-rose); --ins-mark-bg: var(--app-rose-bg); --ins-mark-bd: var(--app-rose-bd); } `<span class="ins-pill tone-rose">`. The defaults sit at zero specificity, so that class wins wherever it is written. */
+:where(.ins-pill) { --ins-mark: var(--ins-tone-mute); --ins-mark-bg: var(--ins-tone-mute-bg); --ins-mark-bd: var(--ins-tone-mute-bd); }
+/* A badge with no tone is the brand's, where a pill with none is muted. */
+:where(.ins-badge) { --ins-mark: var(--ins-tone-brand); --ins-mark-bg: var(--ins-tone-brand-bg); --ins-mark-bd: var(--ins-tone-brand-bd); }
+:where(.ins-pill--ok, .ins-badge--ok)       { --ins-mark: var(--ins-tone-ok);    --ins-mark-bg: var(--ins-tone-ok-bg);    --ins-mark-bd: var(--ins-tone-ok-bd); }
+:where(.ins-pill--warn, .ins-badge--warn)   { --ins-mark: var(--ins-tone-warn);  --ins-mark-bg: var(--ins-tone-warn-bg);  --ins-mark-bd: var(--ins-tone-warn-bd); }
+:where(.ins-pill--bad, .ins-badge--bad)     { --ins-mark: var(--ins-tone-bad);   --ins-mark-bg: var(--ins-tone-bad-bg);   --ins-mark-bd: var(--ins-tone-bad-bd); }
+:where(.ins-pill--info, .ins-badge--info)   { --ins-mark: var(--ins-tone-info);  --ins-mark-bg: var(--ins-tone-info-bg);  --ins-mark-bd: var(--ins-tone-info-bd); }
+:where(.ins-pill--mute, .ins-badge--mute)   { --ins-mark: var(--ins-tone-mute);  --ins-mark-bg: var(--ins-tone-mute-bg);  --ins-mark-bd: var(--ins-tone-mute-bd); }
+:where(.ins-pill--brand, .ins-badge--brand) { --ins-mark: var(--ins-tone-brand); --ins-mark-bg: var(--ins-tone-brand-bg); --ins-mark-bd: var(--ins-tone-brand-bd); }
+/* Categories, not states: for a status set larger than the five tones. Each is the hue's ink on its soft fill, AA in both themes, with the fill's hue as the edge. */
+:where(.ins-pill--cat-1, .ins-badge--cat-1) { --ins-mark: var(--ins-cat-1-ink); --ins-mark-bg: var(--ins-cat-1-bg); --ins-mark-bd: var(--ins-cat-1-bg); }
+:where(.ins-pill--cat-2, .ins-badge--cat-2) { --ins-mark: var(--ins-cat-2-ink); --ins-mark-bg: var(--ins-cat-2-bg); --ins-mark-bd: var(--ins-cat-2-bg); }
+:where(.ins-pill--cat-3, .ins-badge--cat-3) { --ins-mark: var(--ins-cat-3-ink); --ins-mark-bg: var(--ins-cat-3-bg); --ins-mark-bd: var(--ins-cat-3-bg); }
+:where(.ins-pill--cat-4, .ins-badge--cat-4) { --ins-mark: var(--ins-cat-4-ink); --ins-mark-bg: var(--ins-cat-4-bg); --ins-mark-bd: var(--ins-cat-4-bg); }
+:where(.ins-pill--cat-5, .ins-badge--cat-5) { --ins-mark: var(--ins-cat-5-ink); --ins-mark-bg: var(--ins-cat-5-bg); --ins-mark-bd: var(--ins-cat-5-bg); }
+:where(.ins-pill--cat-6, .ins-badge--cat-6) { --ins-mark: var(--ins-cat-6-ink); --ins-mark-bg: var(--ins-cat-6-bg); --ins-mark-bd: var(--ins-cat-6-bg); }
+:where(.ins-pill--cat-7, .ins-badge--cat-7) { --ins-mark: var(--ins-cat-7-ink); --ins-mark-bg: var(--ins-cat-7-bg); --ins-mark-bd: var(--ins-cat-7-bg); }
+:where(.ins-pill--cat-8, .ins-badge--cat-8) { --ins-mark: var(--ins-cat-8-ink); --ins-mark-bg: var(--ins-cat-8-bg); --ins-mark-bd: var(--ins-cat-8-bg); }
 :root[data-ins-theme="dark"] .ins-pill--brand { color: var(--ins-text-1); }
 
 /* A dot in the pill's own ink, for a status that wants a mark rather than a glyph. */
@@ -42,18 +56,14 @@
   min-inline-size: 1.375rem;
   padding: .1875rem .5rem;
   border-radius: var(--ins-r-pill);
-  background: var(--ins-tone-brand-bg);
-  color: var(--ins-tone-brand);
+  background: var(--ins-mark-bg);
+  color: var(--ins-mark);
   font-family: var(--ins-font-body-en);
   font-size: .6875rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.4;
 }
-.ins-badge--ok   { background: var(--ins-tone-ok-bg);   color: var(--ins-tone-ok); }
-.ins-badge--warn { background: var(--ins-tone-warn-bg); color: var(--ins-tone-warn); }
-.ins-badge--bad  { background: var(--ins-tone-bad-bg);  color: var(--ins-tone-bad); }
-.ins-badge--mute { background: var(--ins-tone-mute-bg); color: var(--ins-tone-mute); }
 :root[data-ins-theme="dark"] .ins-badge { color: var(--ins-text-1); }
 
 /* --------------------------------------------------------------- money */

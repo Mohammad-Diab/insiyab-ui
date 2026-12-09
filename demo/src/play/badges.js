@@ -9,8 +9,12 @@ SitePlay.define({
       { value: 'warn', label: 'تحذير', name: 'ins-pill--warn', desc: 'لحالة معلقة أو تنتظر شيئًا.' },
       { value: 'bad', label: 'خطر', name: 'ins-pill--bad', desc: 'لحالة ملغاة أو متعثرة.' },
       { value: 'info', label: 'معلومة', name: 'ins-pill--info', desc: 'لحالة جارية.' },
-      { value: 'brand', label: 'العلامة', name: 'ins-pill--brand', desc: 'بلون العلامة، لما يستحق أن يتميز.' }
-    ] },
+      { value: 'brand', label: 'العلامة', name: 'ins-pill--brand', desc: 'بلون العلامة، لما يستحق أن يتميز.' },
+      { value: 'mute', label: 'هادئة', name: 'ins-pill--mute', desc: 'المحايدة نفسها باسمها، لحالة انتهت ولا تطلب شيئًا، كـ«لم يحضر».' }
+    ].concat([1, 2, 3, 4, 5, 6, 7, 8].map(function (n) {
+      return { value: 'cat-' + n, label: 'فئة ' + n, name: 'ins-pill--cat-' + n,
+        desc: n === 1 ? 'ثماني نبرات للفئات لا للحالات، من ألوان الفئات `--ins-cat-1` إلى `--ins-cat-8`، لمجموعة حالات أكبر من الخمس. وكل واحدة مقروءة في الوضعين.' : 'نبرة الفئة ' + n + '.' };
+    })) },
     { key: 'text', label: 'النص', type: 'text', value: 'مكتمل' },
     { key: 'dot', label: 'بنقطة', type: 'switch', value: true, name: 'ins-pill-dot', desc: 'نقطة بلون الشارة قبل النص، لحالة تكفيها علامة بلا أيقونة.' },
     { key: 'press', label: 'قابلة للنقر', type: 'switch', name: 'button.ins-pill', kind: 'element', desc: 'ضع الكلاس على `<button>` أو `<a>` فترتفع الشارة قليلًا تحت المؤشر. أما الشارة التي تُقرأ فحسب فلا تتحرك.' }
@@ -43,8 +47,12 @@ SitePlay.define({
       { value: 'ok', label: 'نجاح', name: 'ins-badge--ok', desc: 'لعدد ما تم.' },
       { value: 'warn', label: 'تحذير', name: 'ins-badge--warn', desc: 'لعدد ما ينتظر.' },
       { value: 'bad', label: 'خطر', name: 'ins-badge--bad', desc: 'لعدد ما تعثر، أو ما يستدعي الانتباه.' },
-      { value: 'mute', label: 'هادئة', name: 'ins-badge--mute', desc: 'لعدد لا يطلب شيئًا، كالصفر.' }
-    ] },
+      { value: 'mute', label: 'هادئة', name: 'ins-badge--mute', desc: 'لعدد لا يطلب شيئًا، كالصفر.' },
+      { value: 'info', label: 'معلومة', name: 'ins-badge--info', desc: 'لعدد ما يجري الآن.' },
+      { value: 'brand', label: 'العلامة صراحة', name: 'ins-badge--brand', desc: 'لون العلامة، وهو لون الشارة بلا نبرة، باسمه.' }
+    ].concat([1, 2, 3, 4, 5, 6, 7, 8].map(function (n) {
+      return { value: 'cat-' + n, label: 'فئة ' + n, name: 'ins-badge--cat-' + n, desc: n === 1 ? 'نبرات الفئات الثماني نفسها التي للشارة الحالية.' : 'نبرة الفئة ' + n + '.' };
+    })) },
     { key: 'text', label: 'العدد', type: 'text', value: '12' }
   ],
   extra: [

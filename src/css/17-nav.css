@@ -194,8 +194,8 @@ html[dir="ltr"] .ins-page-title {
   align-items: center;
   justify-content: center;
   gap: .375rem;
-  min-inline-size: 2.125rem;
-  min-block-size: 2.125rem;
+  min-inline-size: max(2.125rem, var(--ins-tap));
+  min-block-size: max(2.125rem, var(--ins-tap));
   padding-inline: .5rem;
   border: 0;
   border-radius: var(--ins-r-sm);

@@ -300,6 +300,7 @@ dialog[open][data-ins-under]::backdrop { opacity: 0; transition-duration: var(--
   align-items: center;
   gap: .5rem;
   inline-size: 100%;
+  min-block-size: var(--ins-tap);
   --ins-nudge: 0px;
   padding-block: .5rem;
   padding-inline: calc(.75rem + var(--ins-nudge)) calc(.75rem - var(--ins-nudge));

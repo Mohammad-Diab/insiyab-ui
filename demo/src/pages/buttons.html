@@ -13,6 +13,17 @@
 </p>
 <demo-play of="button"></demo-play>
 
+<h2 id="density">على شاشة اللمس</h2>
+<p>
+  يحتاج الإصبع هدفًا بارتفاع 44 بكسل، والفأرة لا تحتاجه. فإذا كان المؤشر لمسًا (<code>pointer: coarse</code>) صار الزر والزر الصغير
+  وزر الأيقونة وزر الإغلاق وصفحات الترقيم وعناصر القائمة بهذا الارتفاع. وتقرر ذلك بنفسك بـ <code>data-ins-density</code> على
+  <code>&lt;html&gt;</code> أو على أي جزء من الصفحة: <code>touch</code> للمس أيًا كان المؤشر، و<code>compact</code> لمقاسات سطح المكتب على شاشة لمس.
+</p>
+<demo-code lang="html">
+<html data-ins-density="touch">
+<section data-ins-density="compact">…</section>
+</demo-code>
+
 <h2 id="group">مجموعة الأزرار</h2>
 <p>
   تضم <code>.ins-btn-group</code> الأزرار المتجاورة في قطعة واحدة. وإذا وضعت فيها قائمة منسدلة <code>details.ins-pop</code>

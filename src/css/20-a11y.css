@@ -46,6 +46,15 @@
   border: 0;
 }
 
+/* ------------------------------------------------------------- touch density */
+/* A finger needs a 44px target; a mouse does not, and a desk app built to 44px wastes a fifth of its height on air. So the control heights follow the pointer: on a touch screen (`pointer: coarse`) the toolbar control, the small button and the square icon button all reach 44px, and so do a menu's items and a pagination's pages, which `--ins-tap` lifts to that size and leaves alone at 0. `data-ins-density` decides it by hand, on <html> or on any part of the page: `touch` for 44px whatever the pointer (a kiosk, a tablet app tested on a desk), `compact` for the desk sizes on a touch screen. The compact values are the ones in 02-tokens.css, written again here so a compact panel inside a touch page gets them back. The field height is already 46px and does not change. */
+:root { --ins-tap: 0px; }
+@media (pointer: coarse) {
+  :root:not([data-ins-density="compact"]) { --ins-tap: 44px; --ins-ctl-h: 44px; --ins-ctl-sm-h: 44px; }
+}
+[data-ins-density="touch"] { --ins-tap: 44px; --ins-ctl-h: 44px; --ins-ctl-sm-h: 44px; }
+[data-ins-density="compact"] { --ins-tap: 0px; --ins-ctl-h: 38px; --ins-ctl-sm-h: 30px; }
+
 /* --------------------------------------------------------------- effects off */
 /* `data-ins-fx="off"` on <html>, independent of the OS setting, so an application
    can offer "reduce effects" as its own preference — and so a low-end device can be
