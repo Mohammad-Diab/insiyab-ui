@@ -19,6 +19,7 @@
 
   function words(el) {
     var host = (el.closest && el.closest('[lang]')) || document.documentElement;
+    if (Insiyab.words) return Insiyab.words(el, WORDS, 'pick');
     return WORDS[(host.getAttribute('lang') || 'en').slice(0, 2).toLowerCase()] || WORDS.en;
   }
 

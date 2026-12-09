@@ -1761,6 +1761,45 @@
     return STRINGS[langOf(el).slice(0, 2).toLowerCase()] || STRINGS.en;
   }
 
+  /* The words above, replaced or added to by the page: Insiyab.strings('en', { ok: 'Done' }). A plugin's words go under its name, Insiyab.strings('ar', { notify: { title: 'التنبيهات' } }), and reach it through words() below. A language the library does not ship starts as a copy of English, so Insiyab.strings('fr', …) needs only the words it changes. Insiyab.strings('ar') gives the set in use. Set them before the page builds what speaks them: a date field already built keeps the name its calendar button was given. */
+  var OWN_WORDS = {};
+
+  function setStrings(lang, dict) {
+    var key = String(lang || '').slice(0, 2).toLowerCase();
+    if (!key) return null;
+    if (dict === undefined) return STRINGS[key] || null;
+    var set = STRINGS[key];
+    if (!set) {
+      set = STRINGS[key] = {};
+      for (var e in STRINGS.en) if (Object.prototype.hasOwnProperty.call(STRINGS.en, e)) set[e] = STRINGS.en[e];
+    }
+    var own = OWN_WORDS[key] || (OWN_WORDS[key] = {});
+    for (var k in dict) {
+      if (!Object.prototype.hasOwnProperty.call(dict, k)) continue;
+      var v = dict[k];
+      if (v && typeof v === 'object' && !(v instanceof Array)) {
+        var ns = own[k] || (own[k] = {});
+        for (var w in v) if (Object.prototype.hasOwnProperty.call(v, w)) ns[w] = v[w];
+      } else if (v !== undefined && v !== null) {
+        set[k] = v;
+      }
+    }
+    return set;
+  }
+
+  /* A plugin's words for an element: its own table's language (English when it has none), with whatever the page gave under the plugin's name on top. */
+  function words(el, table, ns) {
+    var host = (el && el.closest && el.closest('[lang]')) || root;
+    var key = (host.getAttribute('lang') || 'en').slice(0, 2).toLowerCase();
+    var base = table[key] || table.en;
+    var own = ns && OWN_WORDS[key] && OWN_WORDS[key][ns];
+    if (!own) return base;
+    var out = {}, k;
+    for (k in base) if (Object.prototype.hasOwnProperty.call(base, k)) out[k] = base[k];
+    for (k in own) if (Object.prototype.hasOwnProperty.call(own, k)) out[k] = own[k];
+    return out;
+  }
+
   /* --------------------------------------------------------------- toggle */
   function toggleButton(el) {
     var on = el.getAttribute('aria-pressed') !== 'true';
@@ -5736,6 +5775,9 @@
       setDate(input, value ? parseIso(value) : null);
       return value;
     },
+    /* The library's words, per language; see setStrings. `words` is the plugins' way in. */
+    strings: setStrings,
+    words: words,
     /* Exposed because they are genuinely useful on their own, and because the
        contrast maths is the part nobody should have to write twice. */
     color: {

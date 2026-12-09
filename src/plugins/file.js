@@ -74,7 +74,7 @@
     var host = el.closest('[lang]') || document.documentElement;
     return host.getAttribute('lang') || 'en';
   }
-  function text(el) { return lang(el).slice(0, 2).toLowerCase() === 'ar' ? TEXT.ar : TEXT.en; }
+  function text(el) { return Insiyab.words ? Insiyab.words(el, TEXT, 'file') : lang(el).slice(0, 2).toLowerCase() === 'ar' ? TEXT.ar : TEXT.en; }
   function fill(s, map) { return typeof s === 'function' ? s(map) : s.replace(/\{(\w+)\}/g, function (all, k) { return map[k] != null ? map[k] : all; }); }
 
   function make(tag, cls, content) {

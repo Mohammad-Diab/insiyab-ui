@@ -532,6 +532,8 @@ Insiyab.brand(hex?, options?)         // derive and apply a brand color; options
 Insiyab.toast(message, tone?)         // 'ok' | 'bad' | 'warn' | 'info'; gives back the element
 Insiyab.toast(message, options)       // { tone, duration (ms, 0 stays), action: { label, run }, id }; gives back the id
 Insiyab.toast.dismiss(id?)            // one toast by id or element; with nothing, all of them
+Insiyab.strings(lang, words?)         // read, replace or add the library's words; a plugin's under its name
+Insiyab.words(el, table, name)        // a plugin's words for an element, with the page's on top
 Insiyab.dialog(target, action?)       // 'open' | 'close' | omit to toggle — drawers too
 Insiyab.dismiss(target)               // close what `target` sits in, as data-ins-dismiss does
 Insiyab.tab(tab)                      // select a tab (element or selector)

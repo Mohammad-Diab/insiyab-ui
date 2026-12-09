@@ -46,7 +46,7 @@
   };
 
   function lang(el) { var h = el.closest('[lang]') || document.documentElement; return h.getAttribute('lang') || 'en'; }
-  function text(el) { return lang(el).slice(0, 2).toLowerCase() === 'ar' ? TEXT.ar : TEXT.en; }
+  function text(el) { return Insiyab.words ? Insiyab.words(el, TEXT, 'carousel') : lang(el).slice(0, 2).toLowerCase() === 'ar' ? TEXT.ar : TEXT.en; }
   function fill(s, map) { return s.replace(/\{(\w+)\}/g, function (a, k) { return map[k] != null ? map[k] : a; }); }
   function make(tag, cls) { var el = document.createElement(tag); if (cls) el.className = cls; return el; }
   function rtl(el) { return window.getComputedStyle(el).direction === 'rtl'; }

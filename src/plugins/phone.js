@@ -148,7 +148,7 @@
     var host = el.closest('[lang]') || document.documentElement;
     return host.getAttribute('lang') || 'en';
   }
-  function text(el) { return lang(el).slice(0, 2).toLowerCase() === 'ar' ? TEXT.ar : TEXT.en; }
+  function text(el) { return Insiyab.words ? Insiyab.words(el, TEXT, 'phone') : lang(el).slice(0, 2).toLowerCase() === 'ar' ? TEXT.ar : TEXT.en; }
 
   var namers = {};
   function nameOf(iso, locale) {

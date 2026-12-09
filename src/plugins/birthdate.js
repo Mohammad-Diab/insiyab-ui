@@ -111,7 +111,7 @@
   function build(input) {
     if (input.hasAttribute('data-ins-birth-ready')) return;
     input.setAttribute('data-ins-birth-ready', '');
-    var lang = langOf(input), ar = isAr(input), t = ar ? TEXT.ar : TEXT.en;
+    var lang = langOf(input), ar = isAr(input), t = Insiyab.words ? Insiyab.words(input, TEXT, 'birthdate') : ar ? TEXT.ar : TEXT.en;
     var monthFmt = fmt(lang, { month: 'long' }), dayFmt = fmt(lang, { weekday: 'long' }), longFmt = fmt(lang, { day: 'numeric', month: 'long', year: 'numeric' });
     var hijriFmt = null;
     if (ar) { try { hijriFmt = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); } catch (e) {} }

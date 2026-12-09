@@ -54,6 +54,7 @@ Insiyab.toggleTheme()
 Insiyab.brand('#0F766E')               // يشتق لون الهوية ويطبقه
 Insiyab.brand('#0A7F5C', { accent: '#2E7BF6', persist: true })  // مع لون ثانٍ، ومحفوظًا لما قبل الظهور
 Insiyab.brand('#B31F48', { scope: '#preview' })                 // لعنصر واحد
+Insiyab.strings('ar', { ok: 'نعم', notify: { title: 'التنبيهات' } }) // كلمات المكتبة وإضافاتها
 Insiyab.sidebar('open' | 'collapsed' | 'toggle')
 
 Insiyab.toast('تم الحفظ', 'ok')        // 'ok' | 'bad' | 'warn' | 'info'
@@ -76,6 +77,18 @@ Insiyab.color.derive('#0F766E', 'dark') // المجموعة كاملة دون ت
 Insiyab.color.contrast('#fff', '#0F766E')
 Insiyab.color.labelFor('#C9A063')      // '#111111' — يختاره بحساب التباين
 Insiyab.color.shift('#0F766E', -0.3)
+</demo-code>
+
+<h2 id="strings">كلمات المكتبة</h2>
+<p>
+  تتكلم المكتبة العربية أو الإنجليزية بحسب أقرب <code>lang</code>، في التقويم والتأكيد ورسائل الحقول. غيّر أي كلمة منها بـ
+  <code>Insiyab.strings(lang, words)</code>، وضع كلمات الإضافة تحت اسمها، وأضف لغة أخرى فتبدأ نسخة من الإنجليزية. واضبطها قبل أن
+  يُبنى ما يقولها، فحقل التاريخ المبني يحتفظ باسم زر تقويمه.
+</p>
+<demo-code lang="js">
+Insiyab.strings('ar', { choose: 'اختر يومًا', notify: { empty: 'لا شيء جديد' } });
+Insiyab.strings('fr', { ok: 'Valider', cancel: 'Annuler' });
+Insiyab.strings('ar').ok     // 'تأكيد'
 </demo-code>
 
 <h2 id="events">الأحداث</h2>
