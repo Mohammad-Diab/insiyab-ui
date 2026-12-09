@@ -24,8 +24,11 @@
    the list and call `Insiyab.month(el)` to draw it again, or hand them straight
    over: `Insiyab.month(el, { month: '2026-10', events: [{ date, title, href, tone,
    time }] })`. A click on a day that is not on an event says `ins:month-day`
-   ({ el, date: '2026-09-14' }). Below 34rem a day shows dots for its events
-   instead of their names.
+   ({ el, date: '2026-09-14' }). An event with an `id` (`data-id` on its item) and
+   no link is a button, and a press on any event says `ins:month-event` ({ el, id,
+   date, event }); `className` on an event's data is added to its chip, and the
+   tones take the eight categories too (`cat-1` … `cat-8`). Below 34rem a day shows
+   dots for its events instead of their names.
 
    `data-ins-view="week"` or `"day"` draws that view by the hour, for the day in
    `data-ins-date`, each event as tall as its `data-duration` (minutes). Only the
@@ -73,7 +76,7 @@
     return host.getAttribute('lang') || 'en';
   }
 
-  function words(node) { return WORDS[lang(node).slice(0, 2).toLowerCase()] || WORDS.en; }
+  function words(node) { return Insiyab.words ? Insiyab.words(node, WORDS, 'month') : WORDS[lang(node).slice(0, 2).toLowerCase()] || WORDS.en; }
 
   function fmt(node, options) {
     var locale = lang(node);
@@ -158,7 +161,7 @@
       var li = items[i], day = li.getAttribute('data-date').slice(0, 10);
       var link = li.querySelector('a[href]');
       (out[day] = out[day] || []).push({
-        title: li.textContent.trim(), href: link ? link.getAttribute('href') : null,
+        title: li.textContent.trim(), href: link ? link.getAttribute('href') : null, id: li.getAttribute('data-id'),
         tone: li.getAttribute('data-tone'), time: li.getAttribute('data-time'), duration: li.getAttribute('data-duration')
       });
     }
@@ -176,9 +179,14 @@
     return function (mins) { return f.format(new Date(2000, 0, 1, Math.floor(mins / 60), mins % 60)).replace(/[\u202f\u00a0]/g, ' '); };
   }
 
+  /* An event is a link with an href, a button with an id (a press says `ins:month-event`), else plain text. Its own `className` goes on as well. */
   function shell(e, extra) {
-    var c = el(e.href ? 'a' : 'span', 'ins-month-event' + extra + (e.tone ? ' ins-month-event--' + e.tone : ''));
+    var pressable = !e.href && e.id != null && e.id !== '';
+    var c = el(e.href ? 'a' : pressable ? 'button' : 'span', 'ins-month-event' + extra + (e.tone ? ' ins-month-event--' + e.tone : '') + (e.className ? ' ' + e.className : ''));
     if (e.href) c.href = e.href;
+    if (pressable) c.type = 'button';
+    if (e.id != null && e.id !== '') c.setAttribute('data-id', String(e.id));
+    c.__insEvent = e;
     c.title = e.title;
     return c;
   }
@@ -597,6 +605,12 @@
     }
     var open = t.closest('[data-ins-month-open]');
     if (open) { setView(box, 'day', parseDay(open.getAttribute('data-ins-month-open'))); return; }
+    var chipped = t.closest('.ins-month-event');
+    if (chipped && chipped.__insEvent) {
+      var cell = chipped.closest('[data-date]');
+      fire('ins:month-event', { el: box, id: chipped.getAttribute('data-id'), date: String(chipped.__insEvent.date || (cell ? cell.getAttribute('data-date') : '')).slice(0, 10), event: chipped.__insEvent });
+      return;
+    }
     if (t.closest('.ins-month-event, a')) return;
     var lane = t.closest('.ins-month-lane');
     if (lane) {

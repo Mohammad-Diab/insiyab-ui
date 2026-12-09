@@ -1168,6 +1168,12 @@ toggle). Moving the week or day is `ins:month-date` ({ el, date }), switching th
 view is `ins:month-view` ({ el, view }), and a press on the hours says
 `ins:month-day` with its `time`; events take a `duration` too.
 
+An event with an `id` (`data-id` on its item) and no link is a button, and a press
+on any event says `ins:month-event` ({ el, id, date, event }), where `event` is the
+data it was drawn from. The tones take the eight categories as well (`cat-1` …
+`cat-8`, as the pills do), and an event's `className` goes on its chip, for a tone of
+your own.
+
 ## React
 
 `@insiyab/react`, in [packages/react](packages/react/README.md) and not published to

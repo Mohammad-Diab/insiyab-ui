@@ -1,9 +1,4 @@
-// The month plugin's week and day views and their work hours: the work hours are the
-// default (6 to 18), an event wholly outside them is counted in a band and opens the
-// whole day when pressed, an event across their edge is cut there, the whole day is a
-// scroll box as tall as the work hours that starts at the work start, the days stay in
-// line with the hours in both directions, PageUp and PageDown turn the week from
-// anywhere inside, and the now line follows the shown hours.
+// The month plugin's week and day views and their work hours: the work hours are the default (6 to 18), an event wholly outside them is counted in a band and opens the whole day when pressed, an event across their edge is cut there, the whole day is a scroll box as tall as the work hours that starts at the work start, the days stay in line with the hours in both directions, PageUp and PageDown turn the week from anywhere inside, and the now line follows the shown hours. Events with an id are buttons, in the category tones, and a press on any event says ins:month-event.
 import { launch, BASE } from './lib/cdp.mjs';
 import { suite } from './lib/check.mjs';
 
@@ -175,6 +170,28 @@ ok('no now line in the work hours at 3:00', (await E(`${box('m-week')}.querySele
 await E(`${box('m-week')}.setAttribute('data-ins-work-hours', 'off'); Insiyab.month('#m-week'); 0`);
 const now = await E(`(() => { const n = ${box('m-week')}.querySelectorAll('.ins-month-now'); return { n: n.length, at: n[0] && n[0].style.getPropertyValue('--ins-at'), today: n[0] && n[0].parentNode.classList.contains('is-today') }; })()`);
 ok('with the whole day there is one, at 3 hours, in today\'s column', now.n === 1 && Number(now.at) === 3 && now.today, JSON.stringify(now));
+
+// ------------------------------------------------------------------ events that are pressed
+await E(`Insiyab.month.now = () => new Date(); window.__evs = []; document.addEventListener('ins:month-event', (e) => __evs.push(e.detail.el.id + ' ' + e.detail.id + ' ' + e.detail.date + ' ' + e.detail.event.title));
+  Insiyab.month('#m-day', { view: 'month', date: '2026-09-21', events: [
+    { id: 'v1', date: '2026-09-21', time: '10:00', title: 'ليلى', tone: 'cat-3', className: 'own-tone' },
+    { date: '2026-09-22', title: 'بلا معرّف' },
+    { id: 'v3', date: '2026-09-23', title: 'رابط', href: '#visit' }
+  ] }); 0`);
+const chips = await E(`(() => { const box = ${box('m-day')}; const v1 = box.querySelector('[data-id=v1]'), plain = box.querySelector('td[data-date="2026-09-22"] .ins-month-event'), link = box.querySelector('[data-id=v3]');
+  return { v1: v1 && v1.tagName + ' ' + v1.type + ' ' + v1.className, plain: plain && plain.tagName, link: link && link.tagName, ink: v1 && getComputedStyle(v1).borderInlineStartColor,
+    dot: getComputedStyle(box.querySelector('td[data-date="2026-09-21"] .ins-month-dots > i')).backgroundColor }; })()`);
+ok('an event with an id and no link is a button; without an id it stays text; a link stays a link', chips.v1 === 'BUTTON button ins-month-event ins-month-event--cat-3 own-tone' && chips.plain === 'SPAN' && chips.link === 'A', JSON.stringify(chips));
+ok('the category tones colour the chip and the dot alike', chips.ink === chips.dot && chips.ink !== 'rgba(0, 0, 0, 0)', JSON.stringify(chips));
+await E(`window.__ev.length = 0; 0`);
+await b.click('#m-day [data-id=v1]');
+ok('a press on an event says ins:month-event, with its data, and not ins:month-day', (await E(`__evs.join()`)) === 'm-day v1 2026-09-21 ليلى' && (await E(`window.__ev.join()`)) === '', await E(`__evs.join()`));
+await E(`document.addEventListener('click', (e) => { if (e.target.closest('a[href="#visit"]')) e.preventDefault(); }); 0`);
+await b.click('#m-day [data-id=v3]');
+ok('a link event says it too', (await E(`__evs[1]`)) === 'm-day v3 2026-09-23 رابط', await E(`__evs[1]`));
+await E(`${box('m-day')}.querySelector('[data-id=v1]').focus(); 0`);
+await b.key('Enter');
+ok('an event button takes the keyboard', (await E(`__evs.length`)) === 3);
 
 ok('no console errors, warnings or exceptions', b.logs.length === 0, b.logs.join(' | '));
 await b.close();
