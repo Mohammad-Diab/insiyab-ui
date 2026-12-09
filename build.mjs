@@ -335,6 +335,44 @@ function verify(css) {
   return { open, declared: declared.size, used: used.size, frames: frames.size };
 }
 
+/* -------------------------------------------------------------------------- The brand on one element. `Insiyab.brand(hex, { scope: el })` writes the eleven brand tokens on an element instead of the root, for a preview of a colour that is not the page's. Those eleven are not the whole story: a dozen more are built *from* them on :root (`--ins-tone-brand-bg: rgba(var(--ins-primary-rgb), .12)`, the glows, the focus ring), and a custom property is resolved where it is declared, so on :root they keep the page's colour whatever the element under them says. The scope has to declare them again, with the same values, for them to be resolved there. Written by hand that would be a second copy of every brand-built token, the copy the dark palette's twin above exists to avoid. So it is computed: every token in 02/03 whose value reaches a brand token, directly or through another, light and dark, under `.ins-brand-scope`, which brand() adds to the element. -------------------------------------------------------------------------- */
+
+const NL = '\n';
+const BRAND_TOKENS = ['primary', 'primary-dark', 'primary-darker', 'primary-rgb', 'grad-rgb', 'accent-rgb',
+  'on-primary', 'primary-mid', 'on-primary-mid', 'wash-1', 'wash-2'];
+
+async function brandScopeRule() {
+  const tokens = async (file) => new Map([...(await readFile(join(SRC_CSS, file), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '')
+    .matchAll(/--ins-([a-z0-9-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+  const light = await tokens('02-tokens.css');
+  const dark = await tokens('03-tokens-dark.css');
+  const base = new Set(BRAND_TOKENS);
+  for (const name of base) if (!light.has(name)) fail(`brand scope: --ins-${name} is not declared in 02-tokens.css.`);
+  const reads = (value) => [...value.matchAll(/var\(\s*--ins-([a-z0-9-]+)/g)].map((m) => m[1]);
+  const built = (set) => {
+    const out = new Set();
+    for (let grew = true; grew;) {
+      grew = false;
+      for (const [name, value] of set) {
+        if (base.has(name) || out.has(name)) continue;
+        if (reads(value).some((r) => base.has(r) || out.has(r))) { out.add(name); grew = true; }
+      }
+    }
+    return out;
+  };
+  const names = [...new Set([...built(light), ...built(new Map([...light, ...dark]))])].filter((n) => light.has(n)).sort();
+  if (!names.length) fail('brand scope: no token is built from the brand tokens, which cannot be right.');
+  const block = (selector, map) => [`${selector} {`, ...names.filter((n) => map.has(n)).map((n) => `  --ins-${n}: ${map.get(n)};`), '}'].join(NL);
+  return [
+    '/* The brand on one element: the tokens built from the brand tokens, declared again',
+    '   where `Insiyab.brand(hex, { scope })` put its own. Emitted by build.mjs from',
+    '   02-tokens.css and 03-tokens-dark.css; do not edit it here. */',
+    block('.ins-brand-scope', light),
+    block(`${DARK_SELECTOR} .ins-brand-scope`, dark),
+    ''
+  ].join(NL);
+}
+
 /* -------------------------------------------------------------------------- */
 
 const files = (await readdir(SRC_CSS)).filter((f) => f.endsWith('.css')).sort();
@@ -352,6 +390,11 @@ for (const file of files) {
     darkTwins += twinned.count;
   }
   parts.push(css.trimEnd());
+  if (file.includes('tokens-dark')) {
+    const scope = twinDarkRules(await brandScopeRule(), 'brand scope');
+    darkTwins += scope.count;
+    parts.push(scope.css.trimEnd());
+  }
 }
 
 const pkg = JSON.parse(await readFile('package.json', 'utf8'));
@@ -383,6 +426,8 @@ await (async () => {
   const context = vm.createContext({ window: stub, document: stub });
   let derive;
   try { vm.runInContext(bootBody + '\n;globalThis.__derive = derive;', context); derive = context.__derive; } catch (e) { fail(`brand defaults: the boot code does not run on its own: ${e.message}`); return; }
+  const derived = Object.keys(derive('#4C1D95', 'light')).join(', ');
+  if (derived !== BRAND_TOKENS.join(', ')) fail(`brand scope: brand() derives ${derived}, but build.mjs lists ${BRAND_TOKENS.join(', ')}.`);
   const tokensOf = async (file) => {
     const text = (await readFile(join(SRC_CSS, file), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
     return Object.fromEntries([...text.matchAll(/--ins-([a-z0-9-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));

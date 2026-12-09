@@ -31,6 +31,7 @@
 
   var KEY_THEME = 'ins-theme';
   var KEY_SIDEBAR = 'ins-sidebar';
+  var KEY_BRAND = 'ins-brand';
   /* }boot */
 
   /* ------------------------------------------------------------- storage */
@@ -129,47 +130,108 @@
   // The middle shade small brand accents take, as a shift toward white per theme; big fills keep the primary.
   var MID_SHIFT = { light: 0.20, dark: 0.45 };
 
-  /* One hex in, the whole set out. `theme` decides which way the readable shade
-     and the page washes go — on dark they move toward white, not toward black,
-     and forgetting that is how a brand-tinted foreground ends up invisible. */
-  function derive(hex, theme) {
+  /* One hex in, the whole set out. `theme` decides which way the readable shade and the page washes go — on dark they move toward white, not toward black, and forgetting that is how a brand-tinted foreground ends up invisible. `accent` is a second brand colour, and it is decorative only: the orbs, the page mesh, the second wash. Nothing is ever read on top of it, so it is taken as given rather than measured. Without one, the accent is the gradient's end stop, which is what it always was. */
+  function derive(hex, theme, accent) {
     var dark = theme === 'dark';
     var onPrimary = labelFor(hex);
     var primaryDark = gradientEnd(hex, onPrimary);
     var primaryMid = shift(hex, dark ? MID_SHIFT.dark : MID_SHIFT.light);
+    var second = accent && hexToRgb(accent) ? accent : primaryDark;
     return {
       'primary': hex,
       'primary-dark': primaryDark,
       'primary-darker': shift(hex, dark ? 0.55 : -0.55),
       'primary-rgb': hexToRgb(hex).join(', '),
       'grad-rgb': hexToRgb(primaryDark).join(', '),
-      'accent-rgb': hexToRgb(primaryDark).join(', '),
+      'accent-rgb': hexToRgb(second).join(', '),
       'on-primary': onPrimary,
       'primary-mid': primaryMid,
       'on-primary-mid': labelFor(primaryMid),
       /* Dark gets its depth from the orbs, not from a tinted ground, so the washes
          are near-black constants rather than a wash of the hue. */
       'wash-1': dark ? '#0f1115' : shift(hex, 0.93),
-      'wash-2': dark ? '#12141a' : shift(primaryDark, 0.94)
+      'wash-2': dark ? '#12141a' : shift(second, 0.94)
     };
   }
 
-  var brandCurrent = null;   /* remembered, so a theme change can re-derive */
+  /* Remembered, so a theme change can re-derive: the page's brand, and every element given one of its own (a preview, say). */
+  var brandCurrent = null, accentCurrent = null, brandScopes = [];
 
-  function brand(hex) {
-    if (hex === undefined) return brandCurrent;
+  function paintTokens(el, tokens) {
+    for (var name in tokens) {
+      if (Object.prototype.hasOwnProperty.call(tokens, name)) el.style.setProperty('--ins-' + name, tokens[name]);
+    }
+  }
+
+  function clearTokens(el) {
+    var names = derive('#000000', 'light');
+    for (var name in names) {
+      if (Object.prototype.hasOwnProperty.call(names, name)) el.style.removeProperty('--ins-' + name);
+    }
+  }
+
+  /* The brand saved by `brand(hex, { persist: true })`, read before first paint. */
+  function savedBrand() {
+    var saved = null;
+    try { saved = JSON.parse(read(KEY_BRAND) || 'null'); } catch (e) { return null; }
+    return saved && hexToRgb(saved.primary) ? saved : null;
+  }
+
+  /* brand(hex), brand(hex, { accent, persist, scope }), and brand(null) to go back to the stylesheet's own colours. `scope` is an element (or a selector) that takes the tokens instead of the page, with `ins-brand-scope` so the tokens built from them are rebuilt there too. A saved brand stays saved, and follows every later call, until `persist: false` or `brand(null)`. */
+  function brand(hex, opts) {
+    opts = opts || {};
+    var scope = opts.scope;
+    if (scope && typeof scope === 'string') scope = document.querySelector(scope);
+    if (opts.scope && !scope) return null;
+    if (hex === undefined) return scope ? scopeBrand(scope) : brandCurrent;
+    var accent = opts.accent && hexToRgb(opts.accent) ? opts.accent : null;
+    if (opts.accent && !accent && window.console) window.console.warn('[insiyab] brand(): not a hex colour for the accent:', opts.accent);
+    if (hex === null || hex === false) {
+      if (scope) { unscope(scope); return null; }
+      brandCurrent = accentCurrent = null;
+      clearTokens(root);
+      drop(KEY_BRAND);
+      return null;
+    }
     if (!hexToRgb(hex)) {
       if (window.console) window.console.warn('[insiyab] brand(): not a hex colour:', hex);
-      return brandCurrent;
+      return scope ? scopeBrand(scope) : brandCurrent;
+    }
+    var tokens = derive(hex, effectiveTheme(), accent);
+    if (scope) {
+      unscope(scope);
+      brandScopes.push({ el: scope, hex: hex, accent: accent });
+      scope.classList.add('ins-brand-scope');
+      paintTokens(scope, tokens);
+      return hex;
     }
     brandCurrent = hex;
-    var tokens = derive(hex, effectiveTheme());
-    for (var name in tokens) {
-      if (Object.prototype.hasOwnProperty.call(tokens, name)) {
-        root.style.setProperty('--ins-' + name, tokens[name]);
-      }
-    }
+    accentCurrent = accent;
+    paintTokens(root, tokens);
+    if (opts.persist === false) drop(KEY_BRAND);
+    else if (opts.persist || read(KEY_BRAND)) write(KEY_BRAND, JSON.stringify({ primary: hex, accent: accent }));
     return hex;
+  }
+
+  function scopeBrand(el) {
+    for (var i = 0; i < brandScopes.length; i++) if (brandScopes[i].el === el) return brandScopes[i].hex;
+    return null;
+  }
+
+  function unscope(el) {
+    for (var i = brandScopes.length - 1; i >= 0; i--) if (brandScopes[i].el === el) brandScopes.splice(i, 1);
+    el.classList.remove('ins-brand-scope');
+    clearTokens(el);
+  }
+
+  /* After the theme moves: the page's brand and every scope's, derived again. A scope that has left the page is forgotten here. */
+  function rebrand() {
+    if (brandCurrent) paintTokens(root, derive(brandCurrent, effectiveTheme(), accentCurrent));
+    for (var i = brandScopes.length - 1; i >= 0; i--) {
+      var s = brandScopes[i];
+      if (!s.el.isConnected) { brandScopes.splice(i, 1); continue; }
+      paintTokens(s.el, derive(s.hex, effectiveTheme(), s.accent));
+    }
   }
   /* }boot */
 
@@ -198,7 +260,7 @@
     /* A brand colour set by hand has per-theme values, so it has to be re-derived
        when the theme moves under it — otherwise the readable shade keeps pointing
        the wrong way and the page looks almost right. */
-    if (brandCurrent) brand(brandCurrent);
+    rebrand();
   }
   /* }boot */
 
@@ -776,11 +838,11 @@
     /* And the sidebar's scroll, placed before its first paint as well. */
     if (!booted && document.readyState === 'loading') navWatch(note);
 
-    /* `data-ins-primary` on <html> is the declarative form of brand(): it is read
-       here so a custom brand colour is live for the first paint too, rather than
-       repainting the whole page a moment after it appears. */
+    /* `data-ins-primary` on <html> is the declarative form of brand(): it is read here so a custom brand colour is live for the first paint too, rather than repainting the whole page a moment after it appears. `data-ins-accent` is its second colour. A brand the app saved with `persist: true` wins over both: it is the one this visitor last saw, and painting the page's default first would flash it for the moment before the app sets its own again. */
+    var saved = savedBrand();
     var declared = root.getAttribute('data-ins-primary');
-    if (declared) brand(declared);
+    if (saved) brand(saved.primary, { accent: saved.accent || undefined });
+    else if (declared) brand(declared, { accent: root.getAttribute('data-ins-accent') || undefined });
   }
   /* }boot */
 
@@ -793,7 +855,7 @@
       var mq = window.matchMedia('(prefers-color-scheme: dark)');
       var onChange = function () {
         if (read(KEY_THEME)) return;              /* an explicit choice wins */
-        if (brandCurrent) brand(brandCurrent);    /* re-derive for the new ground */
+        rebrand();                                /* re-derive for the new ground */
         pressToggles(document);
         emit('ins:theme', { theme: effectiveTheme(), mode: 'system' });
       };

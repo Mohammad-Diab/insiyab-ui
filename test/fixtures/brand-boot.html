@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Fixture for brand-accent.test.mjs: a declared brand and accent on <html>, the boot script in <head>, and an inline script after it that writes down what the root carries at that moment, before <body> exists, which is before the first paint. -->
+<html lang="ar" dir="rtl" data-ins-primary="#0F766E" data-ins-accent="#2E7BF6">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Insiyab brand boot fixture</title>
+  <link rel="stylesheet" href="../../dist/insiyab.css">
+  <script src="../../dist/insiyab-boot.js"></script>
+  <script>
+    (function () {
+      var s = document.documentElement.style;
+      window.__atParse = {
+        body: !!document.body,
+        primary: s.getPropertyValue('--ins-primary'),
+        accent: s.getPropertyValue('--ins-accent-rgb'),
+        wash2: s.getPropertyValue('--ins-wash-2')
+      };
+    }());
+  </script>
+  <script src="../../dist/insiyab.js" defer></script>
+</head>
+<body>
+<main class="ins-container ins-stack" id="stage" style="padding-block: 2rem">
+  <button class="ins-btn ins-btn--primary" id="page-btn">الصفحة</button>
+  <span class="ins-pill ins-pill--brand" id="page-pill">الصفحة</span>
+  <div id="preview" style="padding: 1rem">
+    <button class="ins-btn ins-btn--primary" id="scope-btn">المعاينة</button>
+    <span class="ins-pill ins-pill--brand" id="scope-pill">المعاينة</span>
+  </div>
+</main>
+</body>
+</html>

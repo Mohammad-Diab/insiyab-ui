@@ -30,6 +30,41 @@ Insiyab.brand('#0F766E');   // يطبق
 Insiyab.brand();            // يعيد اللون الحالي
 </demo-code>
 
+<h2 id="accent">لون ثانٍ</h2>
+<p>
+  للهوية لون ثانٍ زخرفي، يظهر في الكرات خلف الصفحة وفي شبكة الخلفية وفي الغسلة الثانية، ولا يُقرأ فوقه نص، فيؤخذ كما هو
+  دون قياس. ضعه في <code>data-ins-accent</code> بجانب <code>data-ins-primary</code>، أو مرره في <code>accent</code>. ويبقى مع
+  تبديل الوضع، فيشتق السكربت ألوان الداكن من اللونين معًا. وإن لم تذكره كان نهاية تدرج اللون الأول كما كان.
+</p>
+<demo-code lang="html">
+<html lang="ar" dir="rtl" data-ins-primary="#0A7F5C" data-ins-accent="#2E7BF6">
+</demo-code>
+<demo-code lang="js">
+Insiyab.brand('#0A7F5C', { accent: '#2E7BF6' });
+Insiyab.brand(null);   // يعود إلى ألوان ملف الأنماط
+</demo-code>
+
+<h2 id="persist" data-level="advanced">قبل أن تظهر الصفحة</h2>
+<p>
+  إذا جاء اللون من الخادم بعد الدخول، فإنه يصل بعد أن ترسم الصفحة نفسها، فتظهر بلون المكتبة لحظة ثم تتبدل. مرر
+  <code>persist: true</code> فيحفظ السكربت اللونين، ويطبقهما <code>insiyab-boot.js</code> في الزيارة التالية قبل أن تظهر الصفحة، مقدَّمين
+  على <code>data-ins-primary</code>. ويتبع الحفظ كل استدعاء بعده حتى تمرر <code>persist: false</code> أو تستدعي <code>Insiyab.brand(null)</code>.
+</p>
+<demo-code lang="js">
+Insiyab.brand(clinic.primary, { accent: clinic.accent, persist: true });
+</demo-code>
+
+<h2 id="scope" data-level="advanced">لون لجزء من الصفحة</h2>
+<p>
+  لمعاينة لون قبل اعتماده، مرر العنصر في <code>scope</code>، فيأخذ العنصر وما فيه الألوان المشتقة، ولا يمس لون الصفحة. ويضع السكربت
+  عليه <code>ins-brand-scope</code>، فتُعاد فيه المتغيرات المبنية على لون الهوية، كظل الزر وحلقة التركيز وخلفية الشارة. ويُعاد اشتقاقه
+  مع تبديل الوضع.
+</p>
+<demo-code lang="js">
+Insiyab.brand('#B31F48', { accent: '#E07A1F', scope: '#preview' });
+Insiyab.brand(null, { scope: '#preview' });   // يزيله
+</demo-code>
+
 <h2 id="measured" data-level="advanced">لون النص فوق لون الهوية</h2>
 <p>
   تحسب <code>brand()</code> تباين اللون مع الأبيض ومع الأسود القريب، ثم تكتب أوضحهما في
