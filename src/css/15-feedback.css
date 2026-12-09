@@ -99,6 +99,9 @@
 :root[data-ins-theme="dark"] .ins-alert--info { --ins-alert-text: var(--ins-text-1); --ins-alert-on: var(--ins-on-primary); }
 
 /* --------------------------------------------------------------- toast */
+/* How long a toast stays before it leaves. Set it on the root for every toast, or pass `duration` to `Insiyab.toast()` for one. */
+:root { --ins-toast-hold: 5s; }
+
 /* A message about what just happened is not part of the page's structure, so it
    does not live in the layout. Centred on the inline axis rather than pinned to one
    side, because a centred strip reads the same in both directions.
@@ -152,13 +155,32 @@
      nothing and the message would be gone before it was read, while a hold encoded
      as delay survives exactly as written. The script only adds click-to-dismiss. */
   animation: ins-toast-in var(--ins-t-pop) var(--ins-ease),
-             ins-toast-out var(--ins-t-exit) var(--ins-ease) 5s forwards;
+             ins-toast-out var(--ins-t-exit) var(--ins-ease) var(--ins-toast-hold) forwards;
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .ins-toast { -webkit-backdrop-filter: var(--ins-blur); backdrop-filter: var(--ins-blur); }
 }
 .ins-toast-ico { flex: 0 0 auto; font-size: 1rem; color: var(--ins-alert-c); }
 .ins-toast-text { flex: 1 1 auto; min-width: 0; }
+/* Held while the pointer or the keyboard is on it, so a toast with a button in it cannot leave under the hand that is reaching for that button. */
+.ins-toast:not(.is-going):is(:hover, :focus-within) { animation-play-state: paused; }
+/* `duration: 0`: it stays until it is clicked or dismissed. */
+.ins-toast--sticky { animation: ins-toast-in var(--ins-t-pop) var(--ins-ease); }
+/* A toast's one action ("Undo", "View"): a small link-weight button in the tone's ink. */
+.ins-toast-action {
+  flex: 0 0 auto;
+  margin-inline-start: .25rem;
+  padding: .25rem .625rem;
+  min-block-size: var(--ins-tap);
+  border: 1px solid var(--ins-alert-bd);
+  border-radius: var(--ins-r-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ins-toast-action:hover { background: var(--ins-alert-bg); }
 /* Dismissed by hand: the same exit, now rather than at 5s. */
 .ins-toast.is-going { animation: ins-toast-out var(--ins-t-exit) var(--ins-ease) forwards; }
 @keyframes ins-toast-in { from { opacity: 0; transform: translateY(-12px) scale(.97); } }

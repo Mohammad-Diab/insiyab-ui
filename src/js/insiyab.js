@@ -897,12 +897,25 @@
     popShow(layer);
   }
 
+  var toastCount = 0;
+
+  /* toast(message, tone) gives back the element, as it always has. toast(message, { tone, duration, action, id }) gives back the toast's id, for toast.dismiss(id): `duration` in milliseconds (0 keeps it until it is dismissed), `action` a button in it ({ label, run }), and `id` one of your own, which replaces the toast that already has it instead of stacking a second one. An error is announced at once (`role="alert"`); the rest wait their turn. */
   function toast(message, tone) {
     if (!document.body) return null;
-    var kind = TONES[tone] || 'info';
+    var asked = !!tone && typeof tone === 'object';
+    var opts = asked ? tone : { tone: tone };
+    var kind = TONES[opts.tone] || 'info';
+    var id = opts.id != null && opts.id !== '' ? String(opts.id) : 'ins-toast-' + (++toastCount);
+    var before = document.getElementById(id);
+    if (before && !before.classList.contains('ins-toast')) before = null;
 
     var el = document.createElement('div');
     el.className = 'ins-toast ins-alert--' + kind;
+    el.id = id;
+    if (kind === 'bad') el.setAttribute('role', 'alert');
+    var hold = opts.duration;
+    if (hold === 0 || hold === Infinity) el.classList.add('ins-toast--sticky');
+    else if (typeof hold === 'number' && hold > 0) el.style.setProperty('--ins-toast-hold', Math.round(hold) + 'ms');
 
     var ico = document.createElement('span');
     ico.className = 'ins-toast-ico';
@@ -917,6 +930,15 @@
 
     el.appendChild(ico);
     el.appendChild(text);
+    var action = opts.action;
+    if (action && action.label) {
+      var act = document.createElement('button');
+      act.type = 'button';
+      act.className = 'ins-toast-action';
+      act.textContent = action.label;
+      act.addEventListener('click', function (e) { if (typeof action.run === 'function') action.run(e, id); });
+      el.appendChild(act);
+    }
     el.addEventListener('click', function () { el.classList.add('is-going'); });
     /* Two animations run on entry (in, then the delayed out), so wait for the one
        that actually ends with the toast gone. */
@@ -924,9 +946,30 @@
       if (e.animationName === 'ins-toast-out' && el.parentNode) el.parentNode.removeChild(el);
     });
 
-    toastLayer().appendChild(el);
-    return el;
+    var layer = toastLayer();
+    if (before && before.parentNode === layer) {
+      layer.insertBefore(el, before);
+      layer.removeChild(before);
+    } else {
+      if (before && before.parentNode) before.parentNode.removeChild(before);
+      layer.appendChild(el);
+    }
+    return asked ? id : el;
   }
+
+  /* Takes a toast away, as a click on it does: its id or the element; nothing, and every toast on the page goes. */
+  function toastDismiss(target) {
+    var list = target === undefined ? document.querySelectorAll('.ins-toast') : [typeof target === 'string' ? document.getElementById(target) : target];
+    var done = false;
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      if (!t || !t.classList || !t.classList.contains('ins-toast') || t.classList.contains('is-going')) continue;
+      t.classList.add('is-going');
+      done = true;
+    }
+    return done;
+  }
+  toast.dismiss = toastDismiss;
 
   /* --------------------------------------------------------------- dialog */
 

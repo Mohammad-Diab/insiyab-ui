@@ -57,6 +57,8 @@ Insiyab.brand('#B31F48', { scope: '#preview' })                 // لعنصر و
 Insiyab.sidebar('open' | 'collapsed' | 'toggle')
 
 Insiyab.toast('تم الحفظ', 'ok')        // 'ok' | 'bad' | 'warn' | 'info'
+Insiyab.toast('حُذف', { tone: 'ok', duration: 0, action: { label: 'تراجع', run }, id: 'del' }) // يعيد المعرّف
+Insiyab.toast.dismiss('del')
 Insiyab.dialog('#invite', 'open')      // 'open' | 'close' | بلا قيمة للتبديل
 Insiyab.confirm('حذف الملف؟', { title: 'تأكيد', confirm: 'حذف', cancel: 'تراجع', tone: 'danger' })
   .then((yes) => { /* true | false */ })

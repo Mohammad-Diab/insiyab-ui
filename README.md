@@ -530,6 +530,8 @@ Insiyab.theme(mode?)                  // 'dark' | 'light' | 'system'
 Insiyab.toggleTheme()
 Insiyab.brand(hex?, options?)         // derive and apply a brand color; options: accent, persist, scope; null resets
 Insiyab.toast(message, tone?)         // 'ok' | 'bad' | 'warn' | 'info'; gives back the element
+Insiyab.toast(message, options)       // { tone, duration (ms, 0 stays), action: { label, run }, id }; gives back the id
+Insiyab.toast.dismiss(id?)            // one toast by id or element; with nothing, all of them
 Insiyab.dialog(target, action?)       // 'open' | 'close' | omit to toggle — drawers too
 Insiyab.dismiss(target)               // close what `target` sits in, as data-ins-dismiss does
 Insiyab.tab(tab)                      // select a tab (element or selector)

@@ -32,6 +32,22 @@ button.addEventListener('click', async () => {
 });
 </demo-code>
 
+<h2 id="api-options" data-level="advanced">مدة وزر ومعرّف</h2>
+<p>
+  مرر كائنًا بدل النبرة فتعود إليك الدالة بمعرّف الرسالة: <code>duration</code> مدة بقائها بالمللي ثانية، و<code>0</code> يبقيها حتى تُغلق،
+  و<code>action</code> زر واحد فيها، و<code>id</code> معرّف من عندك تحل به رسالة جديدة محل القديمة التي تحمله. وتُعلن رسالة الخطأ
+  لقارئ الشاشة فورًا بـ <code>role="alert"</code>، وتتوقف الرسالة ما دام المؤشر أو التركيز عليها. أما <code>Insiyab.toast(text, tone)</code>
+  فيبقى كما كان، ويعيد العنصر.
+</p>
+<demo-code lang="js">
+const id = Insiyab.toast('جارٍ الحفظ…', { id: 'save', duration: 0 });
+await save();
+Insiyab.toast('حُفظ', { id: 'save', tone: 'ok' });            // تحل محل السابقة
+Insiyab.toast('حُذف الموعد', { action: { label: 'تراجع', run: undo } });
+Insiyab.toast.dismiss(id);                                       // أو بلا معرّف لإغلاق الكل
+</demo-code>
+<p>والمدة الافتراضية خمس ثوانٍ في <code>--ins-toast-hold</code>، فغيرها على <code>:root</code> إن شئت.</p>
+
 <h2 id="options">الخيارات</h2>
 <p>كل ما في الرسالة العابرة من كلاسات وسمات، في صندوق يفتح بالنقر.</p>
 <demo-options></demo-options>
