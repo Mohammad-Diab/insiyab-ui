@@ -1,6 +1,7 @@
 import {
   Children,
   cloneElement,
+  createElement,
   isValidElement,
   useCallback,
   useEffect,
@@ -158,4 +159,9 @@ export function childrenWithClass(children: ReactNode, className: string): React
 export type Space = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 12;
 export function gap(n: Space | undefined): string | undefined {
   return n === undefined ? undefined : 'ins-gap-' + n;
+}
+
+/* The new-item dot the core appends for `data-ins-dot`, drawn by React so the core finds it already there. */
+export function newDot(on: boolean | undefined): ReactElement | null {
+  return on ? createElement('span', { className: 'ins-dot', 'aria-hidden': 'true' }) : null;
 }

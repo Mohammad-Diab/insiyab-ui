@@ -15,6 +15,7 @@ import {
   type ReactElement,
   type ReactNode,
   type RefObject,
+  type SelectHTMLAttributes,
   type TimeHTMLAttributes
 } from 'react';
 import { core, type PaletteItemSpec, type PhoneValue } from './core.js';
@@ -690,6 +691,91 @@ export const BirthDateField = forwardRef<HTMLInputElement, BirthDateFieldProps>(
   return (
     <div className={className} style={style}>
       <input ref={input} className={inputClassName} defaultValue={value ?? defaultValue} {...rest} {...f} type={owned('type', 'date')} />
+    </div>
+  );
+});
+
+/* ----------------------------------------------------------- searchable pick */
+
+export interface PickOption {
+  value: string;
+  label: string;
+  /** More words it is found by: its name in another language. */
+  keywords?: string;
+  disabled?: boolean;
+}
+export interface PickGroup {
+  /** The group's heading. */
+  group: string;
+  options: PickOption[];
+}
+export interface PickSelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size' | 'multiple'>, Outer {
+  /** The choices, plain or in groups. `<option>`s and `<optgroup>`s as children work too. */
+  options?: Array<PickOption | PickGroup>;
+  /** The empty first option: the button's words before a choice. It is not offered in the list. */
+  placeholder?: string;
+  /** A choice, as `onChange` hears it too. */
+  onValueChange?: (value: string) => void;
+  /** The list opens in a dialog on every screen, not only on a phone. */
+  dialog?: boolean;
+  /** The search field's placeholder; «ابحث» by default. */
+  searchPlaceholder?: string;
+  /** Shown when nothing matches; «لا نتائج» by default. */
+  emptyText?: string;
+  size?: 'sm' | 'lg';
+  invalid?: boolean;
+}
+/* The pick plugin's searchable list over a native select, which keeps the form's value. The plugin builds its button beside the select, inside this component's box. */
+export const PickSelect = forwardRef<HTMLSelectElement, PickSelectProps>(function PickSelect(
+  { options, placeholder, onValueChange, dialog, searchPlaceholder, emptyText, size, invalid, onChange, className, style, inputClassName, children, ...rest },
+  ref
+) {
+  const f = useFieldControl({ ...rest, invalid });
+  const sel = useRef<HTMLSelectElement>(null);
+  useImperativeHandle(ref, () => sel.current!, []);
+  const [built, setBuilt] = useState(false);
+  useEnhance(sel, { 'data-ins-pick': dialog ? 'dialog' : '' }, { onReady: (node) => setBuilt(node.classList.contains('ins-pick-native')) });
+  /* The plugin reads the select again when the core scans a built one: after a value React set, and after a choice React may have put back. */
+  const reread = () => {
+    if (sel.current?.classList.contains('ins-pick-native')) core()?.init(sel.current);
+  };
+  const controlled = rest.value;
+  useIsoLayoutEffect(reread, [controlled, built]);
+  useInsEvent<{ el: Element; value: string }>('ins:pick', reread, (d) => d.el === sel.current);
+  const opt = (o: PickOption) => (
+    <option key={o.value} value={o.value} data-ins-keywords={o.keywords} disabled={o.disabled}>
+      {o.label}
+    </option>
+  );
+  return (
+    <div className={className} style={style}>
+      <select
+        ref={sel}
+        className={cx('ins-select', size && 'ins-select--' + size, built && 'ins-pick-native', inputClassName)}
+        data-ins-pick-search={searchPlaceholder}
+        data-ins-pick-empty={emptyText}
+        {...rest}
+        {...f}
+        tabIndex={built ? -1 : rest.tabIndex}
+        aria-hidden={built || rest['aria-hidden']}
+        onChange={(e) => {
+          onChange?.(e);
+          onValueChange?.(e.target.value);
+        }}
+      >
+        {placeholder != null && <option value="">{placeholder}</option>}
+        {options
+          ? options.map((o) =>
+              'group' in o ? (
+                <optgroup key={'g:' + o.group} label={o.group}>
+                  {o.options.map(opt)}
+                </optgroup>
+              ) : (
+                opt(o)
+              )
+            )
+          : children}
+      </select>
     </div>
   );
 });

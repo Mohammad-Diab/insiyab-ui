@@ -7,7 +7,7 @@ import {
   Button, Carousel, Check, ColorField, Combo, CommandPalette, DateField, Dialog, Field, FileField, Form, Menu, MenuCheckbox, MenuItem,
   Navbar, NavbarLink, Otp, Pagination, PhoneField, RelativeTime, Seg, Shell, Sidebar, SidebarBrand, SidebarGroup, SidebarLink, Tab, TabList,
   TabPanel, Tabs, ThemeToggle, Timeline, TimelineItem, Toc, ToggleButton, Topbar, TopbarTitle, Tree, Wizard, WizardPanel, Input, useTheme,
-  SidebarToggle
+  SidebarToggle, Meter, ProgressIcon, Ring, BottomNav, BottomNavItem, NumList, PickSelect
 } from '../src/index.js';
 
 const cities = [
@@ -36,6 +36,14 @@ export function App() {
   const [treeLog, setTreeLog] = useState('');
   const [current, setCurrent] = useState('home');
   const [theme] = useTheme();
+  const [busy, setBusy] = useState(true);
+  const [presses, setPresses] = useState(0);
+  const [dot, setDot] = useState(true);
+  const [item, setItem] = useState(1);
+  const [folded, setFolded] = useState(false);
+  const [section, setSection] = useState('home');
+  const [again, setAgain] = useState('');
+  const [kind, setKind] = useState('b');
 
   return (
     <Shell
@@ -157,6 +165,61 @@ export function App() {
 
       <Pagination id="pages" page={page} count={5} onPageChange={setPage} label="صفحات" />
       <output id="o-page">{page}</output>
+      <Button id="busy" variant="primary" busy={busy} onClick={() => setPresses((n) => n + 1)}>حفظ</Button>
+      <output id="o-presses">{presses}</output>
+      <Button id="busy-off" onClick={() => setBusy(false)}>انتهى</Button>
+      <Button id="dotted" variant="secondary" dot={dot}>الرسائل</Button>
+      <Button id="dot-off" onClick={() => setDot(false)}>قُرئت</Button>
+      <Meter id="meter" label="المساحة" max={10} parts={[{ value: 3, label: 'أ', figure: '3', tone: 'ok' }, { value: 2, label: 'ب', figure: '2' }]} />
+      <ProgressIcon id="picon" busy value={40} label="تنزيل">
+        <svg className="ico" viewBox="0 0 24 24" />
+      </ProgressIcon>
+      <Ring id="ring" value={30} label="التقدم" />
+      <NumList
+        id="nl"
+        label="البنود"
+        title="البنود"
+        foldable
+        foldLabel="قائمة البنود"
+        folded={folded}
+        onFoldedChange={setFolded}
+        value={item}
+        onValueChange={setItem}
+        items={[
+          { label: 'الأول', state: 'done', ariaLabel: 'البند 1، تم' },
+          { label: 'الثاني', ariaLabel: 'البند 2' },
+          { label: 'الثالث', flag: true, ariaLabel: 'البند 3، عليه علامة' }
+        ]}
+      />
+      <output id="o-item">{item}</output>
+      <output id="o-fold">{String(folded)}</output>
+      <Button id="item-first" onClick={() => setItem(0)}>الأول</Button>
+
+      <BottomNav id="bn" label="الأقسام" value={section} onValueChange={setSection} onReselect={(v) => setAgain(v)} style={{ position: 'static' }}>
+        <BottomNavItem id="bn-home" value="home" icon={<span>⌂</span>} label="الرئيسية" />
+        <BottomNavItem id="bn-inbox" value="inbox" icon={<span>✉</span>} label="الوارد" badge="3" />
+        <BottomNavItem id="bn-me" value="me" icon={<span>☺</span>} label="الحساب" dot />
+      </BottomNav>
+      <output id="o-section">{section}</output>
+      <output id="o-again">{again}</output>
+      <Button id="section-me" onClick={() => setSection('me')}>الحساب</Button>
+
+      <Field label="الصنف" controlId="kind">
+        <PickSelect
+          name="kind"
+          value={kind}
+          onValueChange={setKind}
+          placeholder="اختر صنفًا"
+          searchPlaceholder="ابحث عن صنف"
+          options={[
+            { value: 'a', label: 'تفاح' },
+            { group: 'خضار', options: [{ value: 'b', label: 'جزر' }, { value: 'c', label: 'بندورة', keywords: 'طماطم tomato' }] },
+            { group: 'حبوب', options: [{ value: 'd', label: 'عدس' }] }
+          ]}
+        />
+      </Field>
+      <output id="o-kind">{kind}</output>
+      <Button id="kind-set" onClick={() => setKind('d')}>عدس</Button>
 
       <Timeline>
         <TimelineItem title="حدث" time={<RelativeTime id="rel" dateTime="2020-01-02T10:00">٢ يناير</RelativeTime>} />

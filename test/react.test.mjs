@@ -103,9 +103,42 @@ ok('hydration: the tree, the carousel and the palette are built', built.tree ===
 ok('hydration: the timeline plugin writes the relative time', built.time && built.time !== '٢ يناير', built.time);
 ok('hydration: the theme toggle says which theme is showing', built.toggle === 'false' || built.toggle === 'true', built.toggle);
 
+const parts1 = await E(`(() => {
+  const busy = document.getElementById('busy'), icon = document.getElementById('picon');
+  return {
+    busy: busy.getAttribute('aria-busy') === 'true' && busy.getAttribute('aria-disabled') === 'true' && !!busy.querySelector(':scope > .ins-btn-spin'),
+    dot: document.querySelectorAll('#dotted > .ins-dot').length,
+    meter: document.querySelectorAll('#meter > .ins-meter-bar > .ins-meter-piece').length,
+    icon: icon.getAttribute('role') + '/' + icon.style.getPropertyValue('--ins-value').trim(),
+    ring: document.getElementById('ring').style.getPropertyValue('--ins-value').trim()
+  };
+})()`);
+ok('hydration: a busy button is made busy once mounted, by the core', parts1.busy, JSON.stringify(parts1));
+ok('hydration: the dot is the one React drew, the core adds none', parts1.dot === 1, JSON.stringify(parts1));
+ok('hydration: the meter\'s bar is drawn by the core in the box React leaves it', parts1.meter === 3, JSON.stringify(parts1));
+ok('hydration: the progress icon and the ring keep their value', parts1.icon === 'progressbar/40' && parts1.ring === '30', JSON.stringify(parts1));
+
+const parts2 = await E(`(() => {
+  const kind = document.getElementById('kind');
+  return {
+    item: document.querySelector('#nl [aria-current=step]')?.getAttribute('aria-label'),
+    tabs: [...document.querySelectorAll('#nl .ins-numlist-item')].map((b) => b.tabIndex).join(','),
+    fold: document.querySelector('#nl .ins-numlist-fold').getAttribute('aria-expanded'),
+    section: document.querySelector('#bn [aria-current=page]')?.id,
+    navH: getComputedStyle(document.documentElement).getPropertyValue('--ins-bottomnav-h').trim(),
+    dot: document.querySelectorAll('#bn-me > .ins-dot').length,
+    pick: kind.classList.contains('ins-pick-native') && kind.tabIndex === -1 && kind.getAttribute('aria-hidden') === 'true',
+    pickText: kind.nextElementSibling?.querySelector('.ins-pick-text')?.textContent
+  };
+})()`);
+ok('hydration: the numbered list as React drew it, one Tab stop on the current item', parts2.item === 'البند 2' && parts2.tabs === '-1,0,-1' && parts2.fold === 'true', JSON.stringify(parts2));
+ok('hydration: the bottom nav, its current item, and its height for a floating button', parts2.section === 'bn-home' && parts2.navH !== '0px' && parts2.dot === 1, JSON.stringify(parts2));
+ok('hydration: the pick is built after mount and shows React\'s value', parts2.pick && parts2.pickText === 'جزر', JSON.stringify(parts2));
+
 // ------------------------------------------------------------------ behaviour
 const out = (id) => E(`document.getElementById('${id}').textContent`);
 const click = async (sel) => { await b.click(sel); await b.sleep(120); };
+const attr = (sel, a) => E(`document.querySelector(${JSON.stringify(sel)})?.getAttribute(${JSON.stringify(a)}) ?? null`);
 
 await click('[role=tab]:nth-child(2)');
 ok('tabs: a click switches the panel and React follows', (await out('o-tab')) === 'b' && (await E(`document.querySelector('[role=tabpanel].is-active').textContent`)) === 'لوحة ب');
@@ -203,6 +236,50 @@ await click('#toggle-show');
 await b.sleep(300);
 ok('remount: they come back built', (await E(`document.querySelectorAll('input[type=hidden][name=mobile]').length === 1 && !!document.querySelector('#phone2').closest('.ins-input-group').querySelector('.ins-phone-cc')`)));
 
+await click('#busy');
+ok('busy: a press on a busy button is dropped by the core', (await out('o-presses')) === '0', await out('o-presses'));
+await click('#busy-off');
+ok('busy: done, the spinner and aria-disabled go', await E(`(() => { const b = document.getElementById('busy'); return !b.hasAttribute('aria-busy') && !b.hasAttribute('aria-disabled') && !b.querySelector('.ins-btn-spin'); })()`));
+await click('#busy');
+ok('busy: and it takes a press again', (await out('o-presses')) === '1', await out('o-presses'));
+await click('#dot-off');
+ok('dot: taken off with its attribute', await E(`!document.querySelector('#dotted .ins-dot') && !document.getElementById('dotted').hasAttribute('data-ins-dot')`));
+
+await click('#nl li:nth-child(3) .ins-numlist-item');
+ok('NumList: a press makes an item current, React follows', (await out('o-item')) === '2' && (await attr('#nl li:nth-child(3) .ins-numlist-item', 'aria-current')) === 'step' &&
+  (await attr('#nl li:nth-child(2) .ins-numlist-item', 'aria-current')) === null, await out('o-item'));
+await click('#item-first');
+ok('NumList: a value set from React moves the current item and the Tab stop', (await attr('#nl li:nth-child(1) .ins-numlist-item', 'aria-current')) === 'step' &&
+  (await E(`document.querySelector('#nl li:nth-child(1) .ins-numlist-item').tabIndex`)) === 0 && (await attr('#nl li:nth-child(3) .ins-numlist-item', 'aria-current')) === null);
+await E(`document.querySelector('#nl [aria-current=step]').focus(); 0`);
+await b.key('ArrowDown');
+await b.key('Enter');
+await b.sleep(150);
+ok('NumList: the arrows move along it and Enter picks', (await out('o-item')) === '1', await out('o-item'));
+await click('#nl .ins-numlist-fold');
+ok('NumList: the fold button folds it, React follows', (await out('o-fold')) === 'true' && (await E(`document.getElementById('nl').classList.contains('is-folded')`)) && (await attr('#nl .ins-numlist-fold', 'aria-expanded')) === 'false');
+await click('#nl .ins-numlist-fold');
+ok('NumList: and unfolds it', (await out('o-fold')) === 'false' && (await E(`!document.getElementById('nl').classList.contains('is-folded')`)));
+
+await click('#bn-inbox');
+ok('BottomNav: a press moves the current item, React follows', (await out('o-section')) === 'inbox' && (await attr('#bn-inbox', 'aria-current')) === 'page' && (await attr('#bn-home', 'aria-current')) === null);
+await E(`window.__flew = 0; new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.classList && n.classList.contains('ins-bottomnav-flight')) window.__flew++; }))).observe(document.getElementById('bn'), { childList: true }); 0`);
+await click('#section-me');
+await b.sleep(300);
+ok('BottomNav: a value set from React moves it, the pill flying there', (await attr('#bn-me', 'aria-current')) === 'page' && (await attr('#bn-inbox', 'aria-current')) === null && (await E(`window.__flew`)) > 0, await E(`window.__flew`));
+await click('#bn-me');
+ok('BottomNav: a press on the current item is a reselect, not a change', (await out('o-again')) === 'me' && (await out('o-section')) === 'me');
+
+await click('#kind-set');
+ok('PickSelect: a value set from React is what the pick shows', (await E(`document.getElementById('kind').value`)) === 'd' && (await E(`document.querySelector('#kind + .ins-pick .ins-pick-text').textContent`)) === 'عدس');
+await click('#kind + .ins-pick');
+ok('PickSelect: the trigger opens the list on its search', await E(`!!document.activeElement && document.activeElement.classList.contains('ins-pick-find') && document.activeElement.placeholder === 'ابحث عن صنف'`));
+await b.type('طماطم');
+await b.sleep(150);
+await b.key('Enter');
+await b.sleep(200);
+ok('PickSelect: a choice found by its keywords reaches onValueChange', (await out('o-kind')) === 'c' && (await E(`document.querySelector('#kind + .ins-pick .ins-pick-text').textContent`)) === 'بندورة', await out('o-kind'));
+
 ok('behaviour: no console errors, warnings or exceptions', b.logs.length === 0, b.logs.join(' | '));
 b.logs.length = 0;
 
@@ -214,7 +291,6 @@ const mount = async (name) => {
 };
 const unmountAll = () => E(`__react.unmount(); document.getElementById('stage').innerHTML = ''; 0`);
 const txt = (id) => E(`document.getElementById('${id}').textContent`);
-const attr = (sel, a) => E(`document.querySelector(${JSON.stringify(sel)})?.getAttribute(${JSON.stringify(a)}) ?? null`);
 
 // links through a router
 await mount('router');
@@ -490,6 +566,56 @@ ok('MonthCalendar: a view set from React is drawn, in the work hours', (await at
   (await E(`document.querySelectorAll('#mc .ins-month-hour').length`)) === 9);
 await click('#mc [data-ins-month-view=day]');
 ok('MonthCalendar: the header\'s view switch reaches onViewChange', (await txt('mc-view')) === 'day' && (await attr('#mc', 'data-ins-view')) === 'day');
+await unmountAll();
+
+// the meter, the progress icon, a field's warning, the picture viewer
+await mount('parts');
+const pieces = () => E(`[...document.querySelectorAll('#fm > .ins-meter-bar > .ins-meter-piece')].map((p) => (p.className.match(/ins-meter-part--\\w+|ins-meter-piece--rest/) || ['plain'])[0] + ':' + p.style.getPropertyValue('--ins-meter-share')).join(',')`);
+ok('Meter: the core draws the bar from React\'s parts', (await pieces()) === 'ins-meter-part--ok:2,plain:1', await pieces());
+await click('#fm-add');
+ok('Meter: a part React adds is drawn', (await pieces()) === 'ins-meter-part--ok:2,plain:1,ins-meter-part--warn:3', await pieces());
+await click('#fm-hide');
+ok('Meter: a hidden part leaves the bar and the legend', (await pieces()) === 'plain:1,ins-meter-part--warn:3' && (await E(`document.querySelectorAll('#fm li[hidden]').length`)) === 1, await pieces());
+await click('#fm-max');
+ok('Meter: a max leaves the end of the bar empty', (await pieces()) === 'plain:1,ins-meter-part--warn:3,ins-meter-piece--rest:6', await pieces());
+const icon = () => E(`(() => { const i = document.getElementById('fp'); return [i.getAttribute('role'), i.getAttribute('aria-busy'), i.getAttribute('aria-valuenow'), i.style.getPropertyValue('--ins-value').trim()].join('|'); })()`);
+ok('ProgressIcon: busy, read as a progress bar, filled to its value', (await icon()) === 'progressbar|true|40|40', await icon());
+await click('#fp-80');
+ok('ProgressIcon: a new value moves the ring', (await icon()) === 'progressbar|true|80|80', await icon());
+await click('#fp-unknown');
+ok('ProgressIcon: no value, the short arc', (await icon()) === 'progressbar|true||', await icon());
+await click('#fp-done');
+ok('ProgressIcon: done, a plain icon again', (await icon()) === '|||', await icon());
+ok('Field: a warning describes the control without marking it invalid', (await attr('#fw-name', 'aria-describedby')) === 'fw-name-warn' && (await attr('#fw-name', 'aria-invalid')) === null &&
+  (await E(`document.querySelector('#fw .ins-warning').textContent`)) === 'يشبه اسمًا موجودًا.');
+await click('#fw-err');
+ok('Field: an error takes the warning\'s place', (await attr('#fw-name', 'aria-describedby')) === 'fw-name-error' && (await attr('#fw-name', 'aria-invalid')) === 'true' && (await E(`!document.querySelector('#fw .ins-warning')`)));
+await click('#pic');
+await b.sleep(200);
+ok('picture: a Button with `picture` opens the viewer, titled', await E(`(() => { const d = document.querySelector('dialog.ins-picture'); return !!d && d.open && d.querySelector('.ins-dialog-title').textContent === 'صورة تجريبية'; })()`));
+await click('dialog.ins-picture .ins-close');
+await b.sleep(600);
+ok('picture: it closes and leaves nothing behind', await E(`!document.querySelector('dialog.ins-picture')`));
+await click('#pic-fn');
+await b.sleep(200);
+ok('viewPicture: opens the viewer from code', await E(`document.querySelector('dialog.ins-picture')?.open === true && document.querySelector('dialog.ins-picture .ins-dialog-title').textContent === 'من الدالة'`));
+await click('dialog.ins-picture .ins-close');
+await b.sleep(600);
+await unmountAll();
+
+// values the page keeps
+await mount('picks');
+await click('#pk + .ins-pick');
+await click('.ins-pick-list .ins-pick-opt:nth-child(2)');
+await b.sleep(150);
+ok('PickSelect: a choice the page keeps out is reported, then put back', (await txt('pk-log')) === 'p:b;' && (await E(`document.getElementById('pk').value`)) === 'a' &&
+  (await E(`document.querySelector('#pk + .ins-pick .ins-pick-text').textContent`)) === 'تفاح', await txt('pk-log'));
+await click('#nk li:nth-child(2) .ins-numlist-item');
+ok('NumList: a controlled value the page kept is put back', (await txt('pk-log')).endsWith('n:1;') && (await attr('#nk li:nth-child(1) .ins-numlist-item', 'aria-current')) === 'step' &&
+  (await attr('#nk li:nth-child(2) .ins-numlist-item', 'aria-current')) === null, await txt('pk-log'));
+await click('#bk-b');
+await b.sleep(300);
+ok('BottomNav: a controlled value the page kept is put back', (await txt('pk-log')).endsWith('b:b;') && (await attr('#bk-a', 'aria-current')) === 'page' && (await attr('#bk-b', 'aria-current')) === null, await txt('pk-log'));
 await unmountAll();
 
 ok('adoption layer: no console errors, warnings or exceptions', b.logs.length === 0, b.logs.join(' | '));

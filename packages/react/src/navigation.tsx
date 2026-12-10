@@ -12,6 +12,7 @@ import {
   useState,
   type AnchorHTMLAttributes,
   type ButtonHTMLAttributes,
+  type CSSProperties,
   type DetailsHTMLAttributes,
   type ElementType,
   type HTMLAttributes,
@@ -21,7 +22,7 @@ import {
 import { core } from './core.js';
 import { Form, type FormProps } from './forms.js';
 import { drawLink, useInsiyab, useStrings, type LinkAs } from './provider.js';
-import { cx, useInsEvent, useInsId, useIsoLayoutEffect } from './util.js';
+import { cx, newDot, useInsEvent, useInsId, useIsoLayoutEffect } from './util.js';
 
 /* ------------------------------------------------------------- page head */
 
@@ -83,6 +84,160 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(function Brea
           </li>
         ))}
       </ol>
+    </nav>
+  );
+});
+
+/* ---------------------------------------------------------- numbered list */
+
+export interface NumListItem {
+  /** The line beside the number in the side list; a strip shows numbers only. */
+  label?: ReactNode;
+  /** The number shown; its place from 1 by default. */
+  num?: ReactNode;
+  /** `done` in the brand's tone; `right` and `wrong` once judged. */
+  state?: 'done' | 'right' | 'wrong';
+  /** A small flag on the number: an item to come back to. */
+  flag?: boolean;
+  /** Its name with its state, for a screen reader: «البند 3، تم». */
+  ariaLabel?: string;
+  /** A link to its own page; a button otherwise. */
+  href?: string;
+  disabled?: boolean;
+  /** Stable across renders; its place by default. */
+  key?: string | number;
+}
+
+export interface NumListProps extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'defaultValue' | 'onChange'> {
+  items: NumListItem[];
+  /** The list's name for a screen reader. */
+  label: string;
+  /** `list`: a side list with a head and a foot. `strip`: numbers in a row that scrolls. `wrap`: the strip on as many lines as it takes. */
+  shape?: 'list' | 'strip' | 'wrap';
+  /** The current item's place, from 0 (`aria-current="step"`). */
+  value?: number;
+  defaultValue?: number;
+  onValueChange?: (index: number) => void;
+  /** In the side list's head. */
+  title?: ReactNode;
+  /** A button in the head that folds the side list to itself. */
+  foldable?: boolean;
+  /** The fold button's fixed name; `label` by default. */
+  foldLabel?: string;
+  folded?: boolean;
+  defaultFolded?: boolean;
+  onFoldedChange?: (folded: boolean) => void;
+  /** Under the side list: how many are done. */
+  foot?: ReactNode;
+  /** The side list's height before it scrolls: `320` (pixels) or `20rem`; 24rem by default. */
+  height?: number | string;
+  /** The link component for items with `href`, given `href` and `to`: a router's `Link`. */
+  as?: ElementType;
+}
+
+/* Numbered items with one Tab stop and the arrow keys, the core's. The current item is React's: a press the core makes current is reported, and put back if a controlled value stays. */
+export const NumList = forwardRef<HTMLElement, NumListProps>(function NumList(
+  { items, label, shape = 'list', value, defaultValue, onValueChange, title, foldable, foldLabel, folded, defaultFolded, onFoldedChange, foot, height, as, className, style, ...rest },
+  ref
+) {
+  const settings = useInsiyab();
+  const el = useRef<HTMLElement>(null);
+  useImperativeHandle(ref, () => el.current!, []);
+  const itemsId = useInsId() + '-items';
+  const [own, setOwn] = useState(defaultValue);
+  const current = value ?? own;
+  const [ownFolded, setOwnFolded] = useState(!!defaultFolded);
+  const list = shape === 'list';
+  const isFolded = list && (folded ?? ownFolded);
+  const [, force] = useState(0);
+  const applied = useRef<number | undefined>(undefined);
+
+  useInsEvent<{ el: Element; index: number }>(
+    'ins:numlist',
+    (d) => {
+      if (d.index === current) return;
+      if (value === undefined) setOwn(d.index);
+      else force((n) => n + 1);
+      onValueChange?.(d.index);
+    },
+    (d) => d.el.closest('.ins-numlist') === el.current
+  );
+  useInsEvent<{ el: Element; open: boolean }>(
+    'ins:numlist-fold',
+    (d) => {
+      if (folded === undefined) setOwnFolded(!d.open);
+      else force((n) => n + 1);
+      onFoldedChange?.(!d.open);
+    },
+    (d) => d.el === el.current
+  );
+  /* What React says is what the list shows: the fold, and the current item through the core, which keeps it in view. */
+  useIsoLayoutEffect(() => {
+    const nav = el.current;
+    if (!nav) return;
+    if (nav.classList.contains('is-folded') !== isFolded) nav.classList.toggle('is-folded', isFolded);
+    const fold = nav.querySelector('.ins-numlist-fold');
+    if (fold && fold.getAttribute('aria-expanded') !== String(!isFolded)) fold.setAttribute('aria-expanded', String(!isFolded));
+    const api = core();
+    if (current === undefined || !api?.numlist) return;
+    if (applied.current !== current || api.numlist(nav) !== current) {
+      applied.current = current;
+      api.numlist(nav, current);
+    }
+  });
+
+  const roving = current !== undefined && current >= 0 && current < items.length ? current : 0;
+  const css = height === undefined ? style : ({ '--ins-height': typeof height === 'number' ? height + 'px' : height, ...style } as CSSProperties);
+  return (
+    <nav
+      ref={el}
+      className={cx('ins-numlist', !list && 'ins-numlist--strip', shape === 'wrap' && 'ins-numlist--wrap', isFolded && 'is-folded', className)}
+      aria-label={label}
+      style={css}
+      {...rest}
+    >
+      {list && (title != null || foldable) && (
+        <div className="ins-numlist-head">
+          {title != null && <span className="ins-numlist-title">{title}</span>}
+          {foldable && (
+            <button
+              type="button"
+              className="ins-btn ins-btn--ghost ins-btn--icon ins-btn--sm ins-numlist-fold"
+              aria-expanded={!isFolded}
+              aria-controls={itemsId}
+              aria-label={foldLabel ?? label}
+            >
+              <span className="ins-numlist-fold-ico" />
+            </button>
+          )}
+        </div>
+      )}
+      <ol className="ins-numlist-items" id={itemsId}>
+        {items.map((it, i) => {
+          const props = {
+            className: cx('ins-numlist-item', it.state && 'ins-numlist-item--' + it.state, it.flag && 'ins-numlist-item--flag'),
+            'aria-current': i === current ? ('step' as const) : undefined,
+            'aria-label': it.ariaLabel,
+            tabIndex: i === roving ? 0 : -1,
+            children: (
+              <>
+                <span className="ins-numlist-num">{it.num ?? i + 1}</span>
+                {list && it.label != null && <span className="ins-numlist-text">{it.label}</span>}
+              </>
+            )
+          };
+          return (
+            <li key={it.key ?? i}>
+              {it.href != null ? (
+                drawLink(settings, as, { ...props, href: it.href, ...(as ? { to: it.href } : null), 'aria-disabled': it.disabled || undefined })
+              ) : (
+                <button type="button" disabled={it.disabled} {...props} />
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      {list && foot != null && <div className="ins-numlist-foot">{foot}</div>}
     </nav>
   );
 });
@@ -177,8 +332,10 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(function TabList
    core's scan may already have written that pointer into the server's HTML. */
 export interface TabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'value' | 'id'> {
   value: string;
+  /** The new-item dot on the top end corner. Say "new" in its name too: the dot is silent. */
+  dot?: boolean;
 }
-export const Tab = forwardRef<HTMLButtonElement, TabProps>(function Tab({ value, className, ...rest }, ref) {
+export const Tab = forwardRef<HTMLButtonElement, TabProps>(function Tab({ value, dot, className, children, ...rest }, ref) {
   const ctx = useContext(TabsContext);
   const { seg } = useContext(TabListContext);
   if (!ctx) throw new Error('<Tab> belongs inside <Tabs>.');
@@ -195,8 +352,12 @@ export const Tab = forwardRef<HTMLButtonElement, TabProps>(function Tab({ value,
       aria-controls={panelId(ctx.base, value)}
       aria-selected={on}
       tabIndex={on ? 0 : -1}
+      data-ins-dot={dot ? '' : undefined}
       {...rest}
-    />
+    >
+      {children}
+      {newDot(dot)}
+    </button>
   );
 });
 
@@ -366,10 +527,26 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(function Navbar(
 export interface NavbarLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement>, LinkAs {
   /** This page: `aria-current="page"`. A router's `NavLink` as `as` sets it itself. */
   current?: boolean;
+  /** The new-item dot on the top end corner. Say "new" in its name too: the dot is silent. */
+  dot?: boolean;
 }
-export const NavbarLink = forwardRef<HTMLAnchorElement, NavbarLinkProps>(function NavbarLink({ current, as, className, ...rest }, ref) {
+export const NavbarLink = forwardRef<HTMLAnchorElement, NavbarLinkProps>(function NavbarLink({ current, dot, as, className, children, ...rest }, ref) {
   const settings = useInsiyab();
-  return drawLink(settings, as, { ref, className: cx('ins-navbar-link', className), 'aria-current': current ? 'page' : undefined, ...rest });
+  return drawLink(settings, as, {
+    ref,
+    className: cx('ins-navbar-link', className),
+    'aria-current': current ? 'page' : undefined,
+    'data-ins-dot': dot ? '' : undefined,
+    ...rest,
+    children: dot ? (
+      <>
+        {children}
+        {newDot(true)}
+      </>
+    ) : (
+      children
+    )
+  });
 });
 
 /* ------------------------------------------------------------- accordion */

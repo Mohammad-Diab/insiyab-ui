@@ -1,8 +1,8 @@
 'use client';
-import { forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
-import type { Tone } from './core.js';
+import { forwardRef, useImperativeHandle, useRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
+import { core, type Tone } from './core.js';
 import { drawLink, useInsiyab, useStrings, type LinkAs } from './provider.js';
-import { cx } from './util.js';
+import { cx, newDot, useIsoLayoutEffect } from './util.js';
 
 /* The attributes the core already listens for, as props. They render exactly the
    attribute the plain-HTML docs show, so the behaviour is the core's own. */
@@ -84,32 +84,69 @@ export interface ButtonProps extends ButtonLook, ActionProps, LinkAs, ButtonHTML
   rel?: string;
   /** A spinner in front, and the button disabled until it is done. */
   loading?: boolean;
+  /** Busy, the core's way: the leading icon (or the words) turns into a spinner, the size holds, `aria-disabled` is set and presses are dropped. Set once mounted. */
+  busy?: boolean;
+  /** A busy button that still takes a press: a Stop button. */
+  busyPress?: boolean;
+  /** A round button floating at the screen's foot, above a bottom nav. Give it an `aria-label` when it has no words. */
+  fab?: boolean;
+  /** With `fab`: a pill with the icon and words. */
+  extended?: boolean;
+  /** The new-item dot on the top end corner. Say "new" in the button's name too: the dot is silent. */
+  dot?: boolean;
+  /** Opens this picture in the picture plugin's viewer. `true` on a link takes its `href`. */
+  picture?: string | true;
+  /** The viewer's title; a thumbnail `img`'s `alt` inside the button otherwise. */
+  pictureTitle?: string;
+  /** The viewer fills the window. */
+  pictureFill?: boolean;
 }
 
 export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(function Button(props, ref) {
   const [action, own] = splitAction(props);
-  const { variant, size, iconOnly, full, lift, loading, href, as, className, children, disabled, ...rest } = own;
+  const { variant, size, iconOnly, full, lift, fab, extended, loading, busy, busyPress, dot, picture, pictureTitle, pictureFill, href, as, className, children, disabled, ...rest } = own;
   const settings = useInsiyab();
-  const cls = buttonClass({ variant, size, iconOnly, full, lift }, className);
+  const el = useRef<HTMLElement>(null);
+  useImperativeHandle(ref, () => el.current as HTMLButtonElement | HTMLAnchorElement, []);
+  /* Busy is set once mounted, so the spinner the core adds is never in the server's HTML. */
+  useIsoLayoutEffect(() => {
+    const node = el.current;
+    if (!node || (busy === undefined && !node.hasAttribute('aria-busy'))) return;
+    const api = core();
+    if (api?.busy) api.busy(node, !!busy);
+    else if (busy) node.setAttribute('aria-busy', 'true');
+    else node.removeAttribute('aria-busy');
+  }, [busy]);
+  const cls = buttonClass({ variant, size, iconOnly, full, lift }, fab && 'ins-btn--fab', fab && extended && 'ins-btn--extended', className);
+  const marks = {
+    'data-ins-busy-press': busyPress ? '' : undefined,
+    'data-ins-dot': dot ? '' : undefined,
+    'data-ins-picture': picture === true ? '' : picture,
+    'data-ins-picture-title': picture !== undefined ? pictureTitle : undefined,
+    'data-ins-picture-fill': picture !== undefined && pictureFill ? '' : undefined
+  };
   const inner = (
     <>
       {loading && <span className="ins-spinner ins-spinner--sm" aria-hidden="true" />}
       {children}
+      {newDot(dot)}
     </>
   );
   if (href != null || as) {
-    return drawLink(settings, as, {
-      ref,
+    /* A picture link is a plain <a> the plugin opens, not a router's link that would navigate first. */
+    return drawLink(picture !== undefined && !as ? { ...settings, renderLink: undefined } : settings, as, {
+      ref: el,
       className: cls,
       href,
       'aria-disabled': disabled || undefined,
       ...actionAttrs(action),
+      ...marks,
       ...(rest as HTMLAttributes<HTMLAnchorElement>),
       children: inner
     });
   }
   return (
-    <button ref={ref as never} className={cls} disabled={disabled || loading} {...actionAttrs(action)} {...rest}>
+    <button ref={el as never} className={cls} disabled={disabled || loading} {...actionAttrs(action)} {...marks} {...rest}>
       {inner}
     </button>
   );

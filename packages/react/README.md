@@ -87,7 +87,7 @@ The same conventions hold throughout:
   `className`/`style` on the outermost element, the one you see. `inputClassName`
   reaches the input itself. This covers `Check`, `Switch`, `Tile`, `Search`,
   `PasswordInput`, `NumberInput`, `DateField`, `Combo`, `PhoneField`, `ColorField`,
-  `Otp` and `FileField`. Form libraries that register by `ref` (React Hook Form) get
+  `PickSelect`, `Otp` and `FileField`. Form libraries that register by `ref` (React Hook Form) get
   the input.
 - **`Field` wires its control.** The label's `for`, the control's `id`, and
   `aria-describedby` naming the hint and the message are all set for you. `error`
@@ -96,11 +96,13 @@ The same conventions hold throughout:
   `validationMessage` replaces those words.
 - **Values are controlled or not, as React's own inputs are.** `value` with
   `onValueChange`, or `defaultValue`. The same goes for `open`/`onOpenChange`,
-  `step`/`onStepChange`, `pressed`/`onPressedChange` and `checked`/`onCheckedChange`.
+  `step`/`onStepChange`, `pressed`/`onPressedChange`, `folded`/`onFoldedChange` and `checked`/`onCheckedChange`.
   A controlled value the page refuses to change is put back.
 - **The docs' attributes are props.** On `Button` and `CloseButton`: `tip`,
   `confirm` (with `confirmOk`, `confirmTone`), `toast` (with `toastTone`) and
   `dismiss`. They render exactly the attribute, so the behavior is the core's.
+  `Button` also takes `busy` (with `busyPress`), `fab` (with `extended`), `dot` and
+  `picture` (with `pictureTitle` and `pictureFill`).
 - **Text defaults are Arabic**, like the library: `CloseButton`'s «إغلاق»,
   `Pagination`'s «السابق»/«التالي». They come from one table (`WRAPPER_STRINGS`, Arabic
   and English); `<InsiyabProvider lang="en">` switches it, its `strings` replace any of
@@ -122,11 +124,11 @@ The same conventions hold throughout:
 | Buttons | `Button` `ButtonGroup` `ToggleButton` `CloseButton` `Icon` |
 | Forms | `Form` `Field` `Input` `Select` `Textarea` `InputGroup` `Addon` `Check` `Radio` `Switch` `SwitchGrid` `Tile` `TileGrid` `Search` `PasswordInput` `NumberInput` `Range` `Seg` |
 | Pickers | `Combo` `DateField` (a range: `rangeEnd`/`rangeStart` name the other field's id) `DateTimeField` `TimeField` (all three take `format`) |
-| Feedback | `Alert` `Empty` `Progress` `Ring` `Skeleton` `Spinner` `Loading` |
+| Feedback | `Alert` `Empty` `Progress` `Ring` `ProgressIcon` `Meter` `Skeleton` `Spinner` `Loading` |
 | Overlay | `Dialog` `ConfirmDialog` `Drawer` `Menu` `Popover` `MenuItem` `MenuCheckbox` `MenuRadio` `MenuLabel` `MenuSeparator` `MenuGroup` `Tooltip` |
-| Navigation | `PageHead` `Breadcrumb` `Tabs` `TabList` `Tab` `TabPanel` `Pagination` `Navbar` `NavbarLink` `Accordion` `Collapse` `Steps` (`dots`) `Wizard` (`motion="pane"` or `"slide"`, `dots`) `WizardPanel` |
-| Shell | `Shell` `Sidebar` `SidebarBrand` `SidebarGroup` `SidebarLink` `SidebarToggle` `Topbar` `TopbarTitle` `Island` `ThemeToggle` |
-| Plugins | `Otp` `PhoneField` `FileField` `ColorField` `Tree` `Timeline` `TimelineItem` `TimelineDay` `RelativeTime` `Carousel` `Toc` `useScrollspy` `CommandPalette` `NotificationBell` (notify) `BirthDateField` (birthdate) `Chart` (chart) `MonthCalendar` (month) `SortableList` (sortable) |
+| Navigation | `PageHead` `Breadcrumb` `Tabs` `TabList` `Tab` `TabPanel` `Pagination` `Navbar` `NavbarLink` `Accordion` `Collapse` `Steps` (`dots`) `NumList` `Wizard` (`motion="pane"` or `"slide"`, `dots`) `WizardPanel` |
+| Shell | `Shell` `Sidebar` `SidebarBrand` `SidebarGroup` `SidebarLink` `SidebarToggle` `Topbar` `TopbarTitle` `Island` `BottomNav` `BottomNavItem` `ThemeToggle` |
+| Plugins | `Otp` `PhoneField` `FileField` `ColorField` `Tree` `Timeline` `TimelineItem` `TimelineDay` `RelativeTime` `Carousel` `Toc` `useScrollspy` `CommandPalette` `NotificationBell` (notify) `BirthDateField` (birthdate) `Chart` (chart) `MonthCalendar` (month) `SortableList` (sortable) `PickSelect` (pick) `viewPicture` and `Button`'s `picture` (picture) |
 | App | `InsiyabProvider` `BrandScope` `useBrand` `useToast` `useStrings` |
 
 The Hijri calendar is a prop, not a component: `<DateField calendar="hijri" />` once
@@ -137,7 +139,7 @@ The functions are the core's, safe to call on a server, where they do nothing:
 `toast(message, tone)` (the element) or `toast(message, { tone, duration, action, id })`
 (the id), `dismissToast(id?)`, `confirm(message, options)` (a `Promise<boolean>`),
 `theme(mode)`, `toggleTheme()`, `brand(hex, { accent, persist, scope })`,
-`strings(lang, words)` and `sidebar(state)`. `core()` returns `window.Insiyab` itself,
+`strings(lang, words)`, `sidebar(state)` and `viewPicture(src, { title, fill })` (a `Promise` that settles when the viewer closes). `core()` returns `window.Insiyab` itself,
 typed, for anything else.
 
 The hooks: `useTheme()` returns the theme showing and a setter;
@@ -225,6 +227,63 @@ toast.info('حُذف الموعد', { action: { label: 'تراجع', run: undo }
 A prop of a core-built field that changes after mount reaches the core: `min`,
 `max`, `format` and `step` are written again and the value re-shown and re-checked,
 without reporting a change.
+
+## Busy buttons, the dot, meters
+
+```jsx
+<Button variant="primary" busy={saving}><Icon name="i-check" />حفظ</Button>
+<Button variant="danger" busy={running} busyPress onClick={stop}>إيقاف</Button>
+<Button variant="primary" fab aria-label="إضافة"><Icon name="i-plus" /></Button>
+<Button variant="primary" fab extended><Icon name="i-plus" />إضافة</Button>
+<Button variant="ghost" iconOnly dot={hasNew} aria-label={hasNew ? 'الرسائل، فيها جديد' : 'الرسائل'}><Icon name="i-bell" /></Button>
+<Button variant="secondary" picture="/photos/view.jpg" pictureTitle="منظر">عرض الصورة</Button>
+
+<Meter label="مساحة التخزين" max={128} parts={[
+  { value: 25, label: 'الصور', figure: '25 GB', tone: 'ok' },
+  { value: 40, label: 'التطبيقات', figure: '40 GB', tone: 'brand' }
+]} />
+<ProgressIcon busy={downloading} value={percent} label="تنزيل الملف"><Icon name="i-download" /></ProgressIcon>
+
+<Field label="اسم المستخدم" warning="يشبه اسمًا موجودًا، فتأكد منه.">…</Field>
+<Switch danger label="حذف المسودّات تلقائيًا" />
+<Tile name="choice" value="b" defaultChecked disabled verdict="bad" dense title="الثاني" />
+```
+
+- **`busy`** is the core's busy button: the leading icon turns into a spinner of the same size (or a spinner turns over the words), the button keeps its width, gets `aria-disabled` and drops presses, and keeps its focus. `busyPress` keeps it pressable, for a Stop button. `loading` is still there: a spinner in front and the button disabled.
+- **`fab`** floats the button at the end of the screen's foot, above the safe area and above a visible `BottomNav`. `size="sm"` makes it 44px; `extended` makes it a pill with words.
+- **`dot`** is the new-item dot, on `Button`, `ToggleButton`, `Island`, `SidebarLink`, `NavbarLink`, `Tab` and `BottomNavItem`. A screen reader does not hear it, so say "new" in the name as well.
+- **`picture`** opens the picture plugin's viewer (zoom by the wheel, a pinch, a tap or the keys; drag to move). On a link, `picture` (`true`) takes the `href`, and the link is drawn as a plain `<a>`, not through `renderLink`, so a router does not navigate first. `viewPicture(src, { title, fill })` opens it from code.
+- **`Meter`** is a whole in parts: one piece of the bar per part, its length the part's `value`; `max` leaves the rest empty; a part with `hidden` leaves both the bar and the legend. `tone` is `ok`, `info`, `warn`, `bad`, `brand` or `mute`.
+- **`ProgressIcon`** shrinks its icon inside a ring that fills to `value` and keeps turning while `busy`; without `value` a short arc turns. With `label` it is read as a progress bar; inside a button leave `label` out and say the state in the button's name.
+- **`Field`'s `warning`** is a notice in the warning tone: it describes the control, but does not mark it invalid or block the form. An `error` takes its place. **`Tile`**'s `verdict` (`ok` or `bad`) colours a judged choice and adds a tick or a cross, with the verdict read after the title (`verdictLabel`, «، صحيح» / «، خطأ» by default); `dense` tightens it. **`Switch`**'s `danger` turns the track the danger tone when on.
+
+## Numbered lists, the bottom nav, long lists to pick from
+
+```jsx
+<NumList
+  label="البنود" title="البنود" foldable foot={`أُنجز ${done} من ${entries.length}`}
+  items={entries.map((e, i) => ({ key: e.id, label: e.title, state: e.done ? 'done' : undefined, flag: e.flagged, ariaLabel: `البند ${i + 1}${e.done ? '، تم' : ''}` }))}
+  value={at} onValueChange={setAt}
+/>
+<NumList label="البنود" shape="strip" items={entries.map(() => ({}))} value={at} onValueChange={setAt} />
+
+<BottomNav label="الأقسام" value={section} onValueChange={setSection} onReselect={() => window.scrollTo({ top: 0 })} className="ins-hide-above-md">
+  <BottomNavItem value="home" icon={<Icon name="i-home" />} label="الرئيسية" />
+  <BottomNavItem value="inbox" icon={<Icon name="i-inbox" />} label="الوارد" badge={unread || null} />
+  <BottomNavItem value="me" icon={<Icon name="i-user" />} label="الحساب" dot={hasNew} />
+</BottomNav>
+
+<Field label="الصنف">
+  <PickSelect name="kind" value={kind} onValueChange={setKind} placeholder="اختر صنفًا" options={[
+    { group: 'فواكه', options: [{ value: 'apple', label: 'تفاح', keywords: 'apple' }] },
+    { group: 'خضار', options: [{ value: 'tomato', label: 'بندورة', keywords: 'طماطم tomato' }] }
+  ]} />
+</Field>
+```
+
+- **`NumList`** is the core's numbered list: one Tab stop, the arrows (along the reading direction in a strip), Home and End, Enter or Space to pick. `value` is the current item's place from 0; the core keeps it in view. `shape` is `list` (a side list with `title`, a fold button with `foldable`, and `foot`), `strip` or `wrap`. Each item takes `state` (`done`, `right`, `wrong`), `flag`, and `ariaLabel`, which should say its state in words. `href` makes an item a link (`as` for a router's).
+- **`BottomNav`** is a phone's main pages at the screen's foot; hide it on wide screens with `ins-hide-above-md`. A press flies the pill to the new item and calls `onValueChange`; a press on the current item calls `onReselect` instead. Items are buttons, or links with `href` (and `as`, or the provider's `renderLink`). With a router, give each item its path as `value` and pass the current path as `value`; use a plain `Link` as `as`, not a `NavLink`, whose own `aria-current` would fight the pill.
+- **`PickSelect`** is the pick plugin's searchable list over a real `<select>`, which keeps the form's value: search as you type (Arabic folded, any order of words, `keywords` too), groups under headings, a dialog on a phone (`dialog` for every screen). `onChange` and `onValueChange` hear a choice. `core()?.pick?.(ref.current)` opens it from code. Needs `insiyab-pick.js` and its stylesheet.
 
 ## Tables, lists, charts, calendars
 
@@ -354,6 +413,13 @@ Some things follow from that:
 - `Chip` and `Tags` say no to the core's `ins:chip-remove` and call `onRemove` or
   `onValueChange` instead, so a chip leaves when React's list says so. A chip the core
   adds to `Tags` makes way for the one React draws.
+- `Button`'s `busy` is set once mounted, through `Insiyab.busy`, never rendered, so the spinner the core puts in the button is never in the server's HTML.
+- The new-item dot is drawn by React (`<span class="ins-dot">` last in the element), so the core finds it already there and adds none.
+- `Meter` renders its bar's box empty and leaves it to the core, which draws the pieces from the legend React renders and draws them again when it changes. React never reads or writes inside that box.
+- `ProgressIcon` and `Ring` render the `--ins-value` the core would write, and tell React not to mind the core writing it again before hydration.
+- `NumList` renders the current item and the one Tab stop exactly as the core would set them. A press the core makes current is reported, and put back if a controlled `value` stays; so is a fold.
+- A `BottomNavItem`'s `aria-current` is drawn from the first render, as `SidebarLink`'s `current` is. After that the core moves it, so the pill flies: a press, a new `value`, or a press the page refuses, which flies it back.
+- `PickSelect` is built after mount. The core does not watch `select.value`, so after React sets a value the component has the plugin read the select again (`Insiyab.init` on it); after a choice the page refuses, React puts the option back and the plugin reads it again. The plugin's button sits beside the select inside the component's box, so it leaves with it.
 
 ## Tests
 
@@ -375,7 +441,9 @@ node test/run.mjs react
 - Adoption: small apps in `test/extras.tsx` (the data table, the sortable list,
   charts and the month calendar from data, links through a router stand-in, the
   confirmation, toasts, fields whose props change after mount, the bell, chips and
-  tags, the provider), each mounted alone and used with real clicks and keys.
+  tags, the meter, the progress icon, a field's warning, the picture viewer, the pick,
+  the numbered list and the bottom nav when the page keeps their value, the
+  provider), each mounted alone and used with real clicks and keys.
 
 Without `node_modules` here, the root test run reports this file as skipped.
 

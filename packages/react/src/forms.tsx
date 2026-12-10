@@ -17,7 +17,7 @@ import {
 } from 'react';
 import { buttonClass, type ButtonLook } from './buttons.js';
 import { useStrings } from './provider.js';
-import { cx, useInsEvent, useInsId, useIsoLayoutEffect, useOwned, withClass } from './util.js';
+import { cx, newDot, useInsEvent, useInsId, useIsoLayoutEffect, useOwned, withClass } from './util.js';
 
 /* ------------------------------------------------------------------ Form */
 
@@ -58,13 +58,15 @@ export interface FieldProps extends HTMLAttributes<HTMLDivElement> {
       place of the browser's own words. It shows only then. */
   validationMessage?: ReactNode;
   success?: ReactNode;
+  /** A notice under the field in the warning tone: worth a look, but neither invalid nor blocking. Not shown while there is an `error`. */
+  warning?: ReactNode;
   /** The star after the label, and `required` on the control. */
   required?: boolean;
   /** The control's id. Made up when not given. */
   controlId?: string;
 }
 export const Field = forwardRef<HTMLDivElement, FieldProps>(function Field(
-  { label, hint, error, validationMessage, success, required, controlId, className, children, ...rest },
+  { label, hint, error, validationMessage, success, warning, required, controlId, className, children, ...rest },
   ref
 ) {
   const id = useInsId(controlId);
@@ -73,7 +75,8 @@ export const Field = forwardRef<HTMLDivElement, FieldProps>(function Field(
   const own = hasError ? error : validationMessage;
   const showError = own != null || validate;
   const hasSuccess = !hasError && success != null && success !== false;
-  const describedBy = cx(hint != null && id + '-hint', showError && id + '-error', hasSuccess && id + '-ok');
+  const hasWarning = !hasError && warning != null && warning !== false;
+  const describedBy = cx(hint != null && id + '-hint', showError && id + '-error', hasSuccess && id + '-ok', hasWarning && id + '-warn');
   return (
     <div ref={ref} className={cx('ins-field', className)} {...rest}>
       {label != null && (
@@ -101,6 +104,11 @@ export const Field = forwardRef<HTMLDivElement, FieldProps>(function Field(
       {hasSuccess && (
         <p className="ins-success" dir="auto" id={id + '-ok'}>
           {success}
+        </p>
+      )}
+      {hasWarning && (
+        <p className="ins-warning" dir="auto" id={id + '-warn'}>
+          {warning}
         </p>
       )}
     </div>
@@ -200,13 +208,15 @@ export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
   desc?: ReactNode;
   /** A bordered card, for a setting with a description. */
   card?: boolean;
+  /** For a setting that deletes or cannot be undone: the track turns the danger tone when on. */
+  danger?: boolean;
 }
 export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
-  { label, desc, card, className, style, inputClassName, children, ...rest },
+  { label, desc, card, danger, className, style, inputClassName, children, ...rest },
   ref
 ) {
   return (
-    <label className={cx('ins-switch', card && 'ins-switch--card', className)} style={style}>
+    <label className={cx('ins-switch', card && 'ins-switch--card', danger && 'ins-switch--danger', className)} style={style}>
       <input ref={ref} type="checkbox" className={inputClassName} {...rest} />
       <span className="ins-switch-track" />
       <span className="ins-switch-text">
@@ -225,17 +235,26 @@ export interface TileProps extends Omit<InputHTMLAttributes<HTMLInputElement>, '
   title: ReactNode;
   desc?: ReactNode;
   type?: 'radio' | 'checkbox';
+  /** A judged choice: `ok` in the success tone with a tick, `bad` in the danger tone with a cross. Lock the inputs (`disabled`) once judged. */
+  verdict?: 'ok' | 'bad';
+  /** Read after the title for a screen reader: «، صحيح» or «، خطأ» by default; `false` for none. */
+  verdictLabel?: ReactNode;
+  /** Less room around the words and the mark, for a long list on a short screen. */
+  dense?: boolean;
 }
 /* A radio or checkbox drawn as a card. */
 export const Tile = forwardRef<HTMLInputElement, TileProps>(function Tile(
-  { title, desc, type = 'radio', className, style, inputClassName, ...rest },
+  { title, desc, type = 'radio', verdict, verdictLabel, dense, className, style, inputClassName, ...rest },
   ref
 ) {
+  const s = useStrings();
+  const word = verdict && verdictLabel !== false ? (verdictLabel ?? (verdict === 'ok' ? s.verdictOk : s.verdictBad)) : null;
   return (
-    <label className={cx('ins-tile', className)} style={style}>
+    <label className={cx('ins-tile', verdict && 'ins-tile--' + verdict, dense && 'ins-tile--dense', className)} style={style}>
       <input ref={ref} type={type} className={inputClassName} {...rest} />
       <span className="ins-tile-title">{title}</span>
       {desc != null && <span className="ins-tile-desc">{desc}</span>}
+      {word != null && <span className="ins-sr-only">{word}</span>}
     </label>
   );
 });
@@ -392,10 +411,12 @@ export interface ToggleButtonProps extends ButtonLook, Omit<ButtonHTMLAttributes
   defaultPressed?: boolean;
   onPressedChange?: (pressed: boolean) => void;
   tip?: boolean | string;
+  /** The new-item dot on the top end corner. Say "new" in its name too: the dot is silent. */
+  dot?: boolean;
 }
 /* A button that stays down: `aria-pressed`, flipped by the core. */
 export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(function ToggleButton(
-  { pressed, defaultPressed, onPressedChange, variant, size, iconOnly, full, lift, tip, className, ...rest },
+  { pressed, defaultPressed, onPressedChange, variant, size, iconOnly, full, lift, tip, dot, className, children, ...rest },
   ref
 ) {
   const btn = useRef<HTMLButtonElement>(null);
@@ -413,7 +434,11 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(fun
       data-ins-toggle=""
       aria-pressed={initial}
       data-ins-tip={tip === true ? '' : tip || undefined}
+      data-ins-dot={dot ? '' : undefined}
       {...rest}
-    />
+    >
+      {children}
+      {newDot(dot)}
+    </button>
   );
 });

@@ -34,6 +34,16 @@ export interface ConfirmOptions {
   tone?: 'danger';
 }
 
+/** `viewPicture(src, options)`: the picture plugin's viewer. */
+export interface PictureOptions {
+  /** The dialog's title and the picture's name for a screen reader. */
+  title?: string;
+  /** Fill the window, a tap zooming in; always so on a screen under 600px. */
+  fill?: boolean;
+  /** Where focus goes back when it closes; the focused element by default. */
+  from?: Element;
+}
+
 export interface PhoneValue {
   value: string;
   country: string;
@@ -80,6 +90,12 @@ export interface InsiyabApi {
   birth?: ((field: Target, value?: string) => string | null) & { reconfigure(field: Target): void };
   notify?(box: Target, which?: Element | string | 'all'): number | null;
   scrollTop(): number;
+  /** Whether a button is busy, or make it so. */
+  busy?(target: Target, on?: boolean): boolean | null;
+  /** A numbered list's current item, or make another one current. */
+  numlist?(target: Target, index?: number): number | null;
+  /** A bottom nav's current item, or make another one current, with the pill's flight. */
+  bottomNav?(target: Target, index?: number): number | null;
   color: {
     derive(hex: string, theme: 'dark' | 'light', accent?: string): Record<string, string>;
     shift(hex: string, amount: number): string;
@@ -105,6 +121,9 @@ export interface InsiyabApi {
   chart?: ((target: Target, data?: ChartDataSpec) => Element | null) & { release(fig: Element): void };
   month?(target: Target, value?: string | MonthSpec): string | null;
   sortable?(target: Target): Element[] | null;
+  viewPicture?(src: string, options?: PictureOptions): Promise<void>;
+  /** Opens a searchable pick's list. */
+  pick?(target: Target): Element | null;
 }
 
 /** Where a chart writes a value: on an axis, in the tooltip, in the legend, a donut's centre, or the words a screen reader gets. */
@@ -199,4 +218,9 @@ export function strings(lang: string, dict: Record<string, unknown>): void {
 
 export function sidebar(state?: 'open' | 'collapsed' | 'toggle'): void {
   core()?.sidebar(state);
+}
+
+/** Opens a picture in the picture plugin's viewer; settles when it closes. Nothing happens without the plugin. */
+export function viewPicture(src: string, options?: PictureOptions): Promise<void> {
+  return core()?.viewPicture?.(src, options) ?? Promise.resolve();
 }

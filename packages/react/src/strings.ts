@@ -36,6 +36,9 @@ export interface WrapperStrings {
   showDetails: string;
   /** A sortable list's handle. */
   reorder: string;
+  /** Read after a judged tile's title, since its verdict is only a colour and a mark. */
+  verdictOk: string;
+  verdictBad: string;
 }
 
 export const WRAPPER_STRINGS: Record<'ar' | 'en', WrapperStrings> = {
@@ -68,7 +71,9 @@ export const WRAPPER_STRINGS: Record<'ar' | 'en', WrapperStrings> = {
     },
     clearSelection: 'إلغاء التحديد',
     showDetails: 'عرض التفاصيل',
-    reorder: 'اسحب لإعادة الترتيب'
+    reorder: 'اسحب لإعادة الترتيب',
+    verdictOk: '، صحيح',
+    verdictBad: '، خطأ'
   },
   en: {
     close: 'Close',
@@ -96,7 +101,9 @@ export const WRAPPER_STRINGS: Record<'ar' | 'en', WrapperStrings> = {
     selectedCount: (n) => (n === 1 ? '1 selected' : n + ' selected'),
     clearSelection: 'Clear selection',
     showDetails: 'Show details',
-    reorder: 'Drag to reorder'
+    reorder: 'Drag to reorder',
+    verdictOk: ', correct',
+    verdictBad: ', wrong'
   }
 };
 

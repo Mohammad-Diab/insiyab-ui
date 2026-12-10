@@ -1,9 +1,9 @@
-/* Small apps for the components added for adopting apps: the data table, the sortable list, charts and the month calendar from data, links through a router, the confirmation, toasts, the date and time fields with props that change after mount, the notification bell, chips and tags, and the provider. Each is mounted on its own in the parity page, used with real clicks and keys, and read back. */
+/* Small apps for the components added for adopting apps: the data table, the sortable list, charts and the month calendar from data, links through a router, the confirmation, toasts, the date and time fields with props that change after mount, the notification bell, chips and tags, the meter, the progress icon, a field's warning and the picture viewer, the pick, the numbered list and the bottom nav when the page keeps their value, and the provider. Each is mounted on its own in the parity page, used with real clicks and keys, and read back. */
 import { createContext, forwardRef, useContext, useRef, useState, type MouseEvent, type ReactElement } from 'react';
 import {
-  BirthDateField, BrandScope, Breadcrumb, Button, Chart, Chip, Chips, CloseButton, ConfirmDialog, DataTable, DateField, DateTimeField, InsiyabProvider,
-  List, ListItem, Loading, Menu, MenuItem, MonthCalendar, Navbar, NavbarLink, NotificationBell, Pagination, Pill, Sidebar, SidebarLink, SortableList,
-  Tags, TimeField, Tooltip, useBrand, useToast, type DataSort, type MonthEvent, type MonthView, type NotificationItem, type RowKey
+  BirthDateField, BottomNav, BottomNavItem, BrandScope, Breadcrumb, Button, Chart, Chip, Chips, CloseButton, ConfirmDialog, DataTable, DateField, DateTimeField, Field, Input, InsiyabProvider,
+  List, ListItem, Loading, Menu, MenuItem, Meter, MonthCalendar, Navbar, NavbarLink, NotificationBell, NumList, Pagination, PickSelect, Pill, ProgressIcon, Sidebar, SidebarLink, SortableList,
+  Tags, TimeField, Tooltip, useBrand, useToast, viewPicture, type DataSort, type MeterPart, type MonthEvent, type MonthView, type NotificationItem, type RowKey
 } from '../src/index.js';
 
 /* ------------------------------------------------------------ a tiny router */
@@ -388,6 +388,55 @@ function MonthApp() {
   );
 }
 
+/* ------------------------------------------------- meter, icon, warning, picture */
+const PIC = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='30'%3E%3Crect width='40' height='30' fill='%23888'/%3E%3C/svg%3E";
+function PartsApp() {
+  const [parts, setParts] = useState<MeterPart[]>([
+    { key: 'a', value: 2, label: 'أ', tone: 'ok' },
+    { key: 'b', value: 1, label: 'ب' }
+  ]);
+  const [max, setMax] = useState<number | undefined>(undefined);
+  const [pct, setPct] = useState<number | undefined>(40);
+  const [working, setWorking] = useState(true);
+  const [err, setErr] = useState<string | undefined>(undefined);
+  return (
+    <div>
+      <Meter id="fm" label="المساحة" parts={parts} max={max} />
+      <Button id="fm-add" onClick={() => setParts((l) => [...l, { key: 'c', value: 3, label: 'ج', tone: 'warn' }])}>أضف</Button>
+      <Button id="fm-hide" onClick={() => setParts((l) => l.map((p) => (p.key === 'a' ? { ...p, hidden: true } : p)))}>أخفِ</Button>
+      <Button id="fm-max" onClick={() => setMax(10)}>الكل</Button>
+      <ProgressIcon id="fp" busy={working} value={pct} label="تنزيل">
+        <svg className="ico" viewBox="0 0 24 24" />
+      </ProgressIcon>
+      <Button id="fp-80" onClick={() => setPct(80)}>٨٠</Button>
+      <Button id="fp-unknown" onClick={() => setPct(undefined)}>؟</Button>
+      <Button id="fp-done" onClick={() => setWorking(false)}>تم</Button>
+      <Field id="fw" label="الاسم" controlId="fw-name" warning="يشبه اسمًا موجودًا." error={err}>
+        <Input defaultValue="name" />
+      </Field>
+      <Button id="fw-err" onClick={() => setErr('محجوز.')}>خطأ</Button>
+      <Button id="pic" variant="secondary" picture={PIC} pictureTitle="صورة تجريبية">عرض</Button>
+      <Button id="pic-fn" onClick={() => viewPicture(PIC, { title: 'من الدالة' })}>دالة</Button>
+    </div>
+  );
+}
+
+/* ------------------------------------------- values the page keeps */
+function PicksApp() {
+  const [log, setLog] = useState('');
+  return (
+    <div>
+      <PickSelect id="pk" aria-label="الصنف" value="a" onValueChange={(v) => setLog((l) => l + 'p:' + v + ';')} options={[{ value: 'a', label: 'تفاح' }, { value: 'b', label: 'جزر' }]} />
+      <NumList id="nk" label="البنود" shape="strip" value={0} onValueChange={(i) => setLog((l) => l + 'n:' + i + ';')} items={[{ ariaLabel: 'البند 1' }, { ariaLabel: 'البند 2' }, { ariaLabel: 'البند 3' }]} />
+      <BottomNav id="bk" label="الأقسام" value="a" onValueChange={(v) => setLog((l) => l + 'b:' + v + ';')} style={{ position: 'static' }}>
+        <BottomNavItem id="bk-a" value="a" icon={<span>أ</span>} label="أ" />
+        <BottomNavItem id="bk-b" value="b" icon={<span>ب</span>} label="ب" />
+      </BottomNav>
+      <output id="pk-log">{log}</output>
+    </div>
+  );
+}
+
 export const extras: Record<string, () => ReactElement> = {
   table: () => <TableApp />,
   sortable: () => <SortApp />,
@@ -399,5 +448,7 @@ export const extras: Record<string, () => ReactElement> = {
   fields: () => <FieldsApp />,
   notify: () => <NotifyApp />,
   tags: () => <TagsApp />,
-  provider: () => <ProviderApp />
+  provider: () => <ProviderApp />,
+  parts: () => <PartsApp />,
+  picks: () => <PicksApp />
 };

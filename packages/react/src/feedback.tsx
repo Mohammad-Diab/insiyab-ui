@@ -2,8 +2,8 @@
 import { forwardRef, useImperativeHandle, useRef, type CSSProperties, type ElementType, type HTMLAttributes, type ProgressHTMLAttributes, type ReactNode } from 'react';
 import { CloseButton } from './buttons.js';
 import { useStrings } from './provider.js';
-import type { Tone } from './core.js';
-import { cx, useInsEvent } from './util.js';
+import { core, type Tone } from './core.js';
+import { cx, useInsEvent, useIsoLayoutEffect } from './util.js';
 
 export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
   tone?: Tone;
@@ -82,9 +82,93 @@ export const Ring = forwardRef<HTMLDivElement, RingProps>(function Ring({ value,
       aria-valuemin={0}
       aria-valuemax={100}
       style={{ '--ins-value': value, ...style } as CSSProperties}
+      suppressHydrationWarning
       {...rest}
     >
       {children ?? value + '%'}
+    </div>
+  );
+});
+
+export interface ProgressIconProps extends HTMLAttributes<HTMLSpanElement> {
+  /** Work running: the icon shrinks inside a thin ring that keeps turning. */
+  busy?: boolean;
+  /** How much is done, 0 to 100; left out, a short arc turns. */
+  value?: number;
+  /** Read out as a progress bar while busy. Leave it out inside a button, and say the state in the button's name. */
+  label?: string;
+  /** The icon's size: `32` (pixels) or `2rem`; 24px by default. */
+  size?: number | string;
+}
+/* An icon with work running for it. The core may rewrite the same style before hydration, so React is told not to mind. */
+export const ProgressIcon = forwardRef<HTMLSpanElement, ProgressIconProps>(function ProgressIcon({ busy, value, label, size, className, style, ...rest }, ref) {
+  const on = !!busy;
+  const known = on && value !== undefined;
+  const alone = on && !!label;
+  const own: Record<string, string | number> = {};
+  if (known) own['--ins-value'] = Math.max(0, Math.min(100, value!));
+  if (size !== undefined) own['--ins-size'] = typeof size === 'number' ? size + 'px' : size;
+  return (
+    <span
+      ref={ref}
+      className={cx('ins-progress-icon', className)}
+      role={alone ? 'progressbar' : undefined}
+      aria-label={alone ? label : undefined}
+      aria-busy={on || undefined}
+      aria-valuenow={known ? value : undefined}
+      aria-valuemin={known && alone ? 0 : undefined}
+      aria-valuemax={known && alone ? 100 : undefined}
+      style={{ ...own, ...style } as CSSProperties}
+      suppressHydrationWarning
+      {...rest}
+    />
+  );
+});
+
+export interface MeterPart {
+  /** Its share of the bar. 0 keeps it in the legend with no piece. */
+  value: number;
+  label: ReactNode;
+  /** The figure after the label, as it should read: `25 GB`. */
+  figure?: ReactNode;
+  tone?: 'ok' | 'info' | 'warn' | 'bad' | 'brand' | 'mute';
+  /** Out of both the bar and the legend. */
+  hidden?: boolean;
+  /** Stable across renders; its place by default. */
+  key?: string | number;
+}
+export interface MeterProps extends HTMLAttributes<HTMLDivElement> {
+  parts: MeterPart[];
+  /** What it measures, for a screen reader. */
+  label: string;
+  /** The whole: what the parts leave of it is the bar's empty end. */
+  max?: number;
+  size?: 'lg';
+}
+/* The bar is the core's: React leaves its box empty and opaque, and the core draws the pieces from the legend, again whenever it changes. */
+const OPAQUE = { __html: '' };
+export const Meter = forwardRef<HTMLDivElement, MeterProps>(function Meter({ parts, label, max, size, className, ...rest }, ref) {
+  const el = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => el.current!, []);
+  useIsoLayoutEffect(() => {
+    if (el.current) core()?.init(el.current);
+  }, []);
+  return (
+    <div ref={el} className={cx('ins-meter', size && 'ins-meter--' + size, className)} data-ins-max={max} role="group" aria-label={label} {...rest}>
+      <div className="ins-meter-bar" aria-hidden="true" dangerouslySetInnerHTML={OPAQUE} suppressHydrationWarning />
+      <ul className="ins-meter-legend">
+        {parts.map((p, i) => (
+          <li key={p.key ?? i} className={cx('ins-meter-part', p.tone && 'ins-meter-part--' + p.tone)} data-ins-value={p.value} hidden={p.hidden || undefined}>
+            {p.label}
+            {p.figure != null && (
+              <>
+                {' '}
+                <span className="ins-meter-figure">{p.figure}</span>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 });

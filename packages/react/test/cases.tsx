@@ -4,11 +4,11 @@
    compares what is in the page. */
 import type { CSSProperties, ReactElement } from 'react';
 import {
-  Accordion, Addon, Alert, Avatar, Badge, Breadcrumb, Button, ButtonGroup, Card, Carousel, Check, CloseButton, Collapse, ColorField,
+  Accordion, Addon, Alert, Avatar, Badge, BottomNav, BottomNavItem, Breadcrumb, Button, ButtonGroup, Card, Carousel, Check, CloseButton, Collapse, ColorField,
   Cols, Combo, DateField, Dialog, Display, Divider, Drawer, Empty, Field, FieldRow, FileField, Form, FormCommit, Glass, Grid, Heading,
-  Icon, Input, InputGroup, Kbd, List, ListItem, Loading, Menu, MenuCheckbox, MenuGroup, MenuItem, MenuLabel, MenuRadio, MenuSeparator,
-  Money, Navbar, NavbarLink, NumberInput, Otp, PageHead, Pagination, Panel, PanelBody, PanelHead, PasswordInput, PhoneField, Pill,
-  Popover, Progress, Radio, Range, Ring, Row, Search, Seg, Select, Spinner, Stack, Stat, Steps, Switch, SwitchGrid, Tab, Table, TabList,
+  Icon, Input, InputGroup, Kbd, List, ListItem, Loading, Menu, MenuCheckbox, MenuGroup, MenuItem, MenuLabel, MenuRadio, MenuSeparator, Meter,
+  Money, Navbar, NavbarLink, NumberInput, NumList, Otp, PageHead, Pagination, Panel, PanelBody, PanelHead, PasswordInput, PhoneField, Pill,
+  Popover, Progress, ProgressIcon, Radio, Range, Ring, Row, Search, Seg, Select, Spinner, Stack, Stat, Steps, Switch, SwitchGrid, Tab, Table, TabList,
   TabPanel, Tabs, ThemeToggle, Tile, TileGrid, Timeline, TimelineDay, TimelineItem, Toc, ToggleButton, Topbar, TopbarTitle, Island, Tree,
   Wizard, WizardPanel
 } from '../src/index.js';
@@ -1096,6 +1096,146 @@ export const cases: Record<string, Case> = {
         <Card className="ins-p-5"><b>باقة المحاسبين</b><p className="ins-muted">عملاء متعدّدون من حساب واحد.</p></Card>
         <Card className="ins-p-5"><b>باقة الجمعيات</b><p className="ins-muted">سندات القبض والتبرّعات.</p></Card>
       </Carousel>
+    )
+  },
+  'buttons-busy': {
+    el: (
+      <>
+        <Button variant="primary" busy>
+          {I('i-check')}حفظ
+        </Button>
+        <Button variant="secondary" busy>إرسال</Button>
+        <Button variant="danger" busy busyPress>إيقاف</Button>
+      </>
+    )
+  },
+  'buttons-fab': {
+    el: (
+      <>
+        <Button variant="primary" fab aria-label="إضافة">{I('i-plus')}</Button>
+        <Button variant="primary" fab size="sm" extended>{I('i-plus')}إضافة</Button>
+      </>
+    )
+  },
+  dot: {
+    el: (
+      <>
+        <Button variant="ghost" iconOnly aria-label="الإشعارات، فيها جديد" dot>{I('i-bell')}</Button>
+        <Button variant="secondary" dot>
+          الرسائل<span className="ins-sr-only">، فيها جديد</span>
+        </Button>
+        <Button variant="secondary" href="#inbox" dot>الوارد</Button>
+      </>
+    )
+  },
+  'picture-button': {
+    el: (
+      <>
+        <Button variant="secondary" picture="assets/picture-sample.svg" pictureTitle="منظر طبيعي">عرض الصورة</Button>
+        <Button variant="secondary" picture="assets/picture-sample.svg" pictureFill>ملء النافذة</Button>
+      </>
+    )
+  },
+  'switch-danger': { el: <Switch danger defaultChecked label="حذف المسودّات تلقائيًا" /> },
+  'tiles-verdict': {
+    el: (
+      <TileGrid label="الخيارات">
+        <Tile name="v" value="a" disabled verdict="ok" dense title="الأول" />
+        <Tile name="v" value="b" defaultChecked disabled verdict="bad" dense title="الثاني" />
+        <Tile name="v" value="c" disabled dense title="الثالث" />
+      </TileGrid>
+    )
+  },
+  'field-warning': {
+    el: (
+      <Field label="اسم المستخدم" controlId="w-name" warning="يشبه اسمًا موجودًا، فتأكد منه.">
+        <Input defaultValue="name" dir="ltr" />
+      </Field>
+    )
+  },
+  'progress-icon': {
+    el: (
+      <>
+        <ProgressIcon busy value={40} label="تنزيل الملف">{I('i-download')}</ProgressIcon>
+        <ProgressIcon busy label="تنزيل الملف">{I('i-download')}</ProgressIcon>
+        <ProgressIcon>{I('i-download')}</ProgressIcon>
+        <Button variant="ghost" iconOnly aria-label="تنزيل الملف، جارٍ">
+          <ProgressIcon busy value={40}>{I('i-download')}</ProgressIcon>
+        </Button>
+      </>
+    )
+  },
+  meter: {
+    el: (
+      <>
+        <Meter
+          label="مساحة التخزين"
+          max={128}
+          parts={[
+            { value: 25, label: 'الصور', figure: '25 GB', tone: 'ok' },
+            { value: 40, label: 'التطبيقات', figure: '40 GB', tone: 'brand', hidden: true },
+            { value: 15, label: 'الملفات', figure: '15 GB', tone: 'mute' }
+          ]}
+        />
+        <Meter
+          size="lg"
+          label="الحصة"
+          parts={[
+            { value: 3, label: 'مستعمل', figure: '3' },
+            { value: 1, label: 'محجوز', figure: '1', tone: 'warn' }
+          ]}
+        />
+      </>
+    )
+  },
+  numlist: {
+    el: (
+      <>
+        <NumList
+          label="البنود"
+          title="البنود"
+          foldable
+          foldLabel="قائمة البنود"
+          defaultValue={2}
+          foot="أُنجز 2 من 4"
+          items={[
+            { label: 'نص البند 1', state: 'done', ariaLabel: 'البند 1، تم' },
+            { label: 'نص البند 2', state: 'done', flag: true, ariaLabel: 'البند 2، تم، عليه علامة' },
+            { label: 'نص البند 3', ariaLabel: 'البند 3' },
+            { label: 'نص البند 4', ariaLabel: 'البند 4' }
+          ]}
+        />
+        <NumList
+          label="البنود"
+          shape="strip"
+          defaultValue={1}
+          items={[{ state: 'right', ariaLabel: 'البند 1، صحيح' }, { state: 'wrong', ariaLabel: 'البند 2، خطأ' }, { ariaLabel: 'البند 3' }]}
+        />
+      </>
+    )
+  },
+  bottomnav: {
+    el: (
+      <>
+        <BottomNav label="الأقسام" defaultValue="home">
+          <BottomNavItem value="home" icon={I('i-home')} label="الرئيسية" />
+          <BottomNavItem value="inbox" icon={I('i-inbox')} label="الوارد" badge="3" />
+          <BottomNavItem
+            value="user"
+            icon={I('i-user')}
+            label={
+              <>
+                الحساب<span className="ins-sr-only">، فيه جديد</span>
+              </>
+            }
+            dot
+          />
+        </BottomNav>
+        <BottomNav label="الصفحات" value="/home">
+          <BottomNavItem value="/home" href="/home" icon={I('i-home')} label="الرئيسية" />
+          <BottomNavItem value="/inbox" href="/inbox" icon={I('i-inbox')} label="الوارد" />
+        </BottomNav>
+      </>
     )
   },
   'theme-toggles': {
