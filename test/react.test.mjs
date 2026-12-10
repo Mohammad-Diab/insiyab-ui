@@ -337,7 +337,7 @@ await mount('provider');
 ok('provider: the components speak its language', (await attr('#pv-close', 'aria-label')) === 'Dismiss' && (await attr('#pv-loading [role=status]', 'aria-label')) === 'Loading' &&
   (await E(`document.querySelector('#pv-pages .ins-page--prev').textContent`)) === 'Previous');
 ok('provider: and hands the core its words', (await E(`Insiyab.strings('en').ok`)) === 'Fine');
-ok('Tooltip: written onto the child, no wrapper', (await attr('#pv-tip', 'data-ins-tip')) === 'Delete the visit' && (await attr('#pv-tip', 'data-ins-tip-side')) === 'bottom');
+ok('Tooltip: written onto the child, no wrapper', (await attr('#pv-tip', 'data-ins-tip')) === 'Delete the order' && (await attr('#pv-tip', 'data-ins-tip-side')) === 'bottom');
 ok('BrandScope: its own brand inside', (await E(`document.getElementById('pv-scope').classList.contains('ins-brand-scope') && getComputedStyle(document.getElementById('pv-pill')).backgroundColor === 'rgba(179, 31, 72, 0.12)'`)));
 ok('Pill: a category tone', (await attr('#pv-cat', 'class')) === 'ins-pill ins-pill--cat-3');
 await click('#pv-brand');
@@ -351,7 +351,7 @@ ok('BrandScope: unmounted, nothing is left behind', (await E(`document.querySele
 const pointAt = (sel) => E(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); el.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
 await mount('table');
 ok('DataTable: sections from groupBy, each a tbody under a rowgroup heading', (await E(`document.querySelectorAll('#dt > tbody').length`)) === 2 &&
-  (await E(`[...document.querySelectorAll('#dt tr.ins-table-group > th[scope=rowgroup]')].map((t) => t.textContent).join('|')`)) === 'د. سامر (2)|د. هالة (2)' &&
+  (await E(`[...document.querySelectorAll('#dt tr.ins-table-group > th[scope=rowgroup]')].map((t) => t.textContent).join('|')`)) === 'سامر (2)|هالة (2)' &&
   (await attr('#dt tr.ins-table-group > th', 'colspan')) === '5');
 ok('DataTable: sortable headings are buttons, aria-sort none, and nothing for the core to sort', (await attr('#dt thead th:nth-child(2)', 'aria-sort')) === 'none' &&
   (await E(`!!document.querySelector('#dt thead th:nth-child(2) > button.ins-sort') && !document.querySelector('#dt [data-ins-sort]') && !document.querySelector('#dt [data-ins-select]')`)) &&
@@ -392,12 +392,12 @@ ok('DataTable: the bar clears the selection and goes', (await txt('dt-picked')) 
 await click('#dt-load');
 ok('DataTable: loading draws skeleton rows and says it is busy', (await E(`document.querySelectorAll('#dt tr.ins-table-skel .ins-skel').length`)) === 12 && (await attr('#dt', 'aria-busy')) === 'true');
 await click('#dt-empty');
-ok('DataTable: no rows is the empty state, the heading strip hidden', (await E(`document.querySelector('#dt .ins-empty .ins-empty-title').textContent`)) === 'لا زيارات' && (await E(`getComputedStyle(document.querySelector('#dt thead')).display`)) === 'none');
+ok('DataTable: no rows is the empty state, the heading strip hidden', (await E(`document.querySelector('#dt .ins-empty .ins-empty-title').textContent`)) === 'لا طلبات' && (await E(`getComputedStyle(document.querySelector('#dt thead')).display`)) === 'none');
 await click('#dt-rows');
 await click('#dt-narrow');
 await b.sleep(150);
 const stacked = await E(`(() => { const td = document.querySelector('#dt tbody tr:not(.ins-table-group) td:nth-child(2)'); return { tr: getComputedStyle(td.parentNode).display, td: getComputedStyle(td).display, label: getComputedStyle(td, '::before').content, head: getComputedStyle(document.querySelector('#dt thead')).position }; })()`);
-ok('DataTable: in a narrow box each row is a card, each value under its heading', stacked.tr === 'block' && stacked.td === 'flex' && stacked.label === '"المريض"' && stacked.head === 'absolute', JSON.stringify(stacked));
+ok('DataTable: in a narrow box each row is a card, each value under its heading', stacked.tr === 'block' && stacked.td === 'flex' && stacked.label === '"العميل"' && stacked.head === 'absolute', JSON.stringify(stacked));
 await unmountAll();
 
 // the sortable list

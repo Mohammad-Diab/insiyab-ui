@@ -154,7 +154,7 @@ None of it is required; without it the components are Arabic and draw plain `<a>
 <InsiyabProvider
   lang="ar"
   strings={{ close: 'إغلاق النافذة', ok: 'نعم', notify: { title: 'التنبيهات' } }}
-  brand={{ primary: clinic.primary, accent: clinic.accent, persist: true }}
+  brand={{ primary: account.primary, accent: account.accent, persist: true }}
   density="touch"
   dateFormat="yyyy-MM-dd"
   timeFormat="hh:mm a"
@@ -184,7 +184,7 @@ prop, else through the provider's `renderLink`, else as an `<a>`.
 ```jsx
 import { Link, NavLink } from 'react-router';
 
-<SidebarLink as={NavLink} to="/patients" icon={<Icon name="i-users" />}>المرضى</SidebarLink>
+<SidebarLink as={NavLink} to="/customers" icon={<Icon name="i-users" />}>العملاء</SidebarLink>
 <NavbarLink as={NavLink} to="/" end>الرئيسية</NavbarLink>
 <MenuItem as={Link} to="/settings">الإعدادات</MenuItem>
 <Button href="/new">موعد جديد</Button>                     {/* through renderLink */}
@@ -204,9 +204,9 @@ works; `as` and the provider's `renderLink` are the same thing for every compone
 ```jsx
 <ConfirmDialog
   open={open} onOpenChange={setOpen}
-  danger title="حذف المريض" message="لا يمكن التراجع عن هذا."
+  danger title="حذف العميل" message="لا يمكن التراجع عن هذا."
   typeToConfirm="حذف"
-  onConfirm={() => api.deletePatient(id)}      // a promise: busy until it settles; a rejection stays open with its message
+  onConfirm={() => api.deleteCustomer(id)}      // a promise: busy until it settles; a rejection stays open with its message
 />
 
 const toast = useToast();
@@ -231,18 +231,18 @@ without reporting a change.
 ```jsx
 <DataTable
   columns={[
-    { key: 'name', header: 'المريض', sortable: true },
-    { key: 'doctor', header: 'الطبيب' },
+    { key: 'name', header: 'العميل', sortable: true },
+    { key: 'owner', header: 'المسؤول' },
     { key: 'amount', header: 'المبلغ', numeric: true, sortable: true, render: (r) => formatMoney(r.amount) }
   ]}
   rows={data?.rows ?? []}
   rowKey="id"
   loading={isLoading}
-  empty="لا زيارات"
+  empty="لا طلبات"
   sort={sort} onSortChange={setSort}              // { key, dir: 'asc' | 'desc' }: fetch in that order
-  onRowClick={(r) => navigate('/visits/' + r.id)}  // Enter and Space too
-  renderDetail={(r) => <VisitSummary visit={r} />} expanded={open} onExpandedChange={setOpen}
-  groupBy={(r) => r.doctor} groupHeader={(g, rows) => g + ' · ' + rows.length}
+  onRowClick={(r) => navigate('/orders/' + r.id)}  // Enter and Space too
+  renderDetail={(r) => <OrderSummary order={r} />} expanded={open} onExpandedChange={setOpen}
+  groupBy={(r) => r.owner} groupHeader={(g, rows) => g + ' · ' + rows.length}
   selectable selection={picked} onSelectionChange={setPicked}
   bulkActions={<Button size="sm">تصدير</Button>}
   sticky height="28rem" toolbar={<Search … />}
@@ -281,7 +281,7 @@ the page's direction.
 
 ```jsx
 <Chart type="line" labels={days} series={[{ name: 'المحصّل', values }]} currency="SYP" height={240} />
-<Chart type="radar" labels={axes} series={clinics} max={100} format={(v, where) => (where === 'tip' ? v + '%' : undefined)} />
+<Chart type="radar" labels={axes} series={branches} max={100} format={(v, where) => (where === 'tip' ? v + '%' : undefined)} />
 <Chart type="bar" labels={names} series={[completed, noShow]} colors={['#1D9E75', '#FB7185']} caption="الأسبوع" />
 ```
 
@@ -294,7 +294,7 @@ drawn again when the data changes, and let go when it unmounts.
 
 ```jsx
 <MonthCalendar
-  events={appointments.map((a) => ({ id: a.id, date: a.day, time: a.time, duration: 30, title: a.patient, tone: TONE[a.status] }))}
+  events={bookings.map((a) => ({ id: a.id, date: a.day, time: a.time, duration: 30, title: a.name, tone: TONE[a.status] }))}
   date={day} onDateChange={setDay} view={view} onViewChange={setView}
   workHours={[8, 17]}
   onEventClick={(e) => open(e.id)} onDayClick={(date, time) => book(date, time)}

@@ -1191,10 +1191,10 @@ your own.
 <link rel="stylesheet" href="insiyab/plugins/insiyab-sortable.css">
 <script src="insiyab/plugins/insiyab-sortable.js" defer></script>
 
-<ul class="ins-sortable" data-ins-sortable aria-label="قائمة الانتظار">
+<ul class="ins-sortable" data-ins-sortable aria-label="قائمة المهام">
   <li><button class="ins-sortable-handle" type="button"></button> أحمد</li>
   <li><button class="ins-sortable-handle" type="button"></button> سارة</li>
-  <li data-ins-sortable-fixed>موعد ١٠:٣٠</li>
+  <li data-ins-sortable-fixed>اجتماع ١٠:٣٠</li>
 </ul>
 ```
 

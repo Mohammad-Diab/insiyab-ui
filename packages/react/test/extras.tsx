@@ -75,7 +75,7 @@ function ConfirmApp() {
         open={open}
         onOpenChange={setOpen}
         danger
-        title="حذف المريض"
+        title="حذف العميل"
         message="لا يمكن التراجع عن هذا."
         typeToConfirm="حذف"
         confirmLabel="احذف"
@@ -211,7 +211,7 @@ function ProviderApp() {
         <CloseButton id="pv-close" />
         <Loading id="pv-loading" />
         <Pagination id="pv-pages" page={2} count={3} onPageChange={() => {}} />
-        <Tooltip content="Delete the visit" side="bottom">
+        <Tooltip content="Delete the order" side="bottom">
           <button id="pv-tip" type="button">×</button>
         </Tooltip>
         <BrandScope id="pv-scope" primary="#B31F48" accent="#E07A1F">
@@ -225,12 +225,12 @@ function ProviderApp() {
 }
 
 /* --------------------------------------------------------------- data table */
-interface Visit { id: number; name: string; doctor: string; amount: number }
-const VISITS: Visit[] = [
-  { id: 1, name: 'ليلى', doctor: 'د. سامر', amount: 120 },
-  { id: 2, name: 'عمر', doctor: 'د. سامر', amount: 40 },
-  { id: 3, name: 'سارة', doctor: 'د. هالة', amount: 300 },
-  { id: 4, name: 'كريم', doctor: 'د. هالة', amount: 75 }
+interface Order { id: number; name: string; owner: string; amount: number }
+const ORDERS: Order[] = [
+  { id: 1, name: 'ليلى', owner: 'سامر', amount: 120 },
+  { id: 2, name: 'عمر', owner: 'سامر', amount: 40 },
+  { id: 3, name: 'سارة', owner: 'هالة', amount: 300 },
+  { id: 4, name: 'كريم', owner: 'هالة', amount: 75 }
 ];
 function TableApp() {
   const [sort, setSort] = useState<DataSort | null>(null);
@@ -240,7 +240,7 @@ function TableApp() {
   const [narrow, setNarrow] = useState(false);
   const [log, setLog] = useState('');
   /* Sorted "on the server": React's own order, never the core's. */
-  const rows = sort ? [...VISITS].sort((a, b) => (sort.key === 'amount' ? a.amount - b.amount : a.name.localeCompare(b.name, 'ar')) * (sort.dir === 'asc' ? 1 : -1)) : VISITS;
+  const rows = sort ? [...ORDERS].sort((a, b) => (sort.key === 'amount' ? a.amount - b.amount : a.name.localeCompare(b.name, 'ar')) * (sort.dir === 'asc' ? 1 : -1)) : ORDERS;
   const grouped = !sort;
   return (
     <div style={{ inlineSize: narrow ? '22rem' : '48rem' }}>
@@ -248,18 +248,18 @@ function TableApp() {
       <Button id="dt-empty" onClick={() => setMode('empty')}>فارغ</Button>
       <Button id="dt-rows" onClick={() => setMode('rows')}>صفوف</Button>
       <Button id="dt-narrow" onClick={() => setNarrow((n) => !n)}>ضيق</Button>
-      <DataTable<Visit>
+      <DataTable<Order>
         id="dt"
-        aria-label="الزيارات"
+        aria-label="الطلبات"
         columns={[
-          { key: 'name', header: 'المريض', sortable: true },
-          { key: 'doctor', header: 'الطبيب' },
+          { key: 'name', header: 'العميل', sortable: true },
+          { key: 'owner', header: 'المسؤول' },
           { key: 'amount', header: 'المبلغ', sortable: true, numeric: true, render: (r) => r.amount + ' $' }
         ]}
         rows={mode === 'rows' ? rows : []}
         rowKey="id"
         loading={mode === 'loading'}
-        empty="لا زيارات"
+        empty="لا طلبات"
         sort={sort}
         onSortChange={setSort}
         onRowClick={(r) => setLog((l) => l + 'r' + r.id)}
@@ -267,7 +267,7 @@ function TableApp() {
         canExpand={(r) => r.id !== 4}
         expanded={open}
         onExpandedChange={setOpen}
-        groupBy={grouped ? (r) => r.doctor : undefined}
+        groupBy={grouped ? (r) => r.owner : undefined}
         groupHeader={(g, list) => `${g} (${list.length})`}
         selectable
         selection={picked}
@@ -283,21 +283,21 @@ function TableApp() {
 }
 
 /* ------------------------------------------------------------ sortable list */
-interface Patient { id: string; name: string; fixed?: boolean }
+interface Task { id: string; name: string; fixed?: boolean }
 function SortApp() {
-  const [queue, setQueue] = useState<Patient[]>([
+  const [queue, setQueue] = useState<Task[]>([
     { id: 'a', name: 'أحمد' },
     { id: 'b', name: 'بشرى' },
-    { id: 'm', name: 'موعد ١٠:٣٠', fixed: true },
+    { id: 'm', name: 'اجتماع ١٠:٣٠', fixed: true },
     { id: 'c', name: 'جمال' }
   ]);
   const [keep, setKeep] = useState(false);
   const [log, setLog] = useState('');
   return (
     <div style={{ inlineSize: '24rem' }}>
-      <SortableList<Patient>
+      <SortableList<Task>
         id="sl"
-        label="قائمة الانتظار"
+        label="قائمة المهام"
         items={queue}
         itemKey="id"
         handle
@@ -344,8 +344,8 @@ function ChartApp() {
         type="radar"
         labels={['Total', 'Attendance', 'Cancelled', 'No-show', 'Response']}
         series={[
-          { name: 'Clinic A', values: [80, 90, 10, 5, 70] },
-          { name: 'Clinic B', values: [60, 75, 20, 15, 90] }
+          { name: 'Branch A', values: [80, 90, 10, 5, 70] },
+          { name: 'Branch B', values: [60, 75, 20, 15, 90] }
         ]}
         max={100}
         format={(v, where) => (where === 'tip' ? v + '%' : undefined)}
