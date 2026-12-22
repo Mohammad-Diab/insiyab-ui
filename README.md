@@ -1133,7 +1133,8 @@ tooltip, the legend and the hidden table. For anything else, a function:
 Insiyab.chart(el, {
   type: 'line', labels, series,
   currency: 'SYP',                 // or null to take it off; `stack: true|false` the same way
-  max: 100,                        // a radar's outer ring (and `min`)
+  max: 100,                        // a radar's outer ring or a heatmap's deepest value (and `min`)
+  ref: 'diagonal',                 // a scatter's reference line, or a value
   format: (value, where) => where === 'tip' ? value + ' %' : null
 });
 Insiyab.chart.release(el);         // stop watching a figure you are taking away
@@ -1166,6 +1167,15 @@ header goes back, on, or to today, and says so with `ins:month` ({ el, month }),
 a page can load that month's events and call `Insiyab.month(el, { events: [{ date,
 title, href, tone, time }] })`. A click on a day, not on an event, is
 `ins:month-day` ({ el, date }).
+`scatter` is a point per row: the first column of figures runs along, each one after
+it is a series up the side, and the row's name and both values show under the
+pointer; each axis is named from its column's head. `data-ins-ref="diagonal"` draws
+the line where the two values are equal (both axes then share one scale), or
+`data-ins-ref="50"` a level line at that value. `heatmap` draws the table as a grid of
+cells, rows by columns, each as deep in `--ins-chart-heat` (the brand) as its value is
+high, its figure on the cell where it fits and a scale under it; `data-ins-min` and
+`data-ins-max` fix the two ends.
+
 
 `data-ins-view="week"` or `"day"` draws that view by the hour for the day in
 `data-ins-date`, each event as tall as its `data-duration` (minutes); a switch in the

@@ -76,3 +76,58 @@ SitePlay.define({
     return out;
   }
 });
+
+SitePlay.define({
+  id: 'scatter',
+  title: 'النقاط',
+  wide: true,
+  controls: [
+    { key: 'ref', label: 'خط مرجعي', type: 'seg', value: 'diagonal', choices: [
+      { value: '', label: 'بلا خط' },
+      { value: 'diagonal', label: 'قطري', name: 'data-ins-ref="diagonal"', desc: 'خط تتساوى عليه القيمتان، فما فوقه زاد على الأولى وما تحته نقص عنها. ويأخذ المحوران المقياس نفسه.' },
+      { value: '10', label: 'قيمة', name: 'data-ins-ref="10"', desc: 'خط أفقي عند هذه القيمة على المحور العمودي.' }
+    ] },
+    { key: 'series', label: 'سلسلتان', type: 'switch', desc: '' }
+  ],
+  extra: [
+    { group: 'الأساس', first: true, name: 'data-ins-chart="scatter"', desc: 'نقطة لكل صف: العمود الأول من الأرقام على المحور الأفقي، وكل عمود بعده سلسلة على المحور العمودي، واسم الصف يظهر مع النقطة تحت المؤشر. ويُكتب اسم كل محور من رأس عموده.' }
+  ],
+  html: function (s) {
+    var rows = [['تصميم الواجهة', 6, 8, 7], ['ربط الخادم', 10, 14, 12], ['الاختبار', 8, 7, 9], ['التوثيق', 4, 5, 4], ['النشر', 3, 6, 3], ['مراجعة الأمان', 12, 11, 13], ['ترحيل البيانات', 9, 13, 10]];
+    var head = '      <tr><th></th><th>المدة المقدرة</th><th>' + (s.series ? 'الفريق الأول' : 'المدة الفعلية') + '</th>' + (s.series ? '<th>الفريق الثاني</th>' : '') + '</tr>\n';
+    var body = rows.map(function (r) {
+      return '      <tr><th>' + r[0] + '</th><td>' + r[1] + '</td><td>' + r[2] + '</td>' + (s.series ? '<td>' + r[3] + '</td>' : '') + '</tr>';
+    }).join('\n');
+    return '<figure class="ins-chart" data-ins-chart="scatter"' + (s.ref ? ' data-ins-ref="' + s.ref + '"' : '') + '>\n' +
+      '  <table>\n    <thead>\n' + head + '    </thead>\n    <tbody>\n' + body + '\n    </tbody>\n  </table>\n</figure>';
+  },
+  notes: function (s) {
+    var out = ['مرر المؤشر على نقطة فيظهر اسمها وقيمتاها.'];
+    if (s.ref === 'diagonal') out.push('النقاط فوق الخط القطري مهام استغرقت أكثر مما قُدر لها.');
+    return out;
+  }
+});
+
+SitePlay.define({
+  id: 'heatmap',
+  title: 'الخريطة الحرارية',
+  wide: true,
+  controls: [
+    { key: 'max', label: 'حد أعلى ثابت', type: 'switch', name: 'data-ins-max', desc: 'القيمة التي يبلغ عندها اللون أعمقه، وإلا فأكبر قيمة في الجدول. ومعها `data-ins-min` لأدناه، وإلا فالصفر.' },
+    { key: 'ltr', label: 'من اليسار', type: 'switch', desc: '' }
+  ],
+  extra: [
+    { group: 'الأساس', first: true, name: 'data-ins-chart="heatmap"', desc: 'خلية لكل صف وعمود من الجدول، يشتد لونها كلما علت قيمتها، ويُكتب الرقم عليها إن اتسعت له. وتحتها مقياس من أدنى قيمة إلى أعلاها.' }
+  ],
+  html: function (s) {
+    var cols = ['صباحًا', 'ظهرًا', 'عصرًا', 'مساءً'];
+    var rows = [['السبت', 12, 30, 22, 41], ['الأحد', 18, 44, 35, 52], ['الاثنين', 15, 39, 31, 48], ['الثلاثاء', 9, 27, 26, 60], ['الأربعاء', 21, 36, 29, 45]];
+    var head = '      <tr><th></th>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>\n';
+    var body = rows.map(function (r) {
+      return '      <tr><th>' + r[0] + '</th>' + r.slice(1).map(function (v) { return '<td>' + v + '</td>'; }).join('') + '</tr>';
+    }).join('\n');
+    return '<figure class="ins-chart" data-ins-chart="heatmap"' + (s.max ? ' data-ins-max="100"' : '') + (s.ltr ? ' dir="ltr"' : '') + '>\n' +
+      '  <table>\n    <thead>\n' + head + '    </thead>\n    <tbody>\n' + body + '\n    </tbody>\n  </table>\n</figure>';
+  },
+  notes: function () { return ['مرر المؤشر على خلية فيظهر يومها وفترتها وقيمتها.']; }
+});
