@@ -257,7 +257,7 @@ there, in Arabic, in both themes, with the markup of each example under it.
 | **Overlay** | `.ins-dialog` (native `<dialog>`, `--sm`, `--lg`) · `.ins-drawer` (`--end`, `--bottom`) · `.ins-pop` (native `<details>`; hangs from the trigger's leading edge, `--end` for the trailing one; `-label`, `-item`, checkable items via `role="menuitemcheckbox|menuitemradio"`) · `.ins-pop-body--card` (+ `.ins-pop-title`, `.ins-pop-text`) · `.ins-tooltip` via `data-ins-tip` · confirmation via `data-ins-confirm` or `Insiyab.confirm()` |
 | **Navigation** | `.ins-page-head` (`-text`) · `.ins-page-title` · `.ins-page-sub` · `.ins-page-actions` · `.ins-breadcrumb` · `.ins-tablist` · `.ins-tab` · `.ins-tabpanel` · `.ins-pagination` · `.ins-page` (`--prev`, `--next`) · `.ins-page-gap` · `.ins-navbar` (`--static`; `-brand`, `-toggle`, `-menu`, `-link`, `-end`) · `.ins-accordion` · `.ins-collapse` (`-body`) · `.ins-steps` (`-item`, `-label`; `--dots`, `--grid`; `.is-flagged`, `.is-error`) · `.ins-wizard` (`-body`, `-panel`, `-foot`, `-finish`) · `.ins-bottomnav` (`-item` with `aria-current`, `-ico`, `-label`, `-badge`) |
 | **Shell** | `.ins-shell` · `.ins-shell-side` (brand, `-group`, `-link`, `-link-badge`, `-bottom`) · `.ins-topbar` · `.ins-zone` · `.ins-island` (`--icon`, `--title`, `--brand`) |
-| **Layout** | `.ins-container` (`--narrow`, `--wide`) · `.ins-screen` (one card in the middle of the page) · `.ins-split` (`-pane`, `--v`; a dragged handle, kept by `data-ins-split`) · `.ins-brand` (`-name`, `-sub`) · `.ins-stack` · `.ins-row` · `.ins-cols-{2,3,4,6,12}` (+ `--fixed`) · `.ins-span-{2…12,full}` · `.ins-grid` · `.ins-toolbar` (its fields size to their content; `-grow` takes the rest) · `.ins-searchbar` |
+| **Layout** | `.ins-container` (`--narrow`, `--wide`) · `.ins-screen` (one card in the middle of the page) · `.ins-split` (`-pane`, `--v`; a dragged handle, kept by `data-ins-split`) · `.ins-viewer` (a document in a pane: `-bar`, `-title`, `-body`) · `.ins-brand` (`-name`, `-sub`) · `.ins-stack` · `.ins-row` · `.ins-cols-{2,3,4,6,12}` (+ `--fixed`) · `.ins-span-{2…12,full}` · `.ins-grid` · `.ins-toolbar` (its fields size to their content; `-grow` takes the rest) · `.ins-searchbar` |
 | **Type** | `.ins-display` · `.ins-h1`–`.ins-h4` · `.ins-lead` · `.ins-eyebrow` · `.ins-prose` · `.ins-kbd` · `.ins-divider` (`--start`, `--v`) · `.ins-quote` (+ `-source`) · `.ins-ref` · `.ins-mark` (5 tones; `data-ins-note` ties it to a `.ins-note`) · `.ins-ico`, an icon from any set at the size of the text around it |
 | **Utilities** | spacing `ins-{gap,m,mt,mb,ms,me,mx,my,p,pt,pb,ps,pe,px,py}-{0,1,2,3,4,5,6,8,12}` · flex `ins-flex`, `-wrap`, `ins-grow`, `ins-items-*`, `ins-self-*`, `ins-justify-*` · text `ins-text-{start,center,end,xs…xl,ok,warn,bad,info,brand}`, `ins-fw-*`, `ins-muted`, `ins-truncate`, `ins-clamp-{2,3}` · scroll `ins-scroll-smooth` · visibility `ins-hide-{below,above}-{sm,md,lg}`, `ins-hide-print`, `ins-print-only` |
 | **Motion** | `[data-ins-reveal]` · `.ins-hoverable` · `.ins-anim-rise` · `.ins-anim-pop` · `.ins-anim-slide` |
@@ -341,6 +341,20 @@ on bare `ul` or `p` would restyle the host page's navs and menus. Inside it, Ara
 is never tracked and nothing is set in italic. None of the faces ships an italic,
 and a synthesized one leans Arabic the wrong way, so emphasis is color. Code is an
 isolated LTR island in either direction.
+
+**A document beside its form** goes in the second pane of a split as `.ins-viewer`: a
+bar with its title and buttons over a body that fills the pane and scrolls by itself.
+An `<iframe name="doc">` in the body opens every link whose `target` is `doc`, so a
+cited passage (`guide.pdf#page=4`) opens in place without a line of script.
+
+```html
+<section class="ins-split-pane">
+  <div class="ins-viewer">
+    <div class="ins-viewer-bar"><h3 class="ins-viewer-title">الدليل</h3>…</div>
+    <div class="ins-viewer-body"><iframe name="doc" src="guide.pdf" title="الدليل"></iframe></div>
+  </div>
+</section>
+```
 
 **Smooth scrolling is opt-in.** Put `ins-scroll-smooth` on `<html>` and anchor
 links glide to their target instead of jumping, or put it on any box that scrolls

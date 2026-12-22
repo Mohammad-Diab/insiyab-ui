@@ -311,3 +311,46 @@
   .ins-split:not(.ins-split--v) { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
   .ins-split:not(.ins-split--v) > .ins-split-handle { display: none; }
 }
+
+/* ------------------------------------------------------------ document viewer */
+/* A document in a pane: `.ins-viewer` holds a bar (`.ins-viewer-bar`, its title `.ins-viewer-title`) over a body (`.ins-viewer-body`) that scrolls by itself or holds an iframe, object, image or text that fills it. */
+.ins-viewer {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+.ins-split-pane:has(> .ins-viewer) { overflow: hidden; scrollbar-gutter: auto; }
+.ins-viewer-bar {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  min-block-size: 3rem;
+  padding: .375rem .75rem;
+  border-block-end: 1px solid var(--ins-hr);
+  background: var(--ins-glass-inner);
+}
+.ins-viewer-title {
+  flex: 1 1 8rem;
+  min-inline-size: 0;
+  margin: 0;
+  font-size: var(--ins-fs-sm);
+  font-weight: 700;
+  color: var(--ins-text-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ins-viewer-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ins-viewer-body > :is(iframe, object, embed) { display: block; inline-size: 100%; block-size: 100%; border: 0; }
+.ins-viewer-body > img { display: block; max-inline-size: 100%; block-size: auto; margin-inline: auto; }
+.ins-viewer-body > :is(.ins-prose, article) { padding: 1.25rem 1.5rem; }
