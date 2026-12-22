@@ -248,9 +248,9 @@ there, in Arabic, in both themes, with the markup of each example under it.
 | Group | Classes |
 |---|---|
 | **Surfaces** | `.ins-glass` · `.ins-glass-inner` · `.ins-card` (a cover across its top with `.ins-card-media`, the text under it in `.ins-card-body`) · `.ins-panel` (`-head`, `-title`, `-ico`, `-body`, `-foot`, `-note`, `--alert`, `--open`) · `.ins-media` (a video or an embedded page at its ratio, shimmering until it loads) · `data-ins-ratio` (`4/3`, `1`, `21/9`; 16:9 without it) |
-| **Data** | `.ins-table` (+ `-wrap`, `-wrap--sticky`, `-wrap--pin`, `-wrap--stack` (each row a card below 40rem, its values labelled by `data-label` on their cells); sections under `tr.ins-table-group` headings; a row that opens in place with `.ins-table-expand` in a `.ins-table-toggle` cell and a `tr.ins-table-detail` under it; a pressable `tr.is-clickable`; loading rows `tr.ins-table-skel`; a selected row via `aria-selected="true"`, `aria-current` or `.is-selected`; sortable columns via `th[data-ins-sort]`; a checkbox column `.ins-table-check` with `data-ins-select` and a `.ins-bulkbar`; editable cells via `data-ins-edit`) · `.ins-stat` (6 tones, 3 sizes; `-trend`) · `.ins-delta` (`--up`, `--down`, `--flat`, `--invert`; `-ref`) · `.ins-pill` · `.ins-badge` · `.ins-money` · `.ins-num` · `.ins-avatar` (+ `.ins-avatars` group, `--more`) · `.ins-list` (`-item`, `-text`, `-title`, `-desc`, `-end`; items can be links) · `.ins-dl` (`--grid`) · `.ins-comment` (`-body`, `-head`, `-name`, `-time`, `-text`, `-actions`, `-replies`, `--own`) in `.ins-thread` · `.ins-numlist` (numbered items to move between: `-item` with `aria-current`, `--done`, `--right`, `--wrong`, `--flag`; a side list that folds by `.ins-numlist-fold`, or `--strip`, `--wrap`) · `.ins-meter` (a whole in parts: `.ins-meter-part` items with `data-ins-value` and the tones, `data-ins-max`, `--lg`) |
+| **Data** | `.ins-table` (+ `-wrap`, `-wrap--sticky`, `-wrap--pin`, `-wrap--stack` (each row a card below 40rem, its values labelled by `data-label` on their cells); sections under `tr.ins-table-group` headings; a row that opens in place with `.ins-table-expand` in a `.ins-table-toggle` cell and a `tr.ins-table-detail` under it; a pressable `tr.is-clickable`; loading rows `tr.ins-table-skel`; a selected row via `aria-selected="true"`, `aria-current` or `.is-selected`; sortable columns via `th[data-ins-sort]`; a checkbox column `.ins-table-check` with `data-ins-select` and a `.ins-bulkbar`; editable cells via `data-ins-edit`; a cell's tone via `data-ins-tone` on a `td`, laid over the row's fill) · `.ins-stat` (6 tones, 3 sizes; `-trend`) · `.ins-delta` (`--up`, `--down`, `--flat`, `--invert`; `-ref`) · `.ins-pill` · `.ins-badge` · `.ins-money` · `.ins-num` · `.ins-avatar` (+ `.ins-avatars` group, `--more`) · `.ins-list` (`-item`, `-text`, `-title`, `-desc`, `-end`; items can be links) · `.ins-dl` (`--grid`) · `.ins-comment` (`-body`, `-head`, `-name`, `-time`, `-text`, `-actions`, `-replies`, `--own`) in `.ins-thread` · `.ins-numlist` (numbered items to move between: `-item` with `aria-current`, `--done`, `--right`, `--wrong`, `--flag`; a side list that folds by `.ins-numlist-fold`, or `--strip`, `--wrap`) · `.ins-meter` (a whole in parts: `.ins-meter-part` items with `data-ins-value` and the tones, `data-ins-max`, `--lg`) · generated content marked by `data-ins-generated` on any element (`.ins-generated`, `--icon`) |
 | **Input** | `.ins-field` · `.ins-label` · `.ins-hint` · `.ins-input` / `.ins-select` (`--sm`, `--lg`; the open list styled like the menus where the browser allows `appearance: base-select`) · `.ins-textarea` · `.ins-check` (indeterminate via `data-ins-indeterminate`) · `.ins-switch` (+ `--card`, `-grid`) · `.ins-seg` · `.ins-search` · `.ins-input-group` + `.ins-addon` · `.ins-password-toggle` · a character or word counter via `data-ins-count` (`.ins-count`) · tile verdicts `.ins-tile--ok` / `--bad` and `--dense` · `.ins-switch--danger` · a blank inside running text `.ins-blank` (`--ok`, `--bad`) |
-| **Pickers** | `.ins-combo` (`-list`, `-option`, `-empty`) · date and date range via `data-ins-date` (+ `.ins-date-btn`, `.ins-cal`) · time via `data-ins-time`, and a date with a time in one group (`data-ins-datetime`) · multi-select and tags `.ins-tags` (`-input`) · `.ins-chip` (`-x`; a filter chip with `data-ins-toggle`) in `.ins-chips` · `.ins-range` · number stepper `.ins-spin` in an `.ins-input-group` · `.ins-tile` (`-grid`, `-title`, `-desc`) for radio and checkbox cards · `.ins-matrix` (`--cards`, `-cell`, `-points`) with a total via `data-ins-sum` |
+| **Pickers** | `.ins-combo` (`-list`, `-option`, `-empty`) · date and date range via `data-ins-date` (+ `.ins-date-btn`, `.ins-cal`) · time via `data-ins-time`, and a date with a time in one group (`data-ins-datetime`) · multi-select and tags `.ins-tags` (`-input`) · `.ins-chip` (`-x`; a filter chip with `data-ins-toggle`) in `.ins-chips` · `.ins-range` · number stepper `.ins-spin` in an `.ins-input-group` · `.ins-tile` (`-grid`, `-title`, `-desc`) for radio and checkbox cards · `.ins-matrix` (`--cards`, `-cell`, `-points`) with a total via `data-ins-sum`, a suggested choice via `data-ins-suggested` (`.ins-matrix-tag`; a row chosen otherwise is `.is-overridden`) |
 | **Validation** | `aria-invalid="true"` · `:user-invalid` · `.ins-error` · `.ins-input--bad` / `.ins-select--bad` · `.ins-success` · `.ins-input--ok` · `.ins-req` · `form[data-ins-validate]` · `.ins-warning` (a warning that does not block the form) |
 | **Buttons** | `.ins-btn` × `--primary` `--secondary` `--ghost[-danger/-success/-warning/-info]` `--success` `--danger` `--warning` `--info` `--bare`, × `--sm` `--lg` `--icon` `--full` `--lift` · toggle buttons via `data-ins-toggle` (`aria-pressed`) · `.ins-btn-group` (`--sm`; takes a split-button `.ins-pop`) · `.ins-close` (`--sm`, `--bare`) · busy `aria-busy="true"` (`data-ins-busy-press` keeps it pressable) · `--fab` (`--sm`, `--extended`) · `data-ins-dot` on any element |
 | **Feedback** | `.ins-alert` (notched) · `.ins-toast` · `.ins-empty` · `.ins-progress` (native `<progress>`; `--sm`, `--lg`, `--ok`, `--warn`, `--bad`; indeterminate without `value`) · `.ins-ring` (`--lg`) · `.ins-skel` (`--text`, `--title`, `--circle`, `--block`) · `.ins-spinner` (`--sm`) · `.ins-loading` · `.ins-countdown` via `data-ins-countdown` (`--lg`; `data-ins-countdown-paused` waits; `data-ins-countdown-start`, `-stop`, `-restart` buttons drive it; `data-ins-countdown-pause-away` stops it while the window is away) · `.ins-save` (`data-ins-state`; `form[data-ins-autosave]`) · `.ins-progress-icon` (a ring that fills to `aria-valuenow`, or turns) · `.ins-gauge` (native `<meter>`; toned by its `low`, `high` and `optimum`; `--sm`, `--lg`) |
@@ -445,6 +445,24 @@ form with its own name and value. Focus lands on Cancel, because a confirmation
 that defaults to the destructive answer gets pressed through with Enter. A
 control already styled as dangerous gets a red confirm button without being told.
 
+**A form can ask before it is left.** `data-ins-guard` on a form makes leaving the
+page while it holds changes it has not kept ask first: the browser's own question on
+closing or reloading, and the library's confirmation on any link in the page, whose
+click is made again on a yes. A sent form has nothing to lose. In a form that keeps
+itself (`data-ins-autosave`), only a save still waiting, running or failed counts.
+The value of the attribute is the question.
+
+**A suggestion stays in sight.** `data-ins-suggested` on a matrix choice draws its cell
+with a dashed rim and a tag («مقترح», or the attribute's value), which stays when
+another cell is chosen; the row that differs from its suggestion is `.is-overridden`
+(a hook with no look of its own), and `ins:matrix` reports each choice with
+`{ el, row, input, value, suggested, overridden }`.
+
+**Generated content says so.** `data-ins-generated` on a note, a paragraph, a pill, a
+cell or a matrix card puts a spark and words first inside it («توليد آلي», or the
+attribute's value). In a pill, a badge, a table cell or a matrix card the spark alone
+is shown, and the words are its name and tooltip.
+
 ## Motion
 
 Every component has an entrance and a hover, and all of it obeys one rule:
@@ -541,7 +559,11 @@ Everything below works as markup, with no JavaScript in your page:
 <textarea data-ins-count="words" data-ins-max="300"></textarea> <!-- a counter under it; or data-ins-count with maxlength -->
 <mark class="ins-mark" data-ins-note="#n1">…</mark>     <!-- lights with its note, brings it into view, reads it out -->
 <a href="/ops/7/delete" data-ins-confirm="حذف العملية؟">…</a>  <!-- ask first -->
+<form data-ins-guard>…</form>                     <!-- ask before leaving with unsaved changes; its value is the question -->
+<input type="radio" data-ins-suggested>           <!-- a matrix's suggested choice; its value is the tag's word -->
+<p class="ins-note" data-ins-generated>…</p>      <!-- generated content, marked; its value is the words -->
 <td data-ins-tone="warn">…</td>                   <!-- a table cell in a tone: ok, warn, bad, info, brand, mute -->
+<img class="ins-card-media" data-ins-ratio="4/3"> <!-- a ratio for a card's cover or a media frame -->
 <button data-ins-confirm="أرشفة؟" data-ins-confirm-ok="أرشفة" data-ins-confirm-tone="danger">…</button>
 ```
 
@@ -581,7 +603,6 @@ Insiyab.toast.dismiss(id?)            // one toast by id or element; with nothin
 Insiyab.busy(button, on?)             // whether a button is busy, or make it so: true or false
 Insiyab.numlist(list, index?)         // a numbered list's current item, or make another one current
 Insiyab.bottomNav(nav, index?)        // a bottom nav's current item, or move its pill to another
-<img class="ins-card-media" data-ins-ratio="4/3"> <!-- a ratio for a card's cover or a media frame -->
 Insiyab.viewPicture(src, options?)    // the picture viewer (plugin); options: title, fill
 Insiyab.pick(select)                  // open a searchable pick's list (plugin)
 Insiyab.strings(lang, words?)         // read, replace or add the library's words; a plugin's under its name
@@ -603,6 +624,7 @@ Insiyab.selection(table, all?)        // the selected rows; true or false select
 Insiyab.countdown(el, value?)         // seconds left, or start again: seconds, or the moment it ends
 Insiyab.split(el, size?)              // a split's first pane share in percent, or set it
 Insiyab.saveState(el, state, text?)   // 'saving' | 'saved' | 'error' | 'idle'
+Insiyab.guard(form, state?)           // whether a guarded form has unsaved changes; false keeps it as saved, true marks it unsaved
 Insiyab.init(scope?)                  // re-scan DOM you built yourself
 Insiyab.define(name, fn)              // add your own builder to that scan
 Insiyab.scrollTop()                   // reads whichever element is scrolling
@@ -638,6 +660,8 @@ document.addEventListener('ins:tags', (e) => console.log(e.detail.values, e.deta
 document.addEventListener('ins:time', (e) => console.log(e.detail.value));   // '14:30'
 document.addEventListener('ins:countdown', (e) => console.log(e.detail.state)); // 'warn', then 'end'
 document.addEventListener('ins:autosave', (e) => { e.preventDefault(); save(e.detail.data).then(e.detail.done); });
+document.addEventListener('ins:matrix', (e) => console.log(e.detail.value, e.detail.suggested, e.detail.overridden));
+document.addEventListener('ins:repeat', (e) => console.log(e.detail.action, e.detail.row)); // a repeat list's row added, or about to go (plugin): cancel to keep it
 document.addEventListener('ins:chip-remove', (e) => e.preventDefault()); // keep the chip
 document.addEventListener('ins:edit', (e) => save(e.detail.row, e.detail.value).catch(e.detail.revert)); // cancel to refuse
 document.addEventListener('ins:calendar', (e) => console.log(e.detail.input, e.detail.calendar)); // after the footer switch
@@ -1142,6 +1166,15 @@ and then the tones, as `--ins-chart-1` … `--ins-chart-6`; the plot is
 { type, labels, series: [{ name, values }] })` draws from data and writes the table
 for it, or with no data draws again from the table.
 
+`scatter` is a point per row: the first column of figures runs along, each one after
+it is a series up the side, and the row's name and both values show under the
+pointer; each axis is named from its column's head. `data-ins-ref="diagonal"` draws
+the line where the two values are equal (both axes then share one scale), or
+`data-ins-ref="50"` a level line at that value. `heatmap` draws the table as a grid of
+cells, rows by columns, each as deep in `--ins-chart-heat` (the brand) as its value is
+high, its figure on the cell where it fits and a scale under it; `data-ins-min` and
+`data-ins-max` fix the two ends.
+
 `radar` is a spoke per category and a polygon per series, with dots the tooltip
 reads; the first spoke points up and the rest go round clockwise, counter-clockwise
 on a right-to-left page. Its rings run to the round value above the largest, or to
@@ -1187,15 +1220,6 @@ header goes back, on, or to today, and says so with `ins:month` ({ el, month }),
 a page can load that month's events and call `Insiyab.month(el, { events: [{ date,
 title, href, tone, time }] })`. A click on a day, not on an event, is
 `ins:month-day` ({ el, date }).
-`scatter` is a point per row: the first column of figures runs along, each one after
-it is a series up the side, and the row's name and both values show under the
-pointer; each axis is named from its column's head. `data-ins-ref="diagonal"` draws
-the line where the two values are equal (both axes then share one scale), or
-`data-ins-ref="50"` a level line at that value. `heatmap` draws the table as a grid of
-cells, rows by columns, each as deep in `--ins-chart-heat` (the brand) as its value is
-high, its figure on the cell where it fits and a scale under it; `data-ins-min` and
-`data-ins-max` fix the two ends.
-
 
 `data-ins-view="week"` or `"day"` draws that view by the hour for the day in
 `data-ins-date`, each event as tall as its `data-duration` (minutes); a switch in the
@@ -1295,6 +1319,34 @@ it is read out. `Insiyab.repeat(list)` gives the rows, `(list, 'add')` adds one 
 `(list, 'remove', row or index)` takes one away. The words are under `repeat` in
 `Insiyab.strings`.
 
+### Rich-text editor
+
+```html
+<link rel="stylesheet" href="insiyab/plugins/insiyab-editor.css">
+<script src="insiyab/plugins/insiyab-editor.js" defer></script>
+
+<label class="ins-label" for="notes">الملاحظات</label>
+<textarea class="ins-textarea" id="notes" name="notes" data-ins-editor></textarea>
+```
+
+A `<textarea>` becomes a small editor: headings, bold, emphasis, bulleted and numbered
+lists, and links, or only the tools its value names (`data-ins-editor="bold italic
+link"`, from `h2 h3 bold italic ul ol link`). The textarea stays the form's field,
+out of sight, and holds the HTML: only `p`, `br`, `h2`, `h3`, `strong`, `em`, `ul`,
+`ol`, `li` and `a` (http, https, mailto, tel or the same site), so the form sends what
+it always sent. Without the script it is the plain textarea. Its label, hint,
+placeholder, `required`, `disabled` and `readonly` carry over, and every change is an
+`input` on the textarea.
+
+Pasted or dropped content is brought down to the same tags first. Emphasis is colour,
+as everywhere in `.ins-prose`. Ctrl+B, Ctrl+I and Ctrl+K (a link) work on any keyboard
+layout, Alt+F10 reaches the toolbar, which is one Tab stop moved along by the arrows,
+and Esc goes back to the text. `data-ins-height` on the textarea is the least height
+of the writing area. `Insiyab.editor(el)` gives the HTML, `Insiyab.editor(el, html)`
+sets it (cleaned), and `Insiyab.editor.clean(html)` is the cleaning on its own. A
+server must still clean what it receives. The words are under `editor` in
+`Insiyab.strings`.
+
 ### Picture viewer
 
 ```html
@@ -1337,34 +1389,6 @@ On a narrow screen, or with `data-ins-pick="dialog"`, the list opens in a dialog
 `data-ins-pick-search` and `data-ins-pick-empty` change the search's placeholder and
 the empty line; a pick raises `ins:pick`.
 
-`Insiyab.strings`.
-
-### Rich-text editor
-
-```html
-<link rel="stylesheet" href="insiyab/plugins/insiyab-editor.css">
-<script src="insiyab/plugins/insiyab-editor.js" defer></script>
-
-<label class="ins-label" for="notes">الملاحظات</label>
-<textarea class="ins-textarea" id="notes" name="notes" data-ins-editor></textarea>
-```
-
-A `<textarea>` becomes a small editor: headings, bold, emphasis, bulleted and numbered
-lists, and links, or only the tools its value names (`data-ins-editor="bold italic
-link"`, from `h2 h3 bold italic ul ol link`). The textarea stays the form's field,
-out of sight, and holds the HTML: only `p`, `br`, `h2`, `h3`, `strong`, `em`, `ul`,
-`ol`, `li` and `a` (http, https, mailto, tel or the same site), so the form sends what
-it always sent. Without the script it is the plain textarea. Its label, hint,
-placeholder, `required`, `disabled` and `readonly` carry over, and every change is an
-`input` on the textarea.
-
-Pasted or dropped content is brought down to the same tags first. Emphasis is colour,
-as everywhere in `.ins-prose`. Ctrl+B, Ctrl+I and Ctrl+K (a link) work on any keyboard
-layout, Alt+F10 reaches the toolbar, which is one Tab stop moved along by the arrows,
-and Esc goes back to the text. `data-ins-height` on the textarea is the least height
-of the writing area. `Insiyab.editor(el)` gives the HTML, `Insiyab.editor(el, html)`
-sets it (cleaned), and `Insiyab.editor.clean(html)` is the cleaning on its own. A
-server must still clean what it receives. The words are under `editor` in
 ## React
 
 `@insiyab/react`, on npm and in [packages/react](packages/react/README.md), is a set of React components over the same classes and attributes: the CSS

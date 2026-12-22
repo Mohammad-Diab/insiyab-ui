@@ -33,3 +33,20 @@ SitePlay.define({
     return s.state ? [] : ['لا حالة، فالمؤشر فارغ يحجز مكانه.'];
   }
 });
+
+SitePlay.define({
+  id: 'guard',
+  title: 'التنبيه قبل المغادرة',
+  controls: [
+    { key: 'own', label: 'برسالة من عندك', type: 'switch', desc: '' }
+  ],
+  extra: [
+    { group: 'الأساس', first: true, name: 'data-ins-guard', desc: 'على `<form>`: إذا غادر المستخدم الصفحة وفي النموذج تغيير لم يُحفظ، أو حفظ لم ينته أو تعذر، سأله المتصفح أولًا، وسألته المكتبة قبل أي رابط في الصفحة. وقيمتها نص السؤال إن شئت.' }
+  ],
+  html: function (s) {
+    return '<form data-ins-guard' + (s.own ? '="لم تُرسل الرسالة بعد. أتتركها؟"' : '') + '>\n' +
+      '  <div class="ins-field">\n    <label class="ins-label" for="g-title">العنوان</label>\n    <input class="ins-input" id="g-title" name="title">\n  </div>\n' +
+      '  <p><a href="inputs.html">صفحة أخرى</a></p>\n</form>';
+  },
+  notes: function () { return ['اكتب في الحقل ثم انقر الرابط، فتُسأل قبل أن تغادر.']; }
+});

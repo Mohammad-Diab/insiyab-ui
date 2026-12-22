@@ -11,11 +11,20 @@
 </p>
 <demo-play of="save"></demo-play>
 
+<h2 id="guard">التنبيه قبل المغادرة</h2>
+<p>
+  ضع <code>data-ins-guard</code> على النموذج، فإذا هم المستخدم بمغادرة الصفحة وفيه تغيير لم يُحفظ سُئل أولًا: يسأله المتصفح إن أغلق الصفحة أو أعاد تحميلها،
+  وتسأله المكتبة إن نقر رابطًا فيها. وفي النموذج الذي يحفظ نفسه يكفي أن يكون حفظ لم ينته أو تعذر. وإرسال النموذج يرفع السؤال.
+</p>
+<demo-play of="guard"></demo-play>
+
 <h2 id="api" data-level="advanced">التحكم بـ JavaScript</h2>
 <p>تضع الحالة من جافاسكربت، أو تحفظ النموذج على الخادم بنفسك حين يطلق حدثه.</p>
 <demo-code lang="js">
 Insiyab.saveState('#status', 'saving');             // أو 'saved' أو 'error' أو 'idle'
 Insiyab.saveState('#status', 'saved', 'حُفظت المسودة');
+Insiyab.guard('#draft');                             // هل فيه ما لم يُحفظ؟
+Insiyab.guard('#draft', false);                      // ما فيه الآن محفوظ
 
 document.addEventListener('ins:autosave', async (e) => {
   e.preventDefault();

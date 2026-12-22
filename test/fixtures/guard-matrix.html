@@ -1,0 +1,140 @@
+<!doctype html>
+<!-- Fixtures for guard-matrix.test.mjs: links of every kind, guarded forms (plain, with its own question, self-saving, English), an unguarded one, matrices with a suggested choice (a table, a card grid, an English one), and generated marks on a note, a paragraph, a pill, a badge, cells, a card, a button and a chip. -->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Insiyab guard, matrix and generated-mark fixtures</title>
+  <link rel="stylesheet" href="../../dist/insiyab.css">
+  <script src="../../dist/insiyab.js"></script>
+</head>
+<body>
+<main class="ins-container ins-stack" style="padding-block: 2rem 30rem; max-inline-size: 48rem">
+
+  <p id="links">
+    <a id="away" href="other.html">صفحة أخرى</a>
+    <a id="query" href="?x=1">استعلام</a>
+    <a id="hash" href="#sec">قسم</a>
+    <a id="bare" href="#">أعلى</a>
+    <a id="blank" href="other.html" target="_blank">نافذة جديدة</a>
+    <a id="dl" href="file.txt" download>تنزيل</a>
+    <a id="js" href="javascript:void(0)">سكربت</a>
+    <a id="same" href="guard-matrix.html#sec">نفس الصفحة</a>
+  </p>
+  <p id="sec">قسم</p>
+
+  <form id="g1" data-ins-guard action="#">
+    <input class="ins-input" id="g1-name" name="name" value="ثابت" aria-label="الاسم">
+    <label class="ins-check"><input type="checkbox" id="g1-chk" name="chk"> علامة</label>
+    <select class="ins-select" id="g1-sel" name="sel" aria-label="اختيار"><option value="a" selected>أ</option><option value="b">ب</option></select>
+    <textarea class="ins-textarea" id="g1-txt" name="txt" aria-label="نص"></textarea>
+    <button class="ins-btn" type="submit" id="g1-send">إرسال</button>
+  </form>
+
+  <form id="g2" data-ins-guard="هل تريد ترك المسودة؟" action="#">
+    <input class="ins-input" id="g2-name" name="n" aria-label="المسودة">
+  </form>
+
+  <form id="g-auto" data-ins-guard data-ins-autosave="100" action="#">
+    <input class="ins-input" id="ga-name" name="n" value="س" aria-label="تلقائي">
+  </form>
+
+  <form id="plain" action="#">
+    <input class="ins-input" id="plain-name" name="n" aria-label="غير محروس">
+  </form>
+
+  <div lang="en" dir="ltr">
+    <form id="g-en" data-ins-guard action="#">
+      <input class="ins-input" id="en-name" name="n" aria-label="Name">
+    </form>
+  </div>
+
+  <div id="late"></div>
+
+  <h2>Matrix</h2>
+  <div class="ins-table-wrap">
+    <table class="ins-matrix" id="m1">
+      <thead><tr><th></th><th>أ</th><th>ب</th><th>ج</th></tr></thead>
+      <tbody>
+        <tr id="m1-r1"><th scope="row">الأول</th>
+          <td><label class="ins-check"><input type="radio" name="m1-a" value="1" id="m1-a1"></label></td>
+          <td><label class="ins-check"><input type="radio" name="m1-a" value="2" id="m1-a2" data-ins-suggested></label></td>
+          <td><label class="ins-check"><input type="radio" name="m1-a" value="3" id="m1-a3" checked></label></td>
+        </tr>
+        <tr id="m1-r2"><th scope="row">الثاني</th>
+          <td><label class="ins-check"><input type="radio" name="m1-b" value="1" id="m1-b1"></label></td>
+          <td><label class="ins-check"><input type="radio" name="m1-b" value="2" id="m1-b2"></label></td>
+          <td><label class="ins-check"><input type="radio" name="m1-b" value="3" id="m1-b3" data-ins-suggested="مقترحة" checked></label></td>
+        </tr>
+        <tr id="m1-r3"><th scope="row">الثالث</th>
+          <td><label class="ins-check"><input type="radio" name="m1-c" value="1" id="m1-c1" checked></label></td>
+          <td><label class="ins-check"><input type="radio" name="m1-c" value="2" id="m1-c2"></label></td>
+          <td><label class="ins-check"><input type="radio" name="m1-c" value="3" id="m1-c3"></label></td>
+        </tr>
+        <tr id="m1-r4"><th scope="row">الرابع</th>
+          <td><label class="ins-check"><input type="radio" name="m1-d" value="1" id="m1-d1" data-ins-suggested aria-describedby="m1-hint"></label></td>
+          <td><label class="ins-check"><input type="radio" name="m1-d" value="2" id="m1-d2"></label></td>
+          <td><label class="ins-check"><input type="radio" name="m1-d" value="3" id="m1-d3"></label></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p id="m1-hint">تلميح قائم</p>
+
+  <div class="ins-table-wrap">
+    <table class="ins-matrix ins-matrix--cards" id="m2">
+      <thead><tr><th></th><th>ضعيف</th><th>جيد</th><th>ممتاز</th></tr></thead>
+      <tbody>
+        <tr id="m2-r1"><th scope="row">الوضوح</th>
+          <td><label class="ins-matrix-cell" id="m2-a1-l"><input type="radio" name="m2-a" value="1" id="m2-a1"><span class="ins-matrix-points">1</span>غامض.</label></td>
+          <td><label class="ins-matrix-cell" id="m2-a3-l"><input type="radio" name="m2-a" value="3" id="m2-a3" data-ins-suggested checked><span class="ins-matrix-points">3</span>واضح.</label></td>
+          <td><label class="ins-matrix-cell" id="m2-a5-l"><input type="radio" name="m2-a" value="5" id="m2-a5"><span class="ins-matrix-points">5</span>ممتاز.</label></td>
+        </tr>
+        <tr id="m2-r2"><th scope="row">الكلفة</th>
+          <td><label class="ins-matrix-cell" id="m2-b1-l"><input type="radio" name="m2-b" value="1" id="m2-b1" data-ins-suggested><span class="ins-matrix-points">1</span>عالية.</label></td>
+          <td><label class="ins-matrix-cell" id="m2-b3-l"><input type="radio" name="m2-b" value="3" id="m2-b3" checked><span class="ins-matrix-points">3</span>مقبولة.</label></td>
+          <td><label class="ins-matrix-cell" id="m2-b5-l"><input type="radio" name="m2-b" value="5" id="m2-b5"><span class="ins-matrix-points">5</span>منخفضة.</label></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div lang="en" dir="ltr">
+    <div class="ins-table-wrap">
+      <table class="ins-matrix ins-matrix--cards" id="m3">
+        <thead><tr><th></th><th>Low</th><th>High</th></tr></thead>
+        <tbody>
+          <tr id="m3-r1"><th scope="row">Clarity</th>
+            <td><label class="ins-matrix-cell" id="m3-a1-l"><input type="radio" name="m3-a" value="1" id="m3-a1" data-ins-suggested><span class="ins-matrix-points">1</span>Unclear.</label></td>
+            <td><label class="ins-matrix-cell" id="m3-a2-l"><input type="radio" name="m3-a" value="2" id="m3-a2" checked><span class="ins-matrix-points">2</span>Clear.</label></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2>Generated</h2>
+  <p class="ins-note ins-note--info" id="gen-note" data-ins-generated>نص مولد.</p>
+  <p id="gen-words" data-ins-generated="اقتراح المساعد">فقرة مولدة</p>
+  <span class="ins-pill ins-pill--info" id="gen-pill" data-ins-generated>مسودة</span>
+  <span class="ins-pill ins-pill--ok" id="gen-pill-words" data-ins-generated="كتبه النظام">جاهز</span>
+  <span class="ins-badge" id="gen-badge" data-ins-generated>3</span>
+  <div class="ins-table-wrap">
+    <table class="ins-table" id="gen-table">
+      <thead><tr><th id="gen-th" data-ins-generated>الرأس</th><th>الملخص</th></tr></thead>
+      <tbody><tr><td id="gen-td" data-ins-generated="ملخص آلي">الخلية</td><td id="gen-plain">عادية</td></tr></tbody>
+    </table>
+  </div>
+  <table class="ins-matrix ins-matrix--cards" id="m4">
+    <thead><tr><th></th><th>ج</th></tr></thead>
+    <tbody><tr><th scope="row">الصف</th>
+      <td><label class="ins-matrix-cell" id="gen-card" data-ins-generated="خلية مقترحة"><input type="radio" name="m4-a" value="3" id="m4-a3"><span class="ins-matrix-points">3</span>نص.</label></td>
+    </tr></tbody>
+  </table>
+  <button class="ins-btn" type="button" id="gen-btn" data-ins-generated>زر</button>
+  <span class="ins-chip" id="gen-chip" data-ins-generated>وسم</span>
+  <div lang="en" dir="ltr"><p id="gen-en" data-ins-generated>Generated text.</p></div>
+  <p id="gen-late">فقرة لاحقة</p>
+</main>
+</body>
+</html>

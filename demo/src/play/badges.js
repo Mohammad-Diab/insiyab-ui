@@ -156,3 +156,28 @@ SitePlay.define({
   },
   notes: function (s) { return s.shown ? ['النقطة لا يسمعها قارئ الشاشة، فاذكر الجديد في اسم الزر، كما في الشيفرة.'] : []; }
 });
+
+SitePlay.define({
+  id: 'generated',
+  title: 'علامة المحتوى المولد',
+  owns: 'ins-generated',
+  controls: [
+    { key: 'host', label: 'على', type: 'seg', value: 'note', choices: [
+      { value: 'note', label: 'ملاحظة' },
+      { value: 'pill', label: 'شارة' },
+      { value: 'cell', label: 'خلية جدول' }
+    ] },
+    { key: 'words', label: 'بكلمات من عندك', type: 'switch', desc: '' }
+  ],
+  extra: [
+    { group: 'الأساس', first: true, name: 'data-ins-generated', desc: 'على أي عنصر: محتواه مولد آليًا. فيضع السكربت في أوله علامة بشرارة وكلمات، هي قيمة السمة أو «توليد آلي». وفي الشارة وخلية الجدول وبطاقة المصفوفة تكفي الشرارة، وتصير كلماتها اسمها وتلميحها.' },
+    { group: 'الأساس', name: 'ins-generated', desc: 'العلامة التي يضعها السكربت، فلا تكتبها بنفسك.' },
+    { group: 'الأساس', name: 'ins-generated--icon', desc: 'العلامة بالشرارة وحدها.' }
+  ],
+  html: function (s) {
+    var at = ' data-ins-generated' + (s.words ? '="اقتراح المساعد"' : '');
+    if (s.host === 'pill') return '<span class="ins-pill ins-pill--info"' + at + '>مسودة</span>';
+    if (s.host === 'cell') return '<div class="ins-table-wrap">\n  <table class="ins-table">\n    <thead><tr><th>البند</th><th>الملخص</th></tr></thead>\n    <tbody><tr><td>الطلب 412</td><td' + at + '>تأخر الشحن يومين.</td></tr></tbody>\n  </table>\n</div>';
+    return '<p class="ins-note ins-note--info"' + at + '>يغلب على الطلبات المرتجعة هذا الشهر عيب في التغليف.</p>';
+  }
+});

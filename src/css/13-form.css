@@ -1366,6 +1366,27 @@ html[dir] .ins-matrix--cards tbody tr > th:first-child { border-radius: var(--in
 }
 .ins-matrix-cell:has(> input:checked) .ins-matrix-points { background: var(--ins-primary-mid); color: var(--ins-on-primary-mid); }
 
+/* A suggested choice (`data-ins-suggested` on its input): a dashed brand rim and a tag, so it stays in sight after another cell is chosen. */
+.ins-matrix tbody td:has(> label:not(.ins-matrix-cell) > input[data-ins-suggested]) { position: relative; }
+.ins-matrix tbody td:has(> label:not(.ins-matrix-cell) > input[data-ins-suggested])::after { content: ""; position: absolute; inset: 4px; border: 1.5px dashed var(--ins-primary-mid); border-radius: var(--ins-r-sm); pointer-events: none; }
+.ins-matrix-cell:has(> input[data-ins-suggested]) { border-style: dashed; border-color: var(--ins-primary-mid); }
+.ins-matrix-cell:has(> input[data-ins-suggested]:checked) { border-style: solid; }
+.ins-matrix-tag {
+  display: block;
+  inline-size: fit-content;
+  margin: .125rem auto 0;
+  padding: 0 .375rem;
+  border-radius: var(--ins-r-pill);
+  background: var(--ins-tone-brand-bg);
+  color: var(--ins-tone-brand);
+  font-size: .625rem;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.ins-matrix-cell > .ins-matrix-tag { align-self: flex-start; margin: 0; }
+.ins-matrix-cell:has(> .ins-matrix-points) > .ins-matrix-tag { position: absolute; inset-block-start: .75rem; inset-inline-end: .75rem; }
+
 /* ------------------------------------------------------------ inline blank */
 /* A field inside running text: it sits on the line's baseline at the text's own size and leaves the line height alone; `size` sets its width. */
 .ins-blank {

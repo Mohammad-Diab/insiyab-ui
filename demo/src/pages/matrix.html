@@ -34,6 +34,32 @@
 </p>
 <demo-play of="matrix"></demo-play>
 
+<h2 id="suggested">الاختيار المقترح</h2>
+<p>
+  إذا اقترح النظام إجابة لكل صف وترك القرار لصاحبه، فضع <code>data-ins-suggested</code> على زر الاقتراح. فتُرسم خليته بإطار متقطع ووسم «مقترح»،
+  وتبقى كذلك وإن اختار المستخدم غيرها، فيرى الاقتراح واختياره معًا. والصف الذي يخالف اختيارُه الاقتراح يأخذ <code>.is-overridden</code> دون أن يتغير شكله،
+  ويخبرك حدث <code>ins:matrix</code> بذلك عند كل اختيار.
+</p>
+<demo-example>
+  <div class="ins-table-wrap">
+    <table class="ins-matrix ins-matrix--cards">
+      <thead><tr><th></th><th>ضعيف</th><th>جيد</th><th>ممتاز</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">وضوح العرض</th>
+          <td><label class="ins-matrix-cell"><input type="radio" name="s-clarity" value="1"><span class="ins-matrix-points">1</span>الفكرة غامضة.</label></td>
+          <td><label class="ins-matrix-cell"><input type="radio" name="s-clarity" value="3" data-ins-suggested checked><span class="ins-matrix-points">3</span>واضح في أغلبه.</label></td>
+          <td><label class="ins-matrix-cell"><input type="radio" name="s-clarity" value="5"><span class="ins-matrix-points">5</span>واضح كله.</label></td>
+        </tr>
+        <tr><th scope="row">الكلفة</th>
+          <td><label class="ins-matrix-cell"><input type="radio" name="s-cost" value="1" data-ins-suggested><span class="ins-matrix-points">1</span>أعلى من الميزانية.</label></td>
+          <td><label class="ins-matrix-cell"><input type="radio" name="s-cost" value="3" checked><span class="ins-matrix-points">3</span>ضمن الميزانية.</label></td>
+          <td><label class="ins-matrix-cell"><input type="radio" name="s-cost" value="5"><span class="ins-matrix-points">5</span>أقل منها بوضوح.</label></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</demo-example>
+
 <h2 id="options">الخيارات</h2>
 <p>كل ما في مصفوفة الاختيار من كلاسات وسمات.</p>
 <demo-options></demo-options>
