@@ -122,6 +122,7 @@
   --ins-ctl-bg: rgba(255, 255, 255, .06);
   --ins-ctl-bg-hover: rgba(255, 255, 255, .11);
   --ins-zebra: rgba(255, 255, 255, .035);
+  --ins-row-hover: transparent;
   --ins-row-inner: rgba(255, 255, 255, .055);
   --ins-surface: rgba(255, 255, 255, .05);
   --ins-surface-2: rgba(255, 255, 255, .03);

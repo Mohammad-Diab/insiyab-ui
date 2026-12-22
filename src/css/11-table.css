@@ -201,7 +201,8 @@ html .ins-panel .ins-table tbody td:is(:first-child, :last-child) { border-left:
 }
 /* Hover is a state and outranks the stripe, or an even row under the pointer reads
    as both at once and lands somewhere between the two. */
-.ins-table tbody tr:hover > td { background: var(--ins-surface-hover); background-image: none; }
+.ins-table tbody tr:hover > td { background: var(--ins-surface-hover); background-image: linear-gradient(var(--ins-row-hover), var(--ins-row-hover)); }
+.ins-panel .ins-table { --ins-row-hover: transparent; }
 .ins-panel .ins-table tbody tr:hover > td { background: var(--ins-surface-hover); }
 
 /* The figures column. `text-align: end` was two bugs at once.
@@ -592,6 +593,6 @@ html[dir="ltr"] .ins-table-wrap--pin .ins-table :is(th, td):first-child { positi
           backdrop-filter: var(--ins-blur-bar);
 }
 .ins-table-wrap--pin .ins-table tbody tr:hover > td:first-child {
-  background-image: linear-gradient(var(--ins-surface-hover), var(--ins-surface-hover));
+  background-image: linear-gradient(var(--ins-row-hover), var(--ins-row-hover)), linear-gradient(var(--ins-surface-hover), var(--ins-surface-hover));
 }
 .ins-table-wrap--pin .ins-table th:first-child { z-index: 3; }

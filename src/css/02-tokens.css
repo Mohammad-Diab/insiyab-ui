@@ -208,6 +208,7 @@
      across seven columns, not a second kind of row. Strong enough to survive the
      de-nested fill inside a panel, which is where these tables mostly live. */
   --ins-zebra: rgba(15, 23, 42, .032);
+  --ins-row-hover: rgba(15, 23, 42, .06);
   /* A table's row card, *inside a panel*. De-nesting gave it `--ins-glass-inner`,
      a white at 50% — which over a panel that is already near-white composited to
      (254,253,254) against a (253,251,252) ground. A difference of 5 across three
