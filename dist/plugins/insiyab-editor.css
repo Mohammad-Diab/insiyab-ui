@@ -1,0 +1,111 @@
+/*! Insiyab UI v0.7.1 · https://mohammad-diab.github.io/insiyab-ui/demo/ · Apache-2.0 (fonts: OFL 1.1, see fonts/LICENSE-*.txt) */
+/* Insiyab · Editor plugin: the editor drawn as a field, its toolbar of icon buttons over the writing area, the link bar, and the textarea it keeps out of sight. */
+
+.ins-editor {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ins-ctl-bd);
+  border-radius: var(--ins-r-md);
+  background: var(--ins-ctl-bg);
+  box-shadow: var(--ins-bevel-dim), var(--ins-sh-subtle);
+  transition: border-color var(--ins-t-base) var(--ins-ease), box-shadow var(--ins-t-base) var(--ins-ease), background var(--ins-t-base) var(--ins-ease);
+}
+.ins-editor:hover:not(:focus-within) { border-color: rgba(var(--ins-primary-rgb), .35); }
+.ins-editor:has(.ins-editor-area:focus) {
+  background-color: var(--ins-glass-strong);
+  border-color: rgba(var(--ins-primary-rgb), .55);
+  box-shadow: var(--ins-glow), var(--ins-bevel-dim), 0 4px 16px rgba(var(--ins-primary-rgb), .10);
+}
+.ins-editor:has(.ins-editor-area[aria-invalid="true"]) { border-color: color-mix(in srgb, var(--ins-tone-bad) 55%, transparent); }
+.ins-editor.is-disabled { opacity: .55; }
+
+.ins-editor-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .125rem;
+  padding: .3125rem;
+  border-block-end: 1px solid var(--ins-line);
+}
+.ins-editor-sep { inline-size: 1px; block-size: 1.25rem; margin-inline: .25rem; background: var(--ins-line); }
+.ins-editor-btn {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ins-r-sm);
+  background: none;
+  color: var(--ins-text-2);
+  cursor: pointer;
+  transition: background var(--ins-t-pop) var(--ins-ease), color var(--ins-t-pop) var(--ins-ease);
+}
+.ins-editor-btn::before { content: ""; inline-size: 1.125rem; block-size: 1.125rem; background: currentColor; -webkit-mask: var(--ins-editor-icon) center / contain no-repeat; mask: var(--ins-editor-icon) center / contain no-repeat; }
+.ins-editor-btn:hover:not(:disabled) { background: var(--ins-surface-hover); color: var(--ins-text-1); }
+.ins-editor-btn[aria-pressed="true"] { background: var(--ins-tone-brand-bg); color: var(--ins-tone-brand); }
+.ins-editor-btn:focus-visible { outline: 0; box-shadow: var(--ins-focus-ring); }
+.ins-editor-btn:disabled { opacity: .45; cursor: not-allowed; }
+.ins-editor-btn { min-inline-size: var(--ins-tap, 0px); min-block-size: var(--ins-tap, 0px); }
+
+.ins-editor-btn[data-ins-cmd="h2"] { --ins-editor-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5v14M11 5v14M3 12h8M15 10a2.5 2.5 0 0 1 5 0c0 2-5 4.5-5 8h5'/%3E%3C/svg%3E"); }
+.ins-editor-btn[data-ins-cmd="h3"] { --ins-editor-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5v14M11 5v14M3 12h8M15 8h5l-3 3.5a3 3 0 1 1-2.2 5'/%3E%3C/svg%3E"); }
+.ins-editor-btn[data-ins-cmd="bold"] { --ins-editor-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z'/%3E%3C/svg%3E"); }
+.ins-editor-btn[data-ins-cmd="italic"] { --ins-editor-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5h7M6 19h7M14.5 5l-5 14'/%3E%3C/svg%3E"); }
+.ins-editor-btn[data-ins-cmd="ul"] { --ins-editor-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11'/%3E%3Cpath d='M4.5 6h.01M4.5 12h.01M4.5 18h.01' stroke-width='3'/%3E%3C/svg%3E"); }
+.ins-editor-btn[data-ins-cmd="ol"] { --ins-editor-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 6h10M10 12h10M10 18h10'/%3E%3Cpath d='M4 4.5h1.5V9M4 9h3M4 14.2a1.4 1.4 0 0 1 2.8.3c0 1-2.8 1.8-2.8 3.5h3' stroke-width='1.5'/%3E%3C/svg%3E"); }
+.ins-editor-btn[data-ins-cmd="link"] { --ins-editor-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'/%3E%3C/svg%3E"); }
+/* The list icons put their marks where the editor's own lines start. */
+.ins-editor-btn:is([data-ins-cmd="ul"], [data-ins-cmd="ol"]):dir(rtl)::before { transform: scaleX(-1); }
+
+.ins-editor-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  padding: .5rem;
+  border-block-end: 1px solid var(--ins-line);
+  background: var(--ins-glass-inner);
+}
+.ins-editor-link[hidden] { display: none; }
+.ins-editor-link > .ins-input { flex: 1 1 12rem; inline-size: auto; }
+
+.ins-editor-area {
+  min-block-size: var(--ins-height, 9rem);
+  max-block-size: 60vh;
+  max-inline-size: none;
+  overflow-y: auto;
+  padding: .75rem .875rem;
+  font-size: .9375rem;
+  line-height: 1.8;
+  outline: 0;
+  overflow-wrap: anywhere;
+}
+.ins-editor-area > :first-child { margin-block-start: 0; }
+/* execCommand writes <i>, which .ins-prose does not know: emphasis is colour here as there. */
+.ins-editor-area :is(i, em) { font-style: normal; color: var(--ins-tone-brand); }
+.ins-editor-area.is-slanted :is(i, em) { font-style: italic; }
+.ins-editor.is-empty .ins-editor-area::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  color: var(--ins-text-3);
+  pointer-events: none;
+}
+
+/* The textarea itself stays in the form, out of sight, so the form sends it and the browser can point at it. */
+.ins-editor > .ins-editor-source {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  resize: none;
+}

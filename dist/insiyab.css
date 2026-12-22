@@ -364,6 +364,7 @@
      across seven columns, not a second kind of row. Strong enough to survive the
      de-nested fill inside a panel, which is where these tables mostly live. */
   --ins-zebra: rgba(15, 23, 42, .032);
+  --ins-row-hover: rgba(15, 23, 42, .06);
   /* A table's row card, *inside a panel*. De-nesting gave it `--ins-glass-inner`,
      a white at 50% — which over a panel that is already near-white composited to
      (254,253,254) against a (253,251,252) ground. A difference of 5 across three
@@ -623,6 +624,7 @@ html[dir="ltr"] { --ins-font-body: var(--ins-font-body-en); }
   --ins-ctl-bg: rgba(255, 255, 255, .06);
   --ins-ctl-bg-hover: rgba(255, 255, 255, .11);
   --ins-zebra: rgba(255, 255, 255, .035);
+  --ins-row-hover: transparent;
   --ins-row-inner: rgba(255, 255, 255, .055);
   --ins-surface: rgba(255, 255, 255, .05);
   --ins-surface-2: rgba(255, 255, 255, .03);
@@ -739,6 +741,7 @@ html[dir="ltr"] { --ins-font-body: var(--ins-font-body-en); }
     --ins-ctl-bg: rgba(255, 255, 255, .06);
     --ins-ctl-bg-hover: rgba(255, 255, 255, .11);
     --ins-zebra: rgba(255, 255, 255, .035);
+    --ins-row-hover: transparent;
     --ins-row-inner: rgba(255, 255, 255, .055);
     --ins-surface: rgba(255, 255, 255, .05);
     --ins-surface-2: rgba(255, 255, 255, .03);
@@ -1239,6 +1242,16 @@ html[data-ins-gutter]:has(dialog:modal) { scrollbar-gutter: stable; }
   text-overflow: ellipsis;
 }
 .ins-shell-brand-role { display: block; font-size: .6875rem; color: var(--ins-text-2); }
+/* A long name, opted in with `.ins-shell-brand--wrap`: a step smaller, on up to two balanced lines. */
+.ins-shell-brand--wrap .ins-shell-brand-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: .8125rem;
+  line-height: 1.35;
+  white-space: normal;
+  text-wrap: balance;
+}
 
 /* --------------------------------------------------------------- navigation */
 .ins-shell-group {
@@ -2171,6 +2184,49 @@ html[data-ins-scrollbar="lead"]:has(.ins-topbar) > body {
   .ins-split:not(.ins-split--v) > .ins-split-handle { display: none; }
 }
 
+/* ------------------------------------------------------------ document viewer */
+/* A document in a pane: `.ins-viewer` holds a bar (`.ins-viewer-bar`, its title `.ins-viewer-title`) over a body (`.ins-viewer-body`) that scrolls by itself or holds an iframe, object, image or text that fills it. */
+.ins-viewer {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+.ins-split-pane:has(> .ins-viewer) { overflow: hidden; scrollbar-gutter: auto; }
+.ins-viewer-bar {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  min-block-size: 3rem;
+  padding: .375rem .75rem;
+  border-block-end: 1px solid var(--ins-hr);
+  background: var(--ins-glass-inner);
+}
+.ins-viewer-title {
+  flex: 1 1 8rem;
+  min-inline-size: 0;
+  margin: 0;
+  font-size: var(--ins-fs-sm);
+  font-weight: 700;
+  color: var(--ins-text-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ins-viewer-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ins-viewer-body > :is(iframe, object, embed) { display: block; inline-size: 100%; block-size: 100%; border: 0; }
+.ins-viewer-body > img { display: block; max-inline-size: 100%; block-size: auto; margin-inline: auto; }
+.ins-viewer-body > :is(.ins-prose, article) { padding: 1.25rem 1.5rem; }
+
 /* ==========================================================================
    Insiyab · type and content
    ==========================================================================
@@ -2369,6 +2425,10 @@ html[dir="ltr"] .ins-prose { line-height: 1.65; }
   border-radius: 0;
   background: none;
 }
+
+/* A formula (MathML's `<math>`, or a renderer's `.katex` / `.MathJax`) is an isolated left-to-right island like code; one on a line of its own scrolls when it is too wide. */
+.ins-prose :is(math, .katex, .katex-display, mjx-container, .MathJax) { direction: ltr; unicode-bidi: isolate; }
+.ins-prose :is(math[display="block"], .katex-display, mjx-container[display="true"]) { max-inline-size: 100%; overflow-x: auto; overflow-y: hidden; }
 
 .ins-prose :is(img, video) {
   max-inline-size: 100%;
@@ -2996,6 +3056,50 @@ html[dir="ltr"] .ins-dl dd.ins-num { text-align: left; }
 .ins-comment--own .ins-comment-time::after { content: "·"; margin-inline-start: .5rem; }
 .ins-comment--own .ins-comment-text { text-align: end; }
 
+/* --------------------------------------------------------------- media */
+/* A cover across the top of a card (`.ins-card-media` as its first child, an img, picture or video), with `.ins-card-body` for the text under it; 16:9 unless `data-ins-ratio` says otherwise. */
+.ins-card:has(> .ins-card-media) { overflow: hidden; }
+.ins-card-media {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: var(--ins-ratio, 16 / 9);
+  object-fit: cover;
+  border-block-end: 1px solid var(--ins-hr);
+  border-radius: calc(var(--ins-r-md) - 1px) calc(var(--ins-r-md) - 1px) 0 0;
+  background: var(--ins-skel-base);
+}
+.ins-card-media > :is(img, video) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.ins-card-body { display: flex; flex-direction: column; gap: .375rem; padding: 1rem 1.25rem 1.25rem; }
+.ins-card-body > * { margin: 0; }
+:root[data-ins-theme="dark"] .ins-card-media { filter: brightness(.9); }
+/* The rule above, for an OS set to dark — emitted by build.mjs. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-ins-theme="light"]) .ins-card-media {
+    filter: brightness(.9);
+  }
+}
+
+/* A video or an embedded page in a frame of its own size (16:9, or `data-ins-ratio`), at the medium radius, shimmering until it has loaded. */
+.ins-media {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: var(--ins-ratio, 16 / 9);
+  overflow: hidden;
+  border-radius: var(--ins-r-md);
+  border: 1px solid var(--ins-line);
+  background: var(--ins-skel-base);
+}
+.ins-media > :is(iframe, video, object, embed, img) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border: 0; }
+.ins-media > video { object-fit: contain; }
+.ins-media > img { object-fit: cover; }
+:root[data-ins-js] .ins-media:not(.is-loaded) {
+  background: linear-gradient(90deg, var(--ins-skel-base), var(--ins-skel-hi), var(--ins-skel-base)) 0 0 / 240% 100%;
+  animation: ins-skel 1.8s 6;
+}
+.ins-media.is-loaded:has(> video) { background: #000; }
+
 /* ==========================================================================
    Insiyab · stat tile
    ==========================================================================
@@ -3357,7 +3461,8 @@ html .ins-panel .ins-table tbody td:is(:first-child, :last-child) { border-left:
 }
 /* Hover is a state and outranks the stripe, or an even row under the pointer reads
    as both at once and lands somewhere between the two. */
-.ins-table tbody tr:hover > td { background: var(--ins-surface-hover); background-image: none; }
+.ins-table tbody tr:hover > td { background: var(--ins-surface-hover); background-image: linear-gradient(var(--ins-row-hover), var(--ins-row-hover)); }
+.ins-panel .ins-table { --ins-row-hover: transparent; }
 .ins-panel .ins-table tbody tr:hover > td { background: var(--ins-surface-hover); }
 
 /* The figures column. `text-align: end` was two bugs at once.
@@ -3754,9 +3859,26 @@ html[dir="ltr"] .ins-table-wrap--pin .ins-table :is(th, td):first-child { positi
           backdrop-filter: var(--ins-blur-bar);
 }
 .ins-table-wrap--pin .ins-table tbody tr:hover > td:first-child {
-  background-image: linear-gradient(var(--ins-surface-hover), var(--ins-surface-hover));
+  background-image: linear-gradient(var(--ins-row-hover), var(--ins-row-hover)), linear-gradient(var(--ins-surface-hover), var(--ins-surface-hover));
 }
 .ins-table-wrap--pin .ins-table th:first-child { z-index: 3; }
+
+/* ------------------------------------------------------------- cell tones */
+/* `data-ins-tone="ok|warn|bad|info|brand|mute"` on a cell: its tint laid over whatever fill the row has (stripe, hover, selected), and the tone's text colour. */
+.ins-table td[data-ins-tone] { --ins-cell-tone: transparent; color: var(--ins-cell-ink, inherit); font-weight: 600; }
+.ins-table td[data-ins-tone="ok"]    { --ins-cell-tone: var(--ins-tone-ok-bg);    --ins-cell-ink: var(--ins-tone-ok); }
+.ins-table td[data-ins-tone="warn"]  { --ins-cell-tone: var(--ins-tone-warn-bg);  --ins-cell-ink: var(--ins-tone-warn); }
+.ins-table td[data-ins-tone="bad"]   { --ins-cell-tone: var(--ins-tone-bad-bg);   --ins-cell-ink: var(--ins-tone-bad); }
+.ins-table td[data-ins-tone="info"]  { --ins-cell-tone: var(--ins-tone-info-bg);  --ins-cell-ink: var(--ins-tone-info); }
+.ins-table td[data-ins-tone="brand"] { --ins-cell-tone: var(--ins-tone-brand-bg); --ins-cell-ink: var(--ins-tone-brand); }
+.ins-table td[data-ins-tone="mute"]  { --ins-cell-tone: var(--ins-tone-mute-bg);  --ins-cell-ink: var(--ins-tone-mute); }
+.ins-table tbody tr > td[data-ins-tone] { background-image: linear-gradient(var(--ins-cell-tone), var(--ins-cell-tone)); }
+.ins-table tbody tr:hover > td[data-ins-tone] { background-image: linear-gradient(var(--ins-row-hover), var(--ins-row-hover)), linear-gradient(var(--ins-cell-tone), var(--ins-cell-tone)); }
+.ins-table tbody tr:is([aria-selected="true"], [aria-current]:not([aria-current="false"]), .is-selected) > td[data-ins-tone],
+.ins-panel .ins-table tbody tr:is([aria-selected="true"], [aria-current]:not([aria-current="false"]), .is-selected) > td[data-ins-tone] {
+  background: linear-gradient(var(--ins-cell-tone), var(--ins-cell-tone)), linear-gradient(var(--ins-tone-brand-bg), var(--ins-tone-brand-bg)), var(--ins-surface);
+}
+.ins-table td.is-editing[data-ins-tone] { background-image: none; color: var(--ins-text-1); }
 
 /* ==========================================================================
    Insiyab · button
@@ -5552,6 +5674,60 @@ html[dir] .ins-matrix--cards tbody tr > th:first-child { border-radius: var(--in
 }
 .ins-matrix-cell:has(> input:checked) .ins-matrix-points { background: var(--ins-primary-mid); color: var(--ins-on-primary-mid); }
 
+/* A suggested choice (`data-ins-suggested` on its input): a dashed brand rim and a tag, so it stays in sight after another cell is chosen. */
+.ins-matrix tbody td:has(> label:not(.ins-matrix-cell) > input[data-ins-suggested]) { position: relative; }
+.ins-matrix tbody td:has(> label:not(.ins-matrix-cell) > input[data-ins-suggested])::after { content: ""; position: absolute; inset: 4px; border: 1.5px dashed var(--ins-primary-mid); border-radius: var(--ins-r-sm); pointer-events: none; }
+.ins-matrix-cell:has(> input[data-ins-suggested]) { border-style: dashed; border-color: var(--ins-primary-mid); }
+.ins-matrix-cell:has(> input[data-ins-suggested]:checked) { border-style: solid; }
+.ins-matrix-tag {
+  display: block;
+  inline-size: fit-content;
+  margin: .125rem auto 0;
+  padding: 0 .375rem;
+  border-radius: var(--ins-r-pill);
+  background: var(--ins-tone-brand-bg);
+  color: var(--ins-tone-brand);
+  font-size: .625rem;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.ins-matrix-cell > .ins-matrix-tag { align-self: flex-start; margin: 0; }
+.ins-matrix-cell:has(> .ins-matrix-points) > .ins-matrix-tag { position: absolute; inset-block-start: .75rem; inset-inline-end: .75rem; }
+
+/* ------------------------------------------------------------ inline blank */
+/* A field inside running text: it sits on the line's baseline at the text's own size and leaves the line height alone; `size` sets its width. */
+.ins-blank {
+  display: inline-block;
+  box-sizing: content-box;
+  inline-size: auto;
+  min-inline-size: 3ch;
+  max-inline-size: 100%;
+  margin-inline: .125em;
+  padding: 0 .375em;
+  border: 0;
+  border-block-end: 2px solid rgba(var(--ins-primary-rgb), .45);
+  border-radius: 4px 4px 0 0;
+  background: var(--ins-tone-brand-bg);
+  color: var(--ins-text-1);
+  font: inherit;
+  line-height: 1.3;
+  vertical-align: baseline;
+  text-align: center;
+  unicode-bidi: plaintext;
+  transition: border-color var(--ins-t-base) var(--ins-ease), background var(--ins-t-base) var(--ins-ease);
+}
+@supports (field-sizing: content) {
+  .ins-blank:not([size]) { field-sizing: content; min-inline-size: 4ch; }
+}
+.ins-blank::placeholder { color: var(--ins-text-3); }
+.ins-blank:where(:hover:not(:disabled):not(:focus)) { border-block-end-color: rgba(var(--ins-primary-rgb), .75); }
+.ins-blank:focus { outline: 0; border-block-end-color: var(--ins-primary-mid); background: rgba(var(--ins-primary-rgb), .18); }
+.ins-blank:focus-visible { box-shadow: 0 0 0 3px var(--ins-tone-brand-bd); }
+.ins-blank:disabled { opacity: .6; cursor: not-allowed; }
+.ins-blank:is([aria-invalid="true"], :user-invalid, .ins-blank--bad) { border-block-end-color: var(--ins-tone-bad); background: var(--ins-tone-bad-bg); }
+.ins-blank.ins-blank--ok { border-block-end-color: var(--ins-tone-ok); background: var(--ins-tone-ok-bg); }
+
 /* ==========================================================================
    Insiyab · pill, badge, money, avatar
    ==========================================================================
@@ -5855,6 +6031,38 @@ html[dir] .ins-matrix--cards tbody tr > th:first-child { border-radius: var(--in
   pointer-events: none;
   animation: ins-pop var(--ins-t-pop) var(--ins-ease-spring);
 }
+
+/* The mark of generated content (`data-ins-generated`, its value the words): the script puts `.ins-generated` first inside the element, a spark and the words, or the spark alone in a pill, a badge, a table cell or a matrix card, where the words are its name and tooltip. */
+.ins-generated {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  margin-inline-end: .375rem;
+  padding: 0 .5rem;
+  border-radius: var(--ins-r-pill);
+  background: var(--ins-tone-brand-bg);
+  color: var(--ins-tone-brand);
+  font-size: .6875rem;
+  font-weight: 700;
+  line-height: 1.75;
+  white-space: nowrap;
+  vertical-align: -.15em;
+}
+.ins-generated::before {
+  content: "";
+  flex: 0 0 auto;
+  inline-size: 1.1em;
+  block-size: 1.1em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M10 3.5 11.7 9 17 10.5 11.7 12 10 17.5 8.3 12 3 10.5 8.3 9Z'/%3E%3Cpath d='M18 13.5 18.8 16.2 21.5 17 18.8 17.8 18 20.5 17.2 17.8 14.5 17 17.2 16.2Z'/%3E%3Cpath d='M18 2.5 18.6 4.4 20.5 5 18.6 5.6 18 7.5 17.4 5.6 15.5 5 17.4 4.4Z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M10 3.5 11.7 9 17 10.5 11.7 12 10 17.5 8.3 12 3 10.5 8.3 9Z'/%3E%3Cpath d='M18 13.5 18.8 16.2 21.5 17 18.8 17.8 18 20.5 17.2 17.8 14.5 17 17.2 16.2Z'/%3E%3Cpath d='M18 2.5 18.6 4.4 20.5 5 18.6 5.6 18 7.5 17.4 5.6 15.5 5 17.4 4.4Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.ins-generated--icon { margin-inline-end: .25rem; padding: .125rem; background: none; font-size: .8125rem; line-height: 1; }
+.ins-generated--icon::before { inline-size: 1em; block-size: 1em; }
+:is(.ins-pill, .ins-badge) > .ins-generated--icon { margin-inline: -.125rem 0; color: inherit; }
+.ins-matrix-cell > .ins-generated--icon { position: absolute; inset-block-start: .5rem; inset-inline-end: .5rem; margin: 0; }
+.ins-matrix-cell:has(> .ins-generated--icon) { padding-inline-end: 2rem; }
+.ins-matrix-cell:has(> .ins-generated--icon):has(> .ins-matrix-points) > .ins-matrix-tag { inset-inline-end: 2rem; }
 
 /* ==========================================================================
    Insiyab · feedback
@@ -6163,6 +6371,34 @@ html[dir] .ins-matrix--cards tbody tr > th:first-child { border-radius: var(--in
 .ins-progress--ok { --ins-progress-a: #22C55E; --ins-progress-b: #15803D; }
 .ins-progress--warn { --ins-progress-a: #F59E0B; --ins-progress-b: #B45309; }
 .ins-progress--bad { --ins-progress-a: #EF4444; --ins-progress-b: #B91C1C; }
+
+/* A native `<meter>`: a value within a known range, the bar the size of `.ins-progress`. With `low`, `high` or `optimum` its tone follows the region the browser puts the value in (good, fair, poor); without them it is the brand's. */
+.ins-gauge {
+  --ins-gauge-good: linear-gradient(90deg, #22C55E, #15803D);
+  --ins-gauge-fair: linear-gradient(90deg, #F59E0B, #B45309);
+  --ins-gauge-poor: linear-gradient(90deg, #EF4444, #B91C1C);
+  -webkit-appearance: none;
+          appearance: none;
+  display: block;
+  inline-size: 100%;
+  block-size: .5rem;
+  border: 0;
+  border-radius: var(--ins-r-pill);
+  background: var(--ins-ctl-bg-hover);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, .08);
+  overflow: hidden;
+}
+.ins-gauge:not([low], [high], [optimum]) { --ins-gauge-good: var(--ins-primary-mid); }
+.ins-gauge--sm { block-size: .25rem; }
+.ins-gauge--lg { block-size: .75rem; }
+.ins-gauge::-webkit-meter-inner-element { display: flex; flex-direction: column; block-size: 100%; }
+.ins-gauge::-webkit-meter-bar { block-size: 100%; border: 0; border-radius: inherit; background: transparent; }
+.ins-gauge::-webkit-meter-optimum-value { background: var(--ins-gauge-good); border-radius: inherit; transition: inline-size var(--ins-t-enter) var(--ins-ease); }
+.ins-gauge::-webkit-meter-suboptimum-value { background: var(--ins-gauge-fair); border-radius: inherit; transition: inline-size var(--ins-t-enter) var(--ins-ease); }
+.ins-gauge::-webkit-meter-even-less-good-value { background: var(--ins-gauge-poor); border-radius: inherit; transition: inline-size var(--ins-t-enter) var(--ins-ease); }
+.ins-gauge::-moz-meter-bar { background: var(--ins-gauge-good); border-radius: inherit; }
+.ins-gauge:-moz-meter-sub-optimum::-moz-meter-bar { background: var(--ins-gauge-fair); }
+.ins-gauge:-moz-meter-sub-sub-optimum::-moz-meter-bar { background: var(--ins-gauge-poor); }
 
 /* The ring, for a figure in a tile or beside a heading. Not a native element, so
    it carries its own role and value:
@@ -8595,13 +8831,15 @@ html[dir="ltr"] .ins-page-title {
 }
 
 /* --------------------------------------------------------------- values from attributes */
-/* One way to give an element a number: data-ins-size, data-ins-col, data-ins-height, and aria-valuenow on a ring. The script copies each into its variable; where CSS can read the attribute itself, it does so before the script runs. */
+/* One way to give an element a number: data-ins-size, data-ins-col, data-ins-height, data-ins-ratio, and aria-valuenow on a ring. The script copies each into its variable; where CSS can read the attribute itself, it does so before the script runs. */
 @property --ins-size { syntax: '*'; inherits: false; }
 @property --ins-height { syntax: '*'; inherits: false; }
+@property --ins-ratio { syntax: '*'; inherits: false; }
 @supports (x: attr(x type(*))) {
   [data-ins-size] { --ins-size: attr(data-ins-size type(<length>)); }
   [data-ins-height] { --ins-height: attr(data-ins-height type(<length>)); }
   [data-ins-col] { --ins-col: attr(data-ins-col type(<length>)); }
+  [data-ins-ratio] { --ins-ratio: attr(data-ins-ratio type(*)); }
   :is(.ins-ring, .ins-progress-icon)[aria-valuenow] {
     --ins-value: calc((attr(aria-valuenow type(<number>), 0) - attr(aria-valuemin type(<number>), 0)) * 100 / (attr(aria-valuemax type(<number>), 100) - attr(aria-valuemin type(<number>), 0)));
   }
@@ -8715,6 +8953,8 @@ html[dir="ltr"] .ins-page-title {
                          .ins-combo-list, .ins-progress, .ins-bulkbar,
                          .ins-anim-rise, .ins-anim-pop, .ins-anim-slide, .ins-dot) { animation: none; }
 [data-ins-fx="off"] .ins-skel { animation: none; background: var(--ins-skel-base); }
+/* On :root with the script's own attribute, to outweigh the shimmer's selector in 09-panel.css. */
+:root[data-ins-fx="off"][data-ins-js] .ins-media:not(.is-loaded) { animation: none; background: var(--ins-skel-base); }
 /* The script already skips the transition with effects off; this covers a page that
    turns them off while one is running. */
 [data-ins-fx="off"].ins-theme-sweep::view-transition-new(root),

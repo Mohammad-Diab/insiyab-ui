@@ -26,7 +26,10 @@
    line, for long names), `histogram` (bars that touch, for a distribution; several
    series overlap), `line` (`area` fills under it), `donut`, and `spark`, a line
    with no axes small enough to sit in a stat tile, and `radar`, a spoke per category
-   and a polygon per series (`data-ins-max="100"` fixes the outer ring). The
+   and a polygon per series (`data-ins-max="100"` fixes the outer ring), `scatter`,
+   a point per row from the first column of figures along and the next ones up
+   (`data-ins-ref="diagonal"` or a value draws a reference line), and `heatmap`, a
+   cell per row and series as deep as its value. The
    categories run the way the page reads, first at the right on an Arabic page (a
    radar's spokes go round counter-clockwise there); `dir="ltr"` on the figure turns
    a chart the other way. Figures are in the page's language with Latin digits, as
@@ -404,11 +407,130 @@
     });
   }
 
+  // The extent of the numbers in some lists, NaN left out.
+  function extent(lists) {
+    var lo = Infinity, hi = -Infinity;
+    lists.forEach(function (l) { l.forEach(function (v) { if (!isNaN(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }); });
+    return lo > hi ? { lo: 0, hi: 1 } : { lo: lo, hi: hi };
+  }
+
+  // A scatter's reference line: 'diagonal' (y = x), or a value on the vertical axis.
+  function refOf(fig) {
+    var given = fig.__insChart && fig.__insChart.ref;
+    var r = given !== undefined && given !== null ? String(given) : fig.getAttribute('data-ins-ref');
+    if (!r) return null;
+    if (r === 'diagonal') return { diagonal: true };
+    var v = num(r);
+    return isNaN(v) ? null : { value: v };
+  }
+
+  // A scatter: the first column of figures runs along, each one after it is a series up the side, a point per row named by the row's label.
+  function scatter(svg, fig, box, data) {
+    var xs = data.series[0] ? data.series[0].values : [], ys = data.series.slice(1);
+    if (!ys.length) return;
+    var ref = refOf(fig);
+    var ex = extent([xs]), ey = extent(ys.map(function (s) { return s.values; }));
+    if (ref && !ref.diagonal) { ey.lo = Math.min(ey.lo, ref.value); ey.hi = Math.max(ey.hi, ref.value); }
+    var tx, ty;
+    if (ref && ref.diagonal) { tx = ty = ticks(Math.min(ex.lo, ey.lo), Math.max(ex.hi, ey.hi), box.h < 160 ? 3 : 4); }
+    else { tx = ticks(ex.lo, ex.hi, box.w < 320 ? 3 : 5); ty = ticks(ey.lo, ey.hi, box.h < 160 ? 3 : 4); }
+    var xName = data.series[0].name, yName = ys.length === 1 ? ys[0].name : '';
+    var labelW = Math.max.apply(null, ty.list.map(function (v) { return show(fig, v, 'axis').length; })) * 7 + 12;
+    var p = { x0: labelW, x1: box.w - 10, y0: yName ? 24 : 10, y1: box.h - (xName ? 42 : 26) };
+    var X = function (along) { return box.rtl ? box.w - along : along; };
+    var px = function (v) { return X(p.x0 + (v - tx.lo) / ((tx.hi - tx.lo) || 1) * (p.x1 - p.x0)); };
+    var py = function (v) { return p.y1 - (v - ty.lo) / ((ty.hi - ty.lo) || 1) * (p.y1 - p.y0); };
+    var g = node('g', { 'class': 'ins-chart-grid' }, svg);
+    ty.list.forEach(function (v) {
+      var y = py(v);
+      node('line', { x1: X(p.x0), x2: X(p.x1), y1: y, y2: y, 'class': v === 0 ? 'is-zero' : '' }, g);
+      node('text', { x: X(p.x0 - 8), y: y + 4, 'text-anchor': box.rtl ? 'start' : 'end' }, g).textContent = show(fig, v, 'axis');
+    });
+    tx.list.forEach(function (v) {
+      var x = px(v);
+      node('line', { x1: x, x2: x, y1: p.y0, y2: p.y1, 'class': v === 0 ? 'is-zero' : '' }, g);
+      node('text', { x: x, y: p.y1 + 17, 'text-anchor': 'middle' }, g).textContent = show(fig, v, 'axis');
+    });
+    var names = node('g', { 'class': 'ins-chart-labels' }, svg);
+    if (xName) node('text', { x: X((p.x0 + p.x1) / 2), y: box.h - 4, 'text-anchor': 'middle', 'class': 'ins-chart-axis' }, names).textContent = xName;
+    if (yName) node('text', { x: box.rtl ? box.w - 2 : 2, y: 12, 'text-anchor': box.rtl ? 'end' : 'start', 'class': 'ins-chart-axis' }, names).textContent = yName;
+    if (ref) {
+      var line = ref.diagonal
+        ? { x1: px(tx.lo), y1: py(ty.lo), x2: px(tx.hi), y2: py(ty.hi) }
+        : { x1: X(p.x0), y1: py(ref.value), x2: X(p.x1), y2: py(ref.value) };
+      line['class'] = 'ins-chart-ref';
+      node('line', line, svg);
+    }
+    var marks = node('g', { 'class': 'ins-chart-marks' }, svg);
+    ys.forEach(function (s, k) {
+      s.values.forEach(function (v, i) {
+        var x = xs[i];
+        if (isNaN(v) || isNaN(x)) return;
+        var dot = mark(node('circle', { cx: px(x), cy: py(v), r: 4.5, 'class': 'ins-chart-dot ins-chart-point ' + tone(k) }, marks), data.labels[i], s.name, v);
+        dot.setAttribute('data-x', x);
+        dot.setAttribute('data-x-name', xName);
+        dot.style.animationDelay = Math.min(i * 20, 400) + 'ms';
+      });
+    });
+  }
+
+  // A heatmap: a row per category and a column per series, each cell as deep in the first series colour as its value is high.
+  function heatmap(svg, fig, box, data) {
+    var n = data.labels.length, m = data.series.length;
+    if (!n || !m) return;
+    var given = fig.__insChart || {}, attr = function (k) { var v = fig.getAttribute(k); return v === null ? NaN : num(v); };
+    var e = extent(data.series.map(function (s) { return s.values; }));
+    var lo = isFinite(given.min) ? given.min : isFinite(attr('data-ins-min')) ? attr('data-ins-min') : Math.min(0, e.lo);
+    var hi = isFinite(given.max) ? given.max : isFinite(attr('data-ins-max')) ? attr('data-ins-max') : e.hi;
+    var span = (hi - lo) || 1;
+    var longest = Math.max.apply(null, data.labels.map(function (l) { return String(l).length; }).concat([2]));
+    var p = { x0: Math.min(box.w * .35, longest * 6.5 + 14), x1: box.w - 2, y0: 24, y1: box.h - 2 };
+    var w = (p.x1 - p.x0) / m, h = (p.y1 - p.y0) / n, gap = Math.min(3, w / 8, h / 8);
+    var X = function (along) { return box.rtl ? box.w - along : along; };
+    var labels = node('g', { 'class': 'ins-chart-labels' }, svg);
+    var every = Math.ceil(m / Math.max(1, Math.floor((p.x1 - p.x0) / 44)));
+    data.series.forEach(function (s, j) {
+      if (j % every) return;
+      node('text', { x: X(p.x0 + w * j + w / 2), y: 14, 'text-anchor': 'middle' }, labels).textContent = s.name;
+    });
+    var marks = node('g', { 'class': 'ins-chart-marks' }, svg);
+    var words = w >= 28 && h >= 18;
+    data.labels.forEach(function (label, i) {
+      var y = p.y0 + h * i;
+      if (h >= 12) node('text', { x: X(p.x0 - 8), y: y + h / 2 + 4, 'text-anchor': box.rtl ? 'start' : 'end' }, labels).textContent = label;
+      data.series.forEach(function (s, j) {
+        var v = s.values[i], along = p.x0 + w * j;
+        var rect = node('rect', { x: (box.rtl ? box.w - along - w : along) + gap / 2, y: y + gap / 2, width: Math.max(1, w - gap), height: Math.max(1, h - gap), rx: Math.min(4, w / 4, h / 4), 'class': 'ins-chart-cell' }, marks);
+        if (isNaN(v)) { rect.classList.add('is-empty'); return; }
+        var t = Math.max(0, Math.min(1, (v - lo) / span));
+        rect.style.fillOpacity = (.08 + .84 * t).toFixed(3);
+        rect.style.animationDelay = Math.min((i + j) * 25, 400) + 'ms';
+        mark(rect, label, s.name, v);
+        if (!words) return;
+        var text = node('text', { x: X(along + w / 2), y: y + h / 2 + 4, 'text-anchor': 'middle', 'class': 'ins-chart-cell-value' + (t > .55 ? ' is-deep' : '') }, marks);
+        text.textContent = show(fig, v, 'axis');
+      });
+    });
+    fig.__insScale = { lo: lo, hi: hi };
+  }
+
   /* ---------------------------------------------------------------- legend */
   function legend(fig, data, type) {
     var old = fig.querySelector('.ins-chart-legend');
     if (old) old.parentNode.removeChild(old);
-    var items = type === 'donut' ? data.labels : data.series.length > 1 ? data.series.map(function (s) { return s.name; }) : [];
+    if (type === 'heatmap') {
+      if (!fig.__insScale) return;
+      var scale = html('div', 'ins-chart-legend ins-chart-scale');
+      scale.setAttribute('aria-hidden', 'true');
+      scale.appendChild(html('span', '', show(fig, fig.__insScale.lo, 'legend')));
+      scale.appendChild(html('span', 'ins-chart-ramp'));
+      scale.appendChild(html('span', '', show(fig, fig.__insScale.hi, 'legend')));
+      var cap = fig.querySelector('figcaption');
+      fig.insertBefore(scale, cap && cap.parentNode === fig ? cap : null);
+      return;
+    }
+    var named = type === 'scatter' ? data.series.slice(1) : data.series;
+    var items = type === 'donut' ? data.labels : named.length > 1 ? named.map(function (s) { return s.name; }) : [];
     if (!items.length || type === 'spark') return;
     var list = html('ul', 'ins-chart-legend');
     list.setAttribute('aria-hidden', 'true');
@@ -440,8 +562,17 @@
     m.classList.add('is-lit');
     var name = m.getAttribute('data-name'), label = m.getAttribute('data-label');
     t.textContent = '';
-    t.appendChild(html('span', 'ins-chart-tip-label', label + (name && name !== label ? ' · ' + name : '')));
-    t.appendChild(html('b', '', show(fig, parseFloat(m.getAttribute('data-value')), 'tip')));
+    if (m.hasAttribute('data-x')) {
+      if (label) t.appendChild(html('span', 'ins-chart-tip-label', label));
+      [[m.getAttribute('data-x-name'), m.getAttribute('data-x')], [name, m.getAttribute('data-value')]].forEach(function (pair) {
+        var row = html('span', 'ins-chart-tip-row', pair[0] || '');
+        row.appendChild(html('b', '', show(fig, parseFloat(pair[1]), 'tip')));
+        t.appendChild(row);
+      });
+    } else {
+      t.appendChild(html('span', 'ins-chart-tip-label', label + (name && name !== label ? ' · ' + name : '')));
+      t.appendChild(html('b', '', show(fig, parseFloat(m.getAttribute('data-value')), 'tip')));
+    }
     t.hidden = false;
     var box = fig.getBoundingClientRect(), r = m.getBoundingClientRect();
     var x = r.left + r.width / 2 - box.left, y = r.top - box.top;
@@ -484,6 +615,8 @@
     else if (type === 'spark') lines(svg, fig, box, data, type, true);
     else if (type === 'donut') donut(svg, fig, box, data);
     else if (type === 'radar') radar(svg, fig, box, data);
+    else if (type === 'scatter') scatter(svg, fig, box, data);
+    else if (type === 'heatmap') heatmap(svg, fig, box, data);
     else bars(svg, fig, box, data, type);
     legend(fig, data, type);
     fig.__insWidth = box.w;
@@ -529,7 +662,7 @@
   Insiyab.define('charts', scan);
   if (document.readyState !== 'loading') scan(document);
 
-  /* Draw from data: `{ type, labels, series: [{ name, values }] }`, or with no data draw again from the table (after the page has changed it). A data table is written into the figure too, so the numbers are still there for a screen reader, each cell in the chart's own format with the figure itself in `data-value`. Also in the data: `format(value, where)`, `currency` ('USD'; null takes it off), `stack` (true or false) and, for a radar, `min` and `max`. */
+  /* Draw from data: `{ type, labels, series: [{ name, values }] }`, or with no data draw again from the table (after the page has changed it). A data table is written into the figure too, so the numbers are still there for a screen reader, each cell in the chart's own format with the figure itself in `data-value`. Also in the data: `format(value, where)`, `currency` ('USD'; null takes it off), `stack` (true or false), for a radar or a heatmap `min` and `max`, and for a scatter `ref` ('diagonal' or a value). */
   Insiyab.chart = function (target, data) {
     var fig = typeof target === 'string' ? document.querySelector(target) : target;
     if (!fig) return null;
@@ -544,7 +677,7 @@
         if (data.stack) fig.setAttribute('data-ins-stack', '');
         else fig.removeAttribute('data-ins-stack');
       }
-      fig.__insChart = { labels: data.labels || [], series: data.series || [], min: data.min, max: data.max };
+      fig.__insChart = { labels: data.labels || [], series: data.series || [], min: data.min, max: data.max, ref: data.ref };
       var table = fig.querySelector('table') || fig.insertBefore(html('table'), fig.firstChild);
       table.textContent = '';
       var head = table.appendChild(html('thead')).appendChild(html('tr'));

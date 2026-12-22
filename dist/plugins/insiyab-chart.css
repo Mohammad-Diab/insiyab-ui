@@ -4,7 +4,7 @@
    ==========================================================================
    The look of insiyab-chart.js. Six series colours, the brand first and then the
    tones, so a chart speaks the same colour language as the pills and alerts beside
-   it; override `--ins-chart-1` … `--ins-chart-6` on the figure for others. The plot
+   it; override `--ins-chart-1` … `--ins-chart-6` (and a heatmap's `--ins-chart-heat`) on the figure for others. The plot
    is `--ins-chart-h` tall (16rem; a spark takes 2rem). */
 
 .ins-chart {
@@ -14,6 +14,7 @@
   --ins-chart-4: #F59E0B;
   --ins-chart-5: #EF4444;
   --ins-chart-6: #64748B;
+  --ins-chart-heat: var(--ins-primary-mid);
   --ins-chart-h: var(--ins-height, 16rem);
   position: relative;
   margin: 0;
@@ -124,6 +125,31 @@
   }
 }
 
+/* A scatter: points over a grid on both axes, the axes named at their ends, and a dashed reference line. */
+.ins-chart-labels text.ins-chart-axis { fill: var(--ins-text-3); font-weight: 700; }
+.ins-chart-point { fill: var(--ins-chart-c); fill-opacity: .35; animation: ins-chart-fade var(--ins-t-enter) var(--ins-ease) backwards; }
+.ins-chart-point.is-lit { fill-opacity: 1; }
+.ins-chart-ref { stroke: var(--ins-text-3); stroke-width: 1.5; stroke-dasharray: 5 4; }
+
+/* A heatmap: cells in `--ins-chart-heat`, deeper as the value rises, its figure on the cell when there is room. */
+.ins-chart-cell {
+  fill: var(--ins-chart-heat);
+  animation: ins-chart-fade var(--ins-t-enter) var(--ins-ease) backwards;
+  transition: stroke-width var(--ins-t-pop) var(--ins-ease);
+}
+.ins-chart-cell.is-empty { fill: var(--ins-tone-mute-bg); fill-opacity: 1; }
+.ins-chart-cell.is-lit { stroke: var(--ins-text-1); stroke-width: 2; }
+.ins-chart-cell-value { fill: var(--ins-text-1); font-family: var(--ins-font-body-en); font-size: 11px; font-weight: 700; pointer-events: none; }
+.ins-chart-cell-value.is-deep { fill: var(--ins-on-primary-mid); }
+.ins-chart-scale { align-items: center; gap: .5rem; font-family: var(--ins-font-body-en); }
+.ins-chart-ramp {
+  inline-size: 6rem;
+  block-size: .5rem;
+  border-radius: var(--ins-r-pill);
+  background: linear-gradient(to right, color-mix(in srgb, var(--ins-chart-heat) 8%, transparent), var(--ins-chart-heat));
+}
+.ins-chart-ramp:dir(rtl) { background: linear-gradient(to left, color-mix(in srgb, var(--ins-chart-heat) 8%, transparent), var(--ins-chart-heat)); }
+
 /* A spark: a line and its fill, the size of a word. */
 .ins-chart[data-ins-chart="spark"] { display: inline-block; inline-size: 6rem; vertical-align: middle; --ins-chart-h: 2rem; }
 .ins-chart[data-ins-chart="spark"] .ins-chart-line { stroke-width: 2; }
@@ -165,6 +191,7 @@
   pointer-events: none;
 }
 .ins-chart-tip b { font-family: var(--ins-font-body-en); font-size: var(--ins-fs-md); color: var(--ins-text-1); }
+.ins-chart-tip-row { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; }
 
 @keyframes ins-chart-grow { from { transform: scaleY(0); } }
 @keyframes ins-chart-grow-x { from { transform: scaleX(0); } }
@@ -173,7 +200,7 @@
 @keyframes ins-chart-pop { from { transform: scale(0); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .ins-chart-bar, .ins-chart-line, .ins-chart-slice, .ins-chart-radar { animation: none; }
+  .ins-chart-bar, .ins-chart-line, .ins-chart-slice, .ins-chart-radar, .ins-chart-point, .ins-chart-cell { animation: none; }
 }
-[data-ins-fx="off"] :is(.ins-chart-bar, .ins-chart-line, .ins-chart-slice, .ins-chart-radar) { animation: none; }
+[data-ins-fx="off"] :is(.ins-chart-bar, .ins-chart-line, .ins-chart-slice, .ins-chart-radar, .ins-chart-point, .ins-chart-cell) { animation: none; }
 [data-ins-fx="off"] .ins-chart-tip { backdrop-filter: none; -webkit-backdrop-filter: none; }

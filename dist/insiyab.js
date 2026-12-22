@@ -1727,7 +1727,9 @@
       wordsFree: function (n) { return arCount(n, ['كلمة واحدة', 'كلمتان', 'كلمات', 'كلمة', 'كلمة']); },
       tooManyWords: function (max) { return 'لا تتجاوز ' + arCount(max, ['كلمة واحدة', 'كلمتين', 'كلمات', 'كلمة', 'كلمة']) + '.'; },
       days: function (d) { return arCount(d, ['يوم واحد', 'يومان', 'أيام', 'يومًا', 'يوم']); },
-      saving: 'جارٍ الحفظ…', saved: 'حُفظ', saveError: 'تعذر الحفظ', resize: 'تغيير حجم اللوحين'
+      saving: 'جارٍ الحفظ…', saved: 'حُفظ', saveError: 'تعذر الحفظ', resize: 'تغيير حجم اللوحين',
+      suggested: 'مقترح', generated: 'توليد آلي',
+      leave: 'في الصفحة تغييرات لم تُحفظ بعد، وستضيع إن غادرتها.', leaveTitle: 'أتغادر الصفحة؟', leaveOk: 'مغادرة', leaveStay: 'البقاء'
     },
     en: {
       ok: 'OK', cancel: 'Cancel', choose: 'Choose a date', calendar: 'Calendar',
@@ -1741,7 +1743,9 @@
       wordsFree: function (n) { return n + (n === 1 ? ' word' : ' words'); },
       tooManyWords: function (max) { return 'Use ' + max + (max === 1 ? ' word' : ' words') + ' or fewer.'; },
       days: function (d) { return d + 'd'; },
-      saving: 'Saving…', saved: 'Saved', saveError: 'Could not save', resize: 'Resize the panes'
+      saving: 'Saving…', saved: 'Saved', saveError: 'Could not save', resize: 'Resize the panes',
+      suggested: 'Suggested', generated: 'Generated',
+      leave: 'This page has changes that are not saved yet, and they will be lost if you leave.', leaveTitle: 'Leave the page?', leaveOk: 'Leave', leaveStay: 'Stay'
     }
   };
 
@@ -3795,13 +3799,18 @@
   function autosave(form) {
     clearTimeout(form.__insSaveTimer);
     var wait = parseInt(form.getAttribute('data-ins-autosave'), 10) || 800;
+    form.__insSavePending = true;
     form.__insSaveTimer = setTimeout(function () {
       var ind = form.querySelector('.ins-save') || (form.id && document.querySelector('.ins-save[data-ins-save-for="#' + form.id + '"]'));
       var seq = (form.__insSaveSeq || 0) + 1;
       form.__insSaveSeq = seq;
+      form.__insSavePending = false;
+      form.__insSaving = true;
       if (ind) saveState(ind, 'saving');
       var done = function (ok) {
         if (form.__insSaveSeq !== seq) return;
+        form.__insSaving = false;
+        form.__insSaveFailed = ok === false;
         if (ind) saveState(ind, ok === false ? 'error' : 'saved');
       };
       var data = null;
@@ -3826,6 +3835,76 @@
     for (var i = 0; i < outs.length; i++) {
       var region = resolve(outs[i].getAttribute('data-ins-sum'));
       if (region && region.contains(node)) sumSync(outs[i]);
+    }
+  }
+
+  /* ----------------------------------------------------------------- leave guard */
+  // A form's fields as one string, to tell whether anything changed since it was last kept.
+  function guardSnap(form) {
+    var out = [];
+    try {
+      new FormData(form).forEach(function (v, k) { out.push(k + '=' + (typeof v === 'string' ? v : (v.name || '') + ':' + v.size)); });
+    } catch (e) { return ''; }
+    return out.join('&');
+  }
+
+  function guardKeep(form) { form.__insGuardSnap = guardSnap(form); form.__insGuardForced = false; form.__insSaveFailed = false; }
+
+  function guardDirty(form) {
+    if (form.__insGuardForced || form.__insSavePending || form.__insSaving || form.__insSaveFailed) return true;
+    if (form.hasAttribute('data-ins-autosave')) return false;
+    return form.__insGuardSnap !== undefined && guardSnap(form) !== form.__insGuardSnap;
+  }
+
+  function guardBlocking() {
+    var forms = document.querySelectorAll('form[data-ins-guard]');
+    for (var i = 0; i < forms.length; i++) if (guardDirty(forms[i])) return forms[i];
+    return null;
+  }
+
+  var guardLeaving = false, guardPass = null;
+  function guardWatch() {
+    if (guardWatch.on) return;
+    guardWatch.on = true;
+    window.addEventListener('beforeunload', function (event) {
+      if (guardLeaving || !guardBlocking()) return;
+      event.preventDefault();
+      event.returnValue = '';
+    });
+  }
+
+  /* ----------------------------------------------------------------- matrix */
+  // A row's suggested choice against its chosen one; a row whose choice differs from the suggestion is `.is-overridden`.
+  function matrixRow(row) {
+    var sug = row.querySelector('input[data-ins-suggested]'), on = row.querySelector('input:checked');
+    var over = !!(sug && on && !on.hasAttribute('data-ins-suggested'));
+    row.classList.toggle('is-overridden', over);
+    return { suggested: sug, checked: on, overridden: over };
+  }
+
+  function matrixTags(table) {
+    var old = table.querySelectorAll('.ins-matrix-tag');
+    for (var i = 0; i < old.length; i++) {
+      var host = old[i].parentNode;
+      if (!host.querySelector('input[data-ins-suggested]')) host.removeChild(old[i]);
+    }
+    var inputs = table.querySelectorAll('input[data-ins-suggested]');
+    for (var j = 0; j < inputs.length; j++) {
+      var input = inputs[j], cell = input.closest('.ins-matrix-cell') || input.closest('td');
+      if (!cell) continue;
+      var tag = null;
+      for (var c = cell.firstElementChild; c; c = c.nextElementSibling) if (c.classList.contains('ins-matrix-tag')) tag = c;
+      if (!tag) {
+        tag = document.createElement('span');
+        tag.className = 'ins-matrix-tag';
+        tag.id = uid('ins-tag');
+        var points = cell.querySelector('.ins-matrix-points');
+        if (cell.classList.contains('ins-matrix-cell')) cell.insertBefore(tag, (points || input).nextSibling);
+        else cell.appendChild(tag);
+      }
+      tag.textContent = input.getAttribute('data-ins-suggested') || strings(input).suggested;
+      var ids = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+      if (ids.indexOf(tag.id) === -1) { ids.push(tag.id); input.setAttribute('aria-describedby', ids.join(' ')); }
     }
   }
 
@@ -4633,6 +4712,42 @@
     if (event.target.type === 'radio' || event.target.type === 'checkbox') sumsFor(event.target);
   }, false);
 
+  // A choice in a matrix: its row's state, then `ins:matrix` with the suggestion it was measured against.
+  document.addEventListener('change', function (event) {
+    var input = event.target, table = input.closest && input.closest('.ins-matrix');
+    if (!table || input.tagName !== 'INPUT') return;
+    var row = input.closest('tr');
+    if (!row) return;
+    var st = matrixRow(row);
+    emit('ins:matrix', { el: table, row: row, input: input, value: st.checked ? st.checked.value : null, suggested: st.suggested ? st.suggested.value : null, overridden: st.overridden });
+  }, false);
+
+  // A guarded form that is sent has nothing left to lose.
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (form.matches && form.matches('form[data-ins-guard]') && !event.defaultPrevented) { guardKeep(form); guardLeaving = true; setTimeout(function () { guardLeaving = false; }, 1500); }
+  }, false);
+
+  // A link that leaves the page while a guarded form has unsaved changes asks first; on a yes the click is made again and let through.
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest && event.target.closest('a[href]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (link === guardPass) { guardPass = null; guardLeaving = true; setTimeout(function () { guardLeaving = false; }, 1500); return; }
+    var target = link.getAttribute('target'), href = link.getAttribute('href') || '';
+    if ((target && target !== '_self') || link.hasAttribute('download') || href.charAt(0) === '#' || /^\s*javascript:/i.test(href)) return;
+    if (samePage(link)) return;
+    var form = guardBlocking();
+    if (!form) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    var t = strings(form);
+    confirmDialog(form.getAttribute('data-ins-guard') || t.leave, { title: t.leaveTitle, confirm: t.leaveOk, cancel: t.leaveStay, tone: 'danger' }, link).then(function (yes) {
+      if (!yes) return;
+      guardPass = link;
+      link.click();
+    });
+  }, true);
+
   // A chosen radio clicked again is cleared, where it or an ancestor carries data-ins-deselect.
   var radioWas = null;
 
@@ -4943,6 +5058,64 @@
     if (scope !== document && scope.matches && scope.matches('[data-ins-dot]')) dotSync(scope);
   });
 
+  // The mark of generated content: the spark and the words first inside the element, or the spark alone where there is no room for words.
+  var GEN_ICON = '.ins-pill, .ins-badge, .ins-matrix-cell, td, th, .ins-btn, .ins-chip';
+  function generatedSync(host) {
+    var mark = null;
+    for (var c = host.firstElementChild; c; c = c.nextElementSibling) if (c.classList.contains('ins-generated')) mark = c;
+    if (!host.hasAttribute('data-ins-generated')) { if (mark) host.removeChild(mark); return; }
+    var label = host.getAttribute('data-ins-generated') || strings(host).generated;
+    var icon = host.matches(GEN_ICON);
+    if (!mark) {
+      mark = document.createElement('span');
+      var input = host.classList.contains('ins-matrix-cell') ? host.querySelector(':scope > input') : null;
+      host.insertBefore(mark, input ? input.nextSibling : host.firstChild);
+    }
+    mark.className = 'ins-generated' + (icon ? ' ins-generated--icon' : '');
+    if (icon) {
+      mark.textContent = '';
+      mark.setAttribute('role', 'img');
+      mark.setAttribute('aria-label', label);
+      mark.setAttribute('data-ins-tip', '');
+    } else {
+      mark.removeAttribute('role');
+      mark.removeAttribute('aria-label');
+      mark.removeAttribute('data-ins-tip');
+      mark.textContent = label;
+    }
+  }
+
+  define('generated', function (scope) {
+    if (scope !== document && scope.matches && scope.matches('[data-ins-generated]')) generatedSync(scope);
+    var hosts = scope.querySelectorAll('[data-ins-generated]');
+    for (var i = 0; i < hosts.length; i++) generatedSync(hosts[i]);
+  });
+
+  // A media frame stops shimmering once what it holds has loaded.
+  function mediaLoaded(node) {
+    var frame = node && node.parentNode;
+    if (frame && frame.classList && frame.classList.contains('ins-media')) frame.classList.add('is-loaded');
+  }
+  document.addEventListener('load', function (event) { mediaLoaded(event.target); }, true);
+  document.addEventListener('loadeddata', function (event) { mediaLoaded(event.target); }, true);
+
+  define('media', function (scope) {
+    var frames = scope.querySelectorAll('.ins-media');
+    for (var i = 0; i < frames.length; i++) {
+      var v = frames[i].querySelector(':scope > video'), im = frames[i].querySelector(':scope > img');
+      if ((v && v.readyState >= 2) || (im && im.complete && im.naturalWidth)) frames[i].classList.add('is-loaded');
+    }
+  });
+
+  // A guarded form remembers its fields once every builder has run, so what the page set up first does not count as a change.
+  define('guard', function (scope) {
+    var forms = scope.querySelectorAll('form[data-ins-guard]');
+    if (!forms.length) return;
+    guardWatch();
+    var list = [].slice.call(forms);
+    setTimeout(function () { list.forEach(function (f) { if (f.__insGuardSnap === undefined) guardKeep(f); }); }, 0);
+  });
+
   // A meter's bar, drawn from its legend's parts: each part's data-ins-value its share, a hidden or empty part none, data-ins-max leaving the rest as track.
   function meterDraw(m) {
     var bar = m.querySelector(':scope > .ins-meter-bar');
@@ -4993,7 +5166,7 @@
   }, true);
 
   /* Values from attributes: data-ins-size, data-ins-col and data-ins-height each set the variable of the same name, and a ring's aria-valuenow sets how full it is. A bare number is pixels. */
-  var VALUE_ATTRS = ['data-ins-size', 'data-ins-col', 'data-ins-height', 'aria-valuenow', 'aria-valuemin', 'aria-valuemax', 'aria-busy', 'data-ins-dot'];
+  var VALUE_ATTRS = ['data-ins-size', 'data-ins-col', 'data-ins-height', 'aria-valuenow', 'aria-valuemin', 'aria-valuemax', 'aria-busy', 'data-ins-dot', 'data-ins-ratio', 'data-ins-generated'];
   var valuesWatched = false;
 
   function setValues(el) {
@@ -5003,6 +5176,9 @@
       el.style.setProperty(prop, /^-?[\d.]+$/.test(v) ? v + 'px' : v);
       (el.__insValues = el.__insValues || {})[prop] = true;
     }
+    var ratio = el.getAttribute('data-ins-ratio');
+    if (ratio) { el.style.setProperty('--ins-ratio', ratio.replace(':', '/')); (el.__insValues = el.__insValues || {})['--ins-ratio'] = true; }
+    else if (el.__insValues && el.__insValues['--ins-ratio']) el.style.removeProperty('--ins-ratio');
     if (el.classList && (el.classList.contains('ins-ring') || el.classList.contains('ins-progress-icon')) && el.hasAttribute('aria-valuenow')) {
       var now = parseFloat(el.getAttribute('aria-valuenow')), min = parseFloat(el.getAttribute('aria-valuemin')) || 0;
       var max = parseFloat(el.getAttribute('aria-valuemax'));
@@ -5012,7 +5188,7 @@
   }
 
   define('values', function (scope) {
-    var sel = '[data-ins-size], [data-ins-col], [data-ins-height], .ins-ring[aria-valuenow], .ins-progress-icon[aria-valuenow]';
+    var sel = '[data-ins-size], [data-ins-col], [data-ins-height], [data-ins-ratio], .ins-ring[aria-valuenow], .ins-progress-icon[aria-valuenow]';
     if (scope !== document && scope.matches && scope.matches(sel)) setValues(scope);
     var nodes = scope.querySelectorAll(sel);
     for (var i = 0; i < nodes.length; i++) setValues(nodes[i]);
@@ -5023,6 +5199,7 @@
         var t = list[j].target, a = list[j].attributeName;
         if (a === 'aria-busy') { if (t.classList && t.classList.contains('ins-btn')) busySync(t); }
         else if (a === 'data-ins-dot') dotSync(t);
+        else if (a === 'data-ins-generated') generatedSync(t);
         else setValues(t);
       }
     }).observe(root, { attributes: true, subtree: true, attributeFilter: VALUE_ATTRS });
@@ -5425,7 +5602,7 @@
     }
   });
 
-  /* A matrix's radios named for their row and column; totals drawn once. */
+  /* A matrix's radios named for their row and column, its suggestions tagged; totals drawn once. */
   define('matrix', function (scope) {
     var tables = scope.querySelectorAll('.ins-matrix');
     for (var i = 0; i < tables.length; i++) {
@@ -5439,7 +5616,9 @@
           var col = head.cells[c] ? head.cells[c].textContent.trim() : '';
           if (input && !input.hasAttribute('aria-label') && !input.closest('label.ins-matrix-cell')) input.setAttribute('aria-label', name + ': ' + col);
         }
+        matrixRow(row);
       }
+      matrixTags(tables[i]);
     }
     var sums = scope.querySelectorAll('[data-ins-sum]');
     for (var k = 0; k < sums.length; k++) sumSync(sums[k]);
@@ -5816,6 +5995,14 @@
     },
     /* 'saving', 'saved', 'error' or 'idle', with words of your own if you like. */
     saveState: saveState,
+    // Whether a guarded form has changes it would lose; false keeps what it holds now as saved, true marks it unsaved.
+    guard: function (target, state) {
+      var form = resolve(target);
+      if (!form) return null;
+      if (state === false) guardKeep(form);
+      else if (state === true) form.__insGuardForced = true;
+      return guardDirty(form);
+    },
     /* The selected rows of a table; `true` or `false` selects or clears them all. */
     selection: function (target, all) {
       var table = resolve(target);

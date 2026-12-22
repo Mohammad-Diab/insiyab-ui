@@ -198,6 +198,8 @@
       <a class="ins-shell-link" href="file.html" data-keywords="File upload اسحب الملفات إلى منطقة الإفلات فتظهر في قائمة، وتبقى في حقلها الحقيقي فتُرسل مع النموذج كما هي."><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg>رفع الملفات</a>
       <a class="ins-shell-link" href="picture.html" data-keywords="Picture viewer zoom صورة في نافذة حوار تكبرها بعجلة الفأرة أو بإصبعين أو بنقرة، وتحركها بالسحب، ثم تغلقها فتعود إلى حيث كنت."><svg class="ico" aria-hidden="true"><use href="#i-image"/></svg>عارض الصور<span class="ins-shell-link-badge">جديد</span></a>
       <a class="ins-shell-link" href="pick.html" data-keywords="Searchable select قائمة اختيار تبحث فيها بالكتابة: بكلمة من الاسم أو من كلماته المفتاحية، بالعربية دون تشكيل، ومجموعاتها تحت عناوينها."><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>الاختيار من قائمة طويلة<span class="ins-shell-link-badge">جديد</span></a>
+      <a class="ins-shell-link" href="repeat.html" data-keywords="Repeatable rows form list مجموعة حقول تتكرر بقدر الحاجة: تضيف صفًا من قالب وتحذف آخر، وتبقى أسماء الحقول مرقمة بالترتيب فتصل إلى الخادم كما ينبغي."><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>الصفوف المتكررة<span class="ins-shell-link-badge">جديد</span></a>
+      <a class="ins-shell-link" href="editor.html" data-keywords="Rich text editor مربع نص يصير محررًا صغيرًا بعناوين وقوائم وروابط، ويبقى حقل النموذج نفسه بنص HTML نظيف لا يتجاوز ما في شريطه."><svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg>محرر النصوص<span class="ins-shell-link-badge">جديد</span></a>
       <a class="ins-shell-link site-adv" href="scrollspy.html" data-keywords="Scrollspy قائمة محتويات (Scrollspy) تتبع القارئ، فتبرز رابط القسم الذي يقرؤه، في الصفحة أو في صندوق له تمريره الخاص."><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>تتبع القراءة</a>
       <a class="ins-shell-link" href="timeline.html" data-keywords="Timeline ما جرى بترتيبه: مسار طلب، أو نشاط حساب، أو تاريخ ملف، وأوقات نسبية تُكتب كما تُقال."><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>الخط الزمني</a>
       <a class="ins-shell-link" href="tree.html" data-keywords="Tree قوائم متداخلة تصير شجرة: ملفات أو تصنيفات أو صلاحيات، تتنقل فيها بالأسهم، ومعها مربعات اختيار متسلسلة."><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg>الشجرة</a>
@@ -301,10 +303,31 @@
 </p>
 <figure class="dx site-play" data-play="save"><div class="site-play-top"><div class="site-play-stage"><div class="site-play-view"><span class="ins-save" data-ins-state="saved"></span></div><div class="site-play-notes" aria-live="polite"></div></div><div class="site-play-controls" role="group" aria-label="خيارات حالة الحفظ"><div class="site-play-ctl" data-key="auto" data-type="switch"><label class="ins-switch"><input type="checkbox"><span class="ins-switch-track"></span><span class="ins-switch-text"><span class="ins-switch-label">في نموذج يحفظ نفسه</span></span></label></div><label class="site-play-ctl" data-key="state" data-type="select"><span class="site-play-label">الحالة</span><select class="ins-select ins-select--sm"><option value="">بلا حالة</option><option value="saving">جارٍ الحفظ</option><option value="saved" selected>حُفظ</option><option value="error">تعذر</option></select></label><button class="ins-btn ins-btn--ghost ins-btn--sm site-play-reset" type="button" data-play-reset>الافتراضي</button></div></div><div class="dx-code" data-lang="html"><div class="dx-tools"><button class="dx-copy" type="button" aria-label="نسخ الشيفرة" data-ins-tip>نسخ</button><button class="dx-wrap" type="button" aria-pressed="false" aria-label="التفاف الأسطر الطويلة" data-ins-tip>التفاف</button></div><pre dir="ltr"><code><span class="hl-t">&lt;span</span> <span class="hl-a">class</span>=<span class="hl-s">"ins-save"</span> <span class="hl-a">data-ins-state</span>=<span class="hl-s">"saved"</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/span</span><span class="hl-t">&gt;</span></code></pre></div></figure>
 
+<h2 id="guard">التنبيه قبل المغادرة</h2>
+<p>
+  ضع <code>data-ins-guard</code> على النموذج، فإذا هم المستخدم بمغادرة الصفحة وفيه تغيير لم يُحفظ سُئل أولًا: يسأله المتصفح إن أغلق الصفحة أو أعاد تحميلها،
+  وتسأله المكتبة إن نقر رابطًا فيها. وفي النموذج الذي يحفظ نفسه يكفي أن يكون حفظ لم ينته أو تعذر. وإرسال النموذج يرفع السؤال.
+</p>
+<figure class="dx site-play" data-play="guard"><div class="site-play-top"><div class="site-play-stage"><div class="site-play-view"><form data-ins-guard>
+  <div class="ins-field">
+    <label class="ins-label" for="g-title">العنوان</label>
+    <input class="ins-input" id="g-title" name="title">
+  </div>
+  <p><a href="inputs.html">صفحة أخرى</a></p>
+</form></div><div class="site-play-notes" aria-live="polite"><p class="site-play-note">اكتب في الحقل ثم انقر الرابط، فتُسأل قبل أن تغادر.</p></div></div><div class="site-play-controls" role="group" aria-label="خيارات التنبيه قبل المغادرة"><div class="site-play-ctl" data-key="own" data-type="switch"><label class="ins-switch"><input type="checkbox"><span class="ins-switch-track"></span><span class="ins-switch-text"><span class="ins-switch-label">برسالة من عندك</span></span></label></div><button class="ins-btn ins-btn--ghost ins-btn--sm site-play-reset" type="button" data-play-reset>الافتراضي</button></div></div><div class="dx-code" data-lang="html"><div class="dx-tools"><button class="dx-copy" type="button" aria-label="نسخ الشيفرة" data-ins-tip>نسخ</button><button class="dx-wrap" type="button" aria-pressed="false" aria-label="التفاف الأسطر الطويلة" data-ins-tip>التفاف</button></div><pre dir="ltr"><code><span class="hl-t">&lt;form</span> <span class="hl-a">data-ins-guard</span><span class="hl-t">&gt;</span>
+  <span class="hl-t">&lt;div</span> <span class="hl-a">class</span>=<span class="hl-s">"ins-field"</span><span class="hl-t">&gt;</span>
+    <span class="hl-t">&lt;label</span> <span class="hl-a">class</span>=<span class="hl-s">"ins-label"</span> <span class="hl-a">for</span>=<span class="hl-s">"g-title"</span><span class="hl-t">&gt;</span>العنوان<span class="hl-t">&lt;/label</span><span class="hl-t">&gt;</span>
+    <span class="hl-t">&lt;input</span> <span class="hl-a">class</span>=<span class="hl-s">"ins-input"</span> <span class="hl-a">id</span>=<span class="hl-s">"g-title"</span> <span class="hl-a">name</span>=<span class="hl-s">"title"</span><span class="hl-t">&gt;</span>
+  <span class="hl-t">&lt;/div</span><span class="hl-t">&gt;</span>
+  <span class="hl-t">&lt;p</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;a</span> <span class="hl-a">href</span>=<span class="hl-s">"inputs.html"</span><span class="hl-t">&gt;</span>صفحة أخرى<span class="hl-t">&lt;/a</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/p</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;/form</span><span class="hl-t">&gt;</span></code></pre></div></figure>
+
 <div class="site-adv"><h2 id="api">التحكم بـ JavaScript</h2>
 <p>تضع الحالة من جافاسكربت، أو تحفظ النموذج على الخادم بنفسك حين يطلق حدثه.</p>
 <div class="dx-code" data-lang="js"><div class="dx-tools"><button class="dx-copy" type="button" aria-label="نسخ الشيفرة" data-ins-tip>نسخ</button><button class="dx-wrap" type="button" aria-pressed="false" aria-label="التفاف الأسطر الطويلة" data-ins-tip>التفاف</button></div><pre dir="ltr"><code><span class="hl-t">Insiyab</span>.saveState(<span class="hl-s">'#status'</span>, <span class="hl-s">'saving'</span>);             <span class="hl-c">// أو 'saved' أو 'error' أو 'idle'</span>
 <span class="hl-t">Insiyab</span>.saveState(<span class="hl-s">'#status'</span>, <span class="hl-s">'saved'</span>, <span class="hl-s">'حُفظت المسودة'</span>);
+<span class="hl-t">Insiyab</span>.guard(<span class="hl-s">'#draft'</span>);                             <span class="hl-c">// هل فيه ما لم يُحفظ؟</span>
+<span class="hl-t">Insiyab</span>.guard(<span class="hl-s">'#draft'</span>, <span class="hl-k">false</span>);                      <span class="hl-c">// ما فيه الآن محفوظ</span>
 
 <span class="hl-t">document</span>.addEventListener(<span class="hl-s">'ins:autosave'</span>, <span class="hl-k">async</span> (e) =&gt; {
   e.preventDefault();
@@ -314,7 +337,7 @@
 
 <h2 id="options">الخيارات</h2>
 <p>كل ما في حالة الحفظ من كلاسات وسمات وأحداث، في صندوق يفتح بالنقر.</p>
-<div class="ins-panel site-options"><div class="ins-accordion"><details class="ins-collapse"><summary>حالة الحفظ</summary><div class="ins-collapse-body ins-panel-body--flush site-opt-body"><div class="ins-table-wrap"><table class="ins-table site-opt"><thead><tr><th scope="col">الخيار</th><th scope="col">النوع</th><th scope="col">ما يفعله</th></tr></thead><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">الأساس</th></tr></tbody><tbody><tr><td><code>.ins-save</code></td><td>كلاس</td><td>يخبر بمصير آخر تغيير. فإن خلا من الحالة حجز مكانه فارغًا، حتى إذا ظهر لم يقفز السطر. ومن جافاسكربت: <code>Insiyab.saveState(el, 'saved')</code>، ولك أن تضع كلماتك في <code>data-ins-text-saved</code> وأخواتها.</td></tr></tbody><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">الحفظ التلقائي</th></tr></tbody><tbody><tr><td><code>data-ins-autosave</code></td><td>سمة</td><td>على النموذج، فإذا مضت لحظة على آخر تغيير أظهر المؤشر الذي فيه «جارٍ الحفظ» وأطلق <code>ins:autosave</code>. وقيمتها مدة الانتظار بالميلي ثانية، وهي <code>800</code> إن لم تذكرها.</td></tr><tr><td><code>ins:autosave</code></td><td>حدث</td><td>يحمل في <code>detail</code> النموذج <code>el</code> وبياناته <code>data</code> والدالة <code>done</code>. فإن كنت ستحفظ على الخادم فاستدع <code>preventDefault()</code>، ثم <code>done(true)</code> أو <code>done(false)</code> حين تنتهي، وإلا عُدَّ التغيير محفوظًا في الحال.</td></tr><tr><td><code>data-ins-save-for</code></td><td>سمة</td><td>على مؤشر خارج النموذج، مثل <code>data-ins-save-for="#form"</code>، فيخبر بحفظ ذلك النموذج.</td></tr></tbody><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">الحالة</th></tr></tbody><tbody><tr><td><code>data-ins-state="saving"</code></td><td>سمة</td><td>التغيير في طريقه إلى الحفظ.</td></tr><tr><td><code>data-ins-state="saved"</code></td><td>سمة</td><td>حُفظ آخر تغيير.</td></tr><tr><td><code>data-ins-state="error"</code></td><td>سمة</td><td>تعذر حفظ آخر تغيير.</td></tr></tbody></table></div></div></details></div></div>
+<div class="ins-panel site-options"><div class="ins-accordion"><details class="ins-collapse"><summary>حالة الحفظ</summary><div class="ins-collapse-body ins-panel-body--flush site-opt-body"><div class="ins-table-wrap"><table class="ins-table site-opt"><thead><tr><th scope="col">الخيار</th><th scope="col">النوع</th><th scope="col">ما يفعله</th></tr></thead><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">الأساس</th></tr></tbody><tbody><tr><td><code>.ins-save</code></td><td>كلاس</td><td>يخبر بمصير آخر تغيير. فإن خلا من الحالة حجز مكانه فارغًا، حتى إذا ظهر لم يقفز السطر. ومن جافاسكربت: <code>Insiyab.saveState(el, 'saved')</code>، ولك أن تضع كلماتك في <code>data-ins-text-saved</code> وأخواتها.</td></tr></tbody><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">الحفظ التلقائي</th></tr></tbody><tbody><tr><td><code>data-ins-autosave</code></td><td>سمة</td><td>على النموذج، فإذا مضت لحظة على آخر تغيير أظهر المؤشر الذي فيه «جارٍ الحفظ» وأطلق <code>ins:autosave</code>. وقيمتها مدة الانتظار بالميلي ثانية، وهي <code>800</code> إن لم تذكرها.</td></tr><tr><td><code>ins:autosave</code></td><td>حدث</td><td>يحمل في <code>detail</code> النموذج <code>el</code> وبياناته <code>data</code> والدالة <code>done</code>. فإن كنت ستحفظ على الخادم فاستدع <code>preventDefault()</code>، ثم <code>done(true)</code> أو <code>done(false)</code> حين تنتهي، وإلا عُدَّ التغيير محفوظًا في الحال.</td></tr><tr><td><code>data-ins-save-for</code></td><td>سمة</td><td>على مؤشر خارج النموذج، مثل <code>data-ins-save-for="#form"</code>، فيخبر بحفظ ذلك النموذج.</td></tr></tbody><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">الحالة</th></tr></tbody><tbody><tr><td><code>data-ins-state="saving"</code></td><td>سمة</td><td>التغيير في طريقه إلى الحفظ.</td></tr><tr><td><code>data-ins-state="saved"</code></td><td>سمة</td><td>حُفظ آخر تغيير.</td></tr><tr><td><code>data-ins-state="error"</code></td><td>سمة</td><td>تعذر حفظ آخر تغيير.</td></tr></tbody></table></div></div></details><details class="ins-collapse"><summary>التنبيه قبل المغادرة</summary><div class="ins-collapse-body ins-panel-body--flush site-opt-body"><div class="ins-table-wrap"><table class="ins-table site-opt"><thead><tr><th scope="col">الخيار</th><th scope="col">النوع</th><th scope="col">ما يفعله</th></tr></thead><tbody class="site-opt-group"><tr><th colspan="3" scope="rowgroup">الأساس</th></tr></tbody><tbody><tr><td><code>data-ins-guard</code></td><td>سمة</td><td>على <code>&lt;form&gt;</code>: إذا غادر المستخدم الصفحة وفي النموذج تغيير لم يُحفظ، أو حفظ لم ينته أو تعذر، سأله المتصفح أولًا، وسألته المكتبة قبل أي رابط في الصفحة. وقيمتها نص السؤال إن شئت.</td></tr></tbody></table></div></div></details></div></div>
 
 <script>
 SitePlay.define({
@@ -352,10 +375,27 @@ SitePlay.define({
     return s.state ? [] : ['لا حالة، فالمؤشر فارغ يحجز مكانه.'];
   }
 });
+
+SitePlay.define({
+  id: 'guard',
+  title: 'التنبيه قبل المغادرة',
+  controls: [
+    { key: 'own', label: 'برسالة من عندك', type: 'switch', desc: '' }
+  ],
+  extra: [
+    { group: 'الأساس', first: true, name: 'data-ins-guard', desc: 'على `<form>`: إذا غادر المستخدم الصفحة وفي النموذج تغيير لم يُحفظ، أو حفظ لم ينته أو تعذر، سأله المتصفح أولًا، وسألته المكتبة قبل أي رابط في الصفحة. وقيمتها نص السؤال إن شئت.' }
+  ],
+  html: function (s) {
+    return '<form data-ins-guard' + (s.own ? '="لم تُرسل الرسالة بعد. أتتركها؟"' : '') + '>\n' +
+      '  <div class="ins-field">\n    <label class="ins-label" for="g-title">العنوان</label>\n    <input class="ins-input" id="g-title" name="title">\n  </div>\n' +
+      '  <p><a href="inputs.html">صفحة أخرى</a></p>\n</form>';
+  },
+  notes: function () { return ['اكتب في الحقل ثم انقر الرابط، فتُسأل قبل أن تغادر.']; }
+});
 </script>
         <nav class="site-pager" aria-label="التنقل بين الصفحات"><a class="site-pager-link site-pager-link--prev" href="countdown.html"><span class="site-pager-dir">السابق</span><span class="site-pager-title">العد التنازلي</span></a><a class="site-pager-link site-pager-link--next" href="tooltips.html"><span class="site-pager-dir">التالي</span><span class="site-pager-title">التلميحات</span></a></nav>
         </div>
-        <nav class="ins-toc site-toc site-adv" data-ins-scrollspy aria-label="في هذه الصفحة"><div class="ins-toc-title">في هذه الصفحة</div><a href="#save">حالة الحفظ</a><a href="#api">التحكم بـ JavaScript</a><a href="#options">الخيارات</a></nav>
+        <nav class="ins-toc site-toc site-adv" data-ins-scrollspy aria-label="في هذه الصفحة"><div class="ins-toc-title">في هذه الصفحة</div><a href="#save">حالة الحفظ</a><a href="#guard">التنبيه قبل المغادرة</a><a href="#api">التحكم بـ JavaScript</a><a href="#options">الخيارات</a></nav><nav class="ins-toc site-toc site-simple" data-ins-scrollspy aria-label="في هذه الصفحة"><div class="ins-toc-title">في هذه الصفحة</div><a href="#save">حالة الحفظ</a><a href="#guard">التنبيه قبل المغادرة</a><a href="#options">الخيارات</a></nav>
       </div>
     </main>
   </div>
