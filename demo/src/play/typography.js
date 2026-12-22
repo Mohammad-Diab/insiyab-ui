@@ -56,7 +56,8 @@ SitePlay.define({
     { group: 'في النص', name: 'code', kind: 'element', desc: 'شيفرة قصيرة في السطر، معزولة عن اتجاهه فلا تنقلب في الجملة العربية.' },
     { group: 'في النص', name: 'kbd', kind: 'element', desc: 'مفتاح بهيئة `.ins-kbd`، دون كلاس.' },
     { group: 'في النص', name: 'hr', kind: 'element', desc: 'خط فاصل بين قسمين.' },
-    { group: 'في النص', name: 'figure', kind: 'element', desc: 'صورة أو فيديو بزوايا مستديرة لا يتجاوز عرض النص، ومعه `<figcaption>` بخط أصغر.' }
+    { group: 'في النص', name: 'figure', kind: 'element', desc: 'صورة أو فيديو بزوايا مستديرة لا يتجاوز عرض النص، ومعه `<figcaption>` بخط أصغر.' },
+    { group: 'في النص', name: 'math', kind: 'element', desc: 'صيغة رياضية بـ MathML، أو بما ترسمه KaTeX وMathJax: معزولة من اليسار إلى اليمين كالشيفرة، فلا تنقلب في الجملة العربية، وتتمرر أفقيًا إن ضاق عنها سطرها.' }
   ],
   html: function (s) {
     var out = ['<article class="ins-prose">', '  <h2>عنوان</h2>',

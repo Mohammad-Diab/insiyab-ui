@@ -197,6 +197,10 @@ html[dir="ltr"] .ins-prose { line-height: 1.65; }
   background: none;
 }
 
+/* A formula (MathML's `<math>`, or a renderer's `.katex` / `.MathJax`) is an isolated left-to-right island like code; one on a line of its own scrolls when it is too wide. */
+.ins-prose :is(math, .katex, .katex-display, mjx-container, .MathJax) { direction: ltr; unicode-bidi: isolate; }
+.ins-prose :is(math[display="block"], .katex-display, mjx-container[display="true"]) { max-inline-size: 100%; overflow-x: auto; overflow-y: hidden; }
+
 .ins-prose :is(img, video) {
   max-inline-size: 100%;
   block-size: auto;

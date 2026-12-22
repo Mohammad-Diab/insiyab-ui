@@ -342,6 +342,10 @@ is never tracked and nothing is set in italic. None of the faces ships an italic
 and a synthesized one leans Arabic the wrong way, so emphasis is color. Code is an
 isolated LTR island in either direction.
 
+**A formula is an island too.** MathML's `<math>`, and what KaTeX or MathJax draws,
+reads left to right inside an Arabic sentence, and one on a line of its own scrolls
+sideways when it is too wide. The library draws no formula; it only gives it its place.
+
 **A document beside its form** goes in the second pane of a split as `.ins-viewer`: a
 bar with its title and buttons over a body that fills the pane and scrolls by itself.
 An `<iframe name="doc">` in the body opens every link whose `target` is `doc`, so a

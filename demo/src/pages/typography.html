@@ -31,6 +31,18 @@
 </p>
 <demo-play of="prose"></demo-play>
 
+<h3 id="math">الصيغ الرياضية</h3>
+<p>
+  يعامل <code>.ins-prose</code> الصيغة الرياضية كما يعامل الشيفرة: جزيرة تُقرأ من اليسار إلى اليمين وسط الجملة العربية، فلا تنقلب رموزها.
+  ويصلح ذلك لعنصر <code>&lt;math&gt;</code> الذي يرسمه المتصفح نفسه، ولما ترسمه KaTeX وMathJax. أما رسم الصيغة فلمكتبتها، والمكتبة تتولى موضعها.
+</p>
+<demo-example>
+  <div class="ins-prose">
+    <p>مساحة الدائرة <math><mi>A</mi><mo>=</mo><mi>π</mi><msup><mi>r</mi><mn>2</mn></msup></math> حيث نصف القطر بالمتر.</p>
+    <math display="block"><mi>x</mi><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>a</mi><mi>c</mi></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></math>
+  </div>
+</demo-example>
+
 <h2 id="divider">الفاصل</h2>
 <p>يفصل <code>.ins-divider</code> بين قسمين بخط، أو بخطين بينهما كلمة، أو بين عناصر صف بخط عمودي.</p>
 <demo-play of="divider"></demo-play>
