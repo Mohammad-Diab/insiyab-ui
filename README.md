@@ -1199,7 +1199,7 @@ your own.
 ```
 
 A list put in order by dragging or from the keys. Its element children are the
-items. One with a handle (`.ins-sortable-handle`, a grip drawn by the stylesheet,
+items (a `<template>` among them is not one). One with a handle (`.ins-sortable-handle`, a grip drawn by the stylesheet,
 named «اسحب لإعادة الترتيب» when it has no name) moves by it; one without moves by
 any part that is not a control of its own, and is made a focus stop.
 `data-ins-sortable-fixed` keeps an item where it is (the others pass it), and

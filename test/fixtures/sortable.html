@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Fixtures for sortable.test.mjs: a list with handles and a fixed item, one moved by the whole item, a row, an English list, one that refuses, one in a short scrolling box, and a stopped one. -->
+<!-- Fixtures for sortable.test.mjs: a list with handles and a fixed item, one moved by the whole item, a row, an English list, one that refuses, one in a short scrolling box, a stopped one, and one with a <template> first and in the middle. -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
@@ -52,6 +52,14 @@
       <li class="card">5</li><li class="card">6</li><li class="card">7</li><li class="card">8</li><li class="card" id="l-9">9</li>
     </ul>
   </div>
+
+  <ul class="ins-sortable" data-ins-sortable id="tpl">
+    <template><li class="card">قالب</li></template>
+    <li class="card" id="t-1"><button class="ins-sortable-handle" type="button"></button>أ</li>
+    <li class="card" id="t-2"><button class="ins-sortable-handle" type="button"></button>ب</li>
+    <template id="t-mid"><li class="card">قالب ثان</li></template>
+    <li class="card" id="t-3">ج</li>
+  </ul>
 
   <ul class="ins-sortable" data-ins-sortable aria-disabled="true" id="off">
     <li class="card" id="off-1">س</li>

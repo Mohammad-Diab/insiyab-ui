@@ -1,4 +1,4 @@
-// The sortable plugin on test/fixtures/sortable.html: what it writes on the items and handles, a drag by the handle and by the whole item, a press that stays a click, controls inside an item left alone, the keyboard (pick up, move past a fixed item, Home and End, put down, Escape back) with each step read out, a row on an Arabic page, the English words, a page that refuses a move, a cancel with Escape mid-drag, the scrolling box, a stopped list, and items added later.
+// The sortable plugin on test/fixtures/sortable.html: what it writes on the items and handles, a drag by the handle and by the whole item, a press that stays a click, controls inside an item left alone, the keyboard (pick up, move past a fixed item, Home and End, put down, Escape back) with each step read out, a row on an Arabic page, the English words, a page that refuses a move, a cancel with Escape mid-drag, the scrolling box, a stopped list, and items added later, and a <template> in the list that is never an item.
 import { launch, BASE } from './lib/cdp.mjs';
 import { suite } from './lib/check.mjs';
 
@@ -142,6 +142,41 @@ ok('English: the handle\'s name and the instructions', (await E(`document.queryS
 await E(`(() => { const li = document.createElement('li'); li.className = 'card'; li.id = 'w-4'; li.textContent = 'أربعة'; document.getElementById('w').appendChild(li); return 0; })()`);
 await b.sleep(50);
 ok('an item added later is prepared too', (await E(`document.getElementById('w-4').getAttribute('tabindex')`)) === '0');
+
+// ------------------------------------------------------------------ a template in the list
+const tplIds = () => E(`[...document.getElementById('tpl').children].filter((c) => c.tagName === 'LI').map((c) => c.id).join(',')`);
+ok('template: Insiyab.sortable(list) gives only the items', (await E(`Insiyab.sortable('#tpl').length`)) === 3 && (await E(`Insiyab.sortable('#tpl').every((i) => i.tagName === 'LI')`)));
+ok('template: it is made nothing of: no focus stop, no description, no grab class', await E(`[...document.querySelectorAll('#tpl > template')].every((t) => !t.hasAttribute('tabindex') && !t.hasAttribute('aria-describedby') && !t.classList.contains('is-grabbed'))`));
+await E(`document.querySelector('#t-1 .ins-sortable-handle').focus(); 0`);
+await b.key(' ');
+ok('template: the position counts items only (1 of 3)', (await said()) === 'التُقط أ، الموضع 1 من 3.', await said());
+await b.key('ArrowDown');
+await b.sleep(250);
+ok('template: an arrow moves an item one place, the template not counted', (await tplIds()) === 't-2,t-1,t-3' && (await said()) === 'أ في الموضع 2 من 3.', `${await tplIds()} ${await said()}`);
+await b.key('ArrowDown');
+await b.sleep(250);
+ok('template: past the one in the middle too, to the last place', (await tplIds()) === 't-2,t-3,t-1' && (await said()) === 'أ في الموضع 3 من 3.', `${await tplIds()} ${await said()}`);
+await b.key('ArrowDown');
+await b.sleep(250);
+ok('template: and no further', (await tplIds()) === 't-2,t-3,t-1');
+await b.key('Home');
+await b.sleep(250);
+ok('template: Home puts it first among the items', (await tplIds()) === 't-1,t-2,t-3', await tplIds());
+await b.key('End');
+await b.sleep(250);
+ok('template: End puts it last', (await tplIds()) === 't-2,t-3,t-1', await tplIds());
+await b.key('Escape');
+await b.sleep(250);
+ok('template: Escape takes it back where it was', (await tplIds()) === 't-1,t-2,t-3' && (await said()) === 'أُلغي، عاد أ إلى الموضع 1 من 3.', `${await tplIds()} ${await said()}`);
+ok('template: both templates are still in the list, untouched', (await E(`document.querySelectorAll('#tpl > template').length`)) === 2 && (await E(`document.querySelector('#tpl > template').content.children.length`)) === 1);
+const tstep = await E(`document.getElementById('t-2').getBoundingClientRect().top - document.getElementById('t-1').getBoundingClientRect().top`);
+const n1 = await E(`__ev.length`);
+await drag('#t-3', 0, -tstep * 2.2);
+ok('template: a drag by the body moves an item past the others to the top', (await tplIds()) === 't-3,t-1,t-2' && (await ev()).endsWith('tpl:2>0'), `${await tplIds()} ${await ev()}`);
+ok('template: the move names indices among items only', (await E(`__ev.length`)) === n1 + 1);
+await E(`(() => { const li = document.createElement('li'); li.className = 'card'; li.id = 't-4'; li.textContent = 'د'; document.getElementById('tpl').appendChild(li); return 0; })()`);
+await b.sleep(50);
+ok('template: an item added after the template is prepared as one', (await E(`document.getElementById('t-4').getAttribute('tabindex')`)) === '0' && (await E(`Insiyab.sortable('#tpl').length`)) === 4);
 
 ok('no console errors, warnings or exceptions', b.logs.length === 0, b.logs.join(' | '));
 await b.close();

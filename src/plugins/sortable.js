@@ -45,13 +45,13 @@
 
   function items(list) {
     var out = [];
-    for (var c = list.firstElementChild; c; c = c.nextElementSibling) out.push(c);
+    for (var c = list.firstElementChild; c; c = c.nextElementSibling) if (c.tagName !== 'TEMPLATE') out.push(c);
     return out;
   }
 
   function itemOf(list, node) {
     while (node && node.parentNode !== list) node = node.parentNode;
-    return node && node.parentNode === list ? node : null;
+    return node && node.parentNode === list && node.tagName !== 'TEMPLATE' ? node : null;
   }
 
   function handleOf(item) {
