@@ -155,3 +155,25 @@ SitePlay.define({
     return '<form>\n  <div class="' + wrap + '">\n' + field('p-f1', 'الاسم') + field('p-f2', 'المدينة') + field('p-f3', 'الهاتف') + '  </div>\n' + commit + '</form>';
   }
 });
+
+SitePlay.define({
+  id: 'blank',
+  title: 'الفراغ في السطر',
+  owns: 'ins-blank',
+  controls: [
+    { key: 'state', label: 'الحالة', type: 'seg', value: '', choices: [
+      { value: '', label: 'عادية' },
+      { value: 'ok', label: 'صحيحة', name: 'ins-blank--ok', desc: 'خط أخضر وخلفية خضراء خفيفة، لإجابة صحيحة.' },
+      { value: 'bad', label: 'خاطئة', name: 'ins-blank--bad', desc: 'خط أحمر وخلفية حمراء خفيفة. ومثلها `aria-invalid="true"` وتحقق المتصفح.' }
+    ] },
+    { key: 'size', label: 'عرض ثابت', type: 'switch', name: 'size', kind: 'attr', desc: 'على الحقل: عرضه بعدد الأحرف. وبلا هذه السمة يتسع لما يُكتب فيه، حيث يدعم المتصفح ذلك.' }
+  ],
+  extra: [
+    { group: 'الأساس', first: true, name: 'ins-blank', desc: 'على `<input>` داخل النص: يجلس على سطر الكتابة بحجم الخط حوله ولا يغير ارتفاع السطر، وتحته خط. واجعل له اسمًا بـ `aria-label`.' }
+  ],
+  html: function (s) {
+    var cls = 'ins-blank' + (s.state ? ' ins-blank--' + s.state : '');
+    return '<p class="ins-prose">\n  عاصمة سوريا هي <input class="' + cls + '" name="capital"' + (s.size ? ' size="8"' : '') + ' aria-label="العاصمة" value="' + (s.state ? 'دمشق' : '') + '">،\n  وأكبر مدنها بعدها <input class="ins-blank" name="second"' + (s.size ? ' size="8"' : '') + ' aria-label="المدينة الثانية">.\n</p>';
+  },
+  notes: function () { return ['اكتب في الفراغ، فيبقى السطر على ارتفاعه.']; }
+});

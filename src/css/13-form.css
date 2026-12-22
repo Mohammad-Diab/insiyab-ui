@@ -1365,3 +1365,36 @@ html[dir] .ins-matrix--cards tbody tr > th:first-child { border-radius: var(--in
   font-variant-numeric: tabular-nums;
 }
 .ins-matrix-cell:has(> input:checked) .ins-matrix-points { background: var(--ins-primary-mid); color: var(--ins-on-primary-mid); }
+
+/* ------------------------------------------------------------ inline blank */
+/* A field inside running text: it sits on the line's baseline at the text's own size and leaves the line height alone; `size` sets its width. */
+.ins-blank {
+  display: inline-block;
+  box-sizing: content-box;
+  inline-size: auto;
+  min-inline-size: 3ch;
+  max-inline-size: 100%;
+  margin-inline: .125em;
+  padding: 0 .375em;
+  border: 0;
+  border-block-end: 2px solid rgba(var(--ins-primary-rgb), .45);
+  border-radius: 4px 4px 0 0;
+  background: var(--ins-tone-brand-bg);
+  color: var(--ins-text-1);
+  font: inherit;
+  line-height: 1.3;
+  vertical-align: baseline;
+  text-align: center;
+  unicode-bidi: plaintext;
+  transition: border-color var(--ins-t-base) var(--ins-ease), background var(--ins-t-base) var(--ins-ease);
+}
+@supports (field-sizing: content) {
+  .ins-blank:not([size]) { field-sizing: content; min-inline-size: 4ch; }
+}
+.ins-blank::placeholder { color: var(--ins-text-3); }
+.ins-blank:where(:hover:not(:disabled):not(:focus)) { border-block-end-color: rgba(var(--ins-primary-rgb), .75); }
+.ins-blank:focus { outline: 0; border-block-end-color: var(--ins-primary-mid); background: rgba(var(--ins-primary-rgb), .18); }
+.ins-blank:focus-visible { box-shadow: 0 0 0 3px var(--ins-tone-brand-bd); }
+.ins-blank:disabled { opacity: .6; cursor: not-allowed; }
+.ins-blank:is([aria-invalid="true"], :user-invalid, .ins-blank--bad) { border-block-end-color: var(--ins-tone-bad); background: var(--ins-tone-bad-bg); }
+.ins-blank.ins-blank--ok { border-block-end-color: var(--ins-tone-ok); background: var(--ins-tone-ok-bg); }
