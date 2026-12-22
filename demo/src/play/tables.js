@@ -194,3 +194,31 @@ SitePlay.define({
     return ['انقر خلية تقبل التعديل، أو اضغط عليها `Enter`، ثم احفظ بـ`Enter` أو تراجع بـ`Esc`.'];
   }
 });
+
+SitePlay.define({
+  id: 'tone',
+  title: 'نبرة الخلية',
+  wide: true,
+  controls: [
+    { key: 'tone', label: 'النبرة', type: 'select', value: 'bad', choices: [
+      { value: 'ok', label: 'نجاح', name: 'data-ins-tone="ok"', desc: 'أخضر.' },
+      { value: 'warn', label: 'تحذير', name: 'data-ins-tone="warn"', desc: 'كهرماني.' },
+      { value: 'bad', label: 'خطر', name: 'data-ins-tone="bad"', desc: 'أحمر.' },
+      { value: 'info', label: 'معلومة', name: 'data-ins-tone="info"', desc: 'أزرق.' },
+      { value: 'brand', label: 'العلامة', name: 'data-ins-tone="brand"', desc: 'لون العلامة.' },
+      { value: 'mute', label: 'هادئ', name: 'data-ins-tone="mute"', desc: 'رمادي، لقيمة غائبة أو لا تُحتسب.' }
+    ] },
+    { key: 'selected', label: 'في صف محدد', type: 'switch', desc: '' }
+  ],
+  extra: [
+    { group: 'الأساس', first: true, name: 'data-ins-tone', desc: 'على `<td>`: تلون الخلية بنبرة، فوق لون صفها، فتبقى ظاهرة في الصف المحدد وتحت المؤشر. واكتب معناها في الخلية نفسها أو في `title`، فاللون وحده لا يكفي.' }
+  ],
+  html: function (s) {
+    var rows = [['ليلى', '92', ''], ['عمر', '48', s.tone], ['سارة', '75', '']];
+    var body = rows.map(function (r, i) {
+      return '    <tr' + (s.selected && i === 1 ? ' aria-selected="true"' : '') + '><td>' + r[0] + '</td><td class="ins-num"' + (r[2] ? ' data-ins-tone="' + r[2] + '"' : '') + '>' + r[1] + '</td></tr>';
+    }).join('\n');
+    return '<div class="ins-table-wrap">\n  <table class="ins-table">\n    <thead>\n      <tr><th>الاسم</th><th class="ins-num">النتيجة</th></tr>\n    </thead>\n' +
+      '    <tbody>\n' + body.replace(/^/gm, '  ') + '\n    </tbody>\n  </table>\n</div>';
+  }
+});

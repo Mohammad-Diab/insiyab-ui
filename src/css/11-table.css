@@ -596,3 +596,20 @@ html[dir="ltr"] .ins-table-wrap--pin .ins-table :is(th, td):first-child { positi
   background-image: linear-gradient(var(--ins-row-hover), var(--ins-row-hover)), linear-gradient(var(--ins-surface-hover), var(--ins-surface-hover));
 }
 .ins-table-wrap--pin .ins-table th:first-child { z-index: 3; }
+
+/* ------------------------------------------------------------- cell tones */
+/* `data-ins-tone="ok|warn|bad|info|brand|mute"` on a cell: its tint laid over whatever fill the row has (stripe, hover, selected), and the tone's text colour. */
+.ins-table td[data-ins-tone] { --ins-cell-tone: transparent; color: var(--ins-cell-ink, inherit); font-weight: 600; }
+.ins-table td[data-ins-tone="ok"]    { --ins-cell-tone: var(--ins-tone-ok-bg);    --ins-cell-ink: var(--ins-tone-ok); }
+.ins-table td[data-ins-tone="warn"]  { --ins-cell-tone: var(--ins-tone-warn-bg);  --ins-cell-ink: var(--ins-tone-warn); }
+.ins-table td[data-ins-tone="bad"]   { --ins-cell-tone: var(--ins-tone-bad-bg);   --ins-cell-ink: var(--ins-tone-bad); }
+.ins-table td[data-ins-tone="info"]  { --ins-cell-tone: var(--ins-tone-info-bg);  --ins-cell-ink: var(--ins-tone-info); }
+.ins-table td[data-ins-tone="brand"] { --ins-cell-tone: var(--ins-tone-brand-bg); --ins-cell-ink: var(--ins-tone-brand); }
+.ins-table td[data-ins-tone="mute"]  { --ins-cell-tone: var(--ins-tone-mute-bg);  --ins-cell-ink: var(--ins-tone-mute); }
+.ins-table tbody tr > td[data-ins-tone] { background-image: linear-gradient(var(--ins-cell-tone), var(--ins-cell-tone)); }
+.ins-table tbody tr:hover > td[data-ins-tone] { background-image: linear-gradient(var(--ins-row-hover), var(--ins-row-hover)), linear-gradient(var(--ins-cell-tone), var(--ins-cell-tone)); }
+.ins-table tbody tr:is([aria-selected="true"], [aria-current]:not([aria-current="false"]), .is-selected) > td[data-ins-tone],
+.ins-panel .ins-table tbody tr:is([aria-selected="true"], [aria-current]:not([aria-current="false"]), .is-selected) > td[data-ins-tone] {
+  background: linear-gradient(var(--ins-cell-tone), var(--ins-cell-tone)), linear-gradient(var(--ins-tone-brand-bg), var(--ins-tone-brand-bg)), var(--ins-surface);
+}
+.ins-table td.is-editing[data-ins-tone] { background-image: none; color: var(--ins-text-1); }

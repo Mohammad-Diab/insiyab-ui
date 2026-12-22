@@ -523,6 +523,7 @@ Everything below works as markup, with no JavaScript in your page:
 <textarea data-ins-count="words" data-ins-max="300"></textarea> <!-- a counter under it; or data-ins-count with maxlength -->
 <mark class="ins-mark" data-ins-note="#n1">…</mark>     <!-- lights with its note, brings it into view, reads it out -->
 <a href="/ops/7/delete" data-ins-confirm="حذف العملية؟">…</a>  <!-- ask first -->
+<td data-ins-tone="warn">…</td>                   <!-- a table cell in a tone: ok, warn, bad, info, brand, mute -->
 <button data-ins-confirm="أرشفة؟" data-ins-confirm-ok="أرشفة" data-ins-confirm-tone="danger">…</button>
 ```
 
