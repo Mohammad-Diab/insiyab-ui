@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- Fixtures for surfaces-new.test.mjs: cell tones, cards with a cover, media frames, a split with a document viewer, wrapped brand names, a formula in prose, blanks in running text and gauges. -->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Insiyab new surfaces fixtures</title>
+  <link rel="stylesheet" href="../../dist/insiyab.css">
+  <script src="../../dist/insiyab.js"></script>
+</head>
+<body>
+<main class="ins-container ins-stack" style="padding-block: 2rem 20rem; max-inline-size: 60rem">
+
+  <div class="ins-table-wrap">
+    <table class="ins-table" id="tones">
+      <thead><tr><th>النوع</th><th>الخلية</th><th>عادية</th></tr></thead>
+      <tbody>
+        <tr id="t-ok"><td>أ</td><td data-ins-tone="ok" id="c-ok">ok</td><td>x</td></tr>
+        <tr id="t-warn"><td>ب</td><td data-ins-tone="warn" id="c-warn">warn</td><td>x</td></tr>
+        <tr id="t-bad"><td>ج</td><td data-ins-tone="bad" id="c-bad">bad</td><td>x</td></tr>
+        <tr id="t-info"><td>د</td><td data-ins-tone="info" id="c-info">info</td><td>x</td></tr>
+        <tr id="t-brand"><td>هـ</td><td data-ins-tone="brand" id="c-brand">brand</td><td>x</td></tr>
+        <tr id="t-mute"><td>و</td><td data-ins-tone="mute" id="c-mute">mute</td><td>x</td></tr>
+        <tr id="t-none"><td>ز</td><td id="c-none">none</td><td id="c-plain">x</td></tr>
+        <tr id="t-sel" aria-selected="true"><td>ح</td><td data-ins-tone="warn" id="c-sel">selected</td><td>x</td></tr>
+        <tr id="t-edit"><td>ط</td><td data-ins-tone="bad" class="is-editing" id="c-edit">editing</td><td>x</td></tr>
+        <tr id="t-th"><td>ي</td><td id="c-th-host">x</td><td>x</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="inline-size: 24rem" class="ins-stack">
+    <div class="ins-card" id="card-a"><img class="ins-card-media" id="media-a" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23888'/%3E%3C/svg%3E"><div class="ins-card-body" id="body-a"><h3>عنوان البطاقة</h3><p>وصف قصير.</p></div></div>
+    <div class="ins-card" id="card-b"><img class="ins-card-media" id="media-b" data-ins-ratio="4/3" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23888'/%3E%3C/svg%3E"><div class="ins-card-body"><h3>4/3</h3></div></div>
+    <div class="ins-card" id="card-c"><img class="ins-card-media" id="media-c" data-ins-ratio="1" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23888'/%3E%3C/svg%3E"><div class="ins-card-body"><h3>1</h3></div></div>
+    <div class="ins-card" id="card-d"><img class="ins-card-media" id="media-d" data-ins-ratio="21:9" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23888'/%3E%3C/svg%3E"><div class="ins-card-body"><h3>21:9</h3></div></div>
+    <div class="ins-card" id="card-e"><picture class="ins-card-media" id="media-e"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23888'/%3E%3C/svg%3E"></picture><div class="ins-card-body"><h3>picture</h3></div></div>
+    <div class="ins-card" id="card-f"><div class="ins-card-body"><h3>بلا غلاف</h3><p>بطاقة عادية.</p></div></div>
+  </div>
+
+  <div style="inline-size: 24rem" class="ins-stack">
+    <div class="ins-media" id="frame-a"><iframe title="مضمن" srcdoc="<p>مضمن</p>"></iframe></div>
+    <div class="ins-media" id="frame-empty"></div>
+    <div class="ins-media" id="frame-video" data-ins-ratio="4/3"><video id="vid" controls></video></div>
+    <div class="ins-media" id="frame-img" data-ins-ratio="1"><img id="frame-img-el" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23888'/%3E%3C/svg%3E"></div>
+  </div>
+
+  <div class="ins-split" id="split" style="block-size: 24rem">
+    <section class="ins-split-pane" id="pane-a">
+      <p><a id="cite" href="surfaces-doc.html#p4" target="doc">الصفحة الرابعة</a></p>
+      <p><a id="cite-top" href="surfaces-doc.html#top" target="doc">أعلى</a></p>
+    </section>
+    <section class="ins-split-pane" id="pane-b">
+      <div class="ins-viewer" id="viewer">
+        <div class="ins-viewer-bar"><h3 class="ins-viewer-title" id="viewer-title">عنوان مستند طويل جدًا جدًا جدًا جدًا جدًا جدًا جدًا جدًا جدًا جدًا جدًا جدًا</h3><button class="ins-btn ins-btn--sm" type="button" id="viewer-btn">تنزيل</button></div>
+        <div class="ins-viewer-body" id="viewer-body"><iframe name="doc" id="doc" title="المستند" src="surfaces-doc.html"></iframe></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="ins-split" id="split-text" style="block-size: 16rem">
+    <section class="ins-split-pane"><p>جانب</p></section>
+    <section class="ins-split-pane" id="pane-t">
+      <div class="ins-viewer" id="viewer-t">
+        <div class="ins-viewer-bar"><h3 class="ins-viewer-title">نص</h3></div>
+        <div class="ins-viewer-body" id="viewer-t-body"><article class="ins-prose" id="viewer-t-art"></article></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="ins-split" id="split-img" style="block-size: 16rem">
+    <section class="ins-split-pane"><p>جانب</p></section>
+    <section class="ins-split-pane" id="pane-i">
+      <div class="ins-viewer">
+        <div class="ins-viewer-bar"><h3 class="ins-viewer-title">صورة</h3></div>
+        <div class="ins-viewer-body" id="viewer-i-body"><img id="viewer-img" alt="" width="1600" height="1200" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1200'%3E%3Crect width='1600' height='1200' fill='%23888'/%3E%3C/svg%3E"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="ins-row" style="align-items: flex-start">
+    <div class="ins-glass ins-p-3" style="inline-size: 15rem"><div class="ins-shell-brand" id="brand-plain"><span class="ins-shell-mark">ج</span><span class="ins-shell-brand-text"><span class="ins-shell-brand-name" id="name-plain">جمعية أصدقاء المكتبة العامة للقراءة والثقافة</span><span class="ins-shell-brand-role">الإدارة</span></span></div></div>
+    <div class="ins-glass ins-p-3" style="inline-size: 15rem"><div class="ins-shell-brand ins-shell-brand--wrap" id="brand-wrap"><span class="ins-shell-mark">ج</span><span class="ins-shell-brand-text"><span class="ins-shell-brand-name" id="name-wrap">جمعية أصدقاء المكتبة العامة للقراءة والثقافة</span><span class="ins-shell-brand-role">الإدارة</span></span></div></div>
+    <div class="ins-glass ins-p-3" style="inline-size: 15rem"><div class="ins-shell-brand ins-shell-brand--wrap" id="brand-wrap-long"><span class="ins-shell-mark">ج</span><span class="ins-shell-brand-text"><span class="ins-shell-brand-name" id="name-wrap-long">جمعية أصدقاء المكتبة العامة للقراءة والثقافة والفنون والآداب والعلوم لجميع الأعمار في المدينة كلها</span><span class="ins-shell-brand-role">الإدارة</span></span></div></div>
+    <div class="ins-glass ins-p-3" style="inline-size: 15rem"><div class="ins-shell-brand ins-shell-brand--wrap" id="brand-wrap-short"><span class="ins-shell-mark">ج</span><span class="ins-shell-brand-text"><span class="ins-shell-brand-name" id="name-wrap-short">تطبيقي</span><span class="ins-shell-brand-role">الإدارة</span></span></div></div>
+    <div class="ins-glass ins-p-3" style="inline-size: 15rem" lang="en" dir="ltr"><div class="ins-shell-brand ins-shell-brand--wrap" id="brand-wrap-en"><span class="ins-shell-mark">F</span><span class="ins-shell-brand-text"><span class="ins-shell-brand-name" id="name-wrap-en">Friends of the Public Library for Reading and Culture</span><span class="ins-shell-brand-role">Admin</span></span></div></div>
+  </div>
+
+  <div class="ins-prose" id="prose" style="max-inline-size: 36rem">
+    <p id="math-p">جملة عربية فيها <math id="m-inline"><mi id="mi">x</mi><mo>+</mo><mn id="mn">2</mn></math> ثم تكمل بعدها كلمات أخرى.</p>
+    <p id="math-p2">وهذه فيها <span class="katex" id="k-span"><span id="k-a">a</span><span id="k-b">b</span></span> و<mjx-container id="mj" display="false"><span id="mj-a">c</span><span id="mj-b">d</span></mjx-container> للتأكد.</p>
+    <div id="math-slot"></div>
+    <p id="plain-p">فقرة <em>عادية</em> بعد المعادلة.</p>
+  </div>
+
+  <p id="blank-p">اكتب كلمة <input class="ins-blank" id="b1" aria-label="فراغ"> في الفراغ ثم تابع القراءة بعده.</p>
+  <p id="blank-ref">اكتب كلمة <span id="blank-ref-span">فراغ</span> في الفراغ ثم تابع القراءة بعده.</p>
+  <p>فراغ بحجم <input class="ins-blank" id="b2" size="6" aria-label="ست"> وفراغ <input class="ins-blank ins-blank--ok" id="b3" aria-label="صحيح" value="صح"> وفراغ <input class="ins-blank ins-blank--bad" id="b4" aria-label="خطأ" value="خطأ"> وفراغ <input class="ins-blank" id="b5" aria-label="غير صالح" aria-invalid="true" value="س"> وفراغ <input class="ins-blank" id="b6" aria-label="معطل" disabled value="م"></p>
+  <p lang="en" dir="ltr">Type <input class="ins-blank" id="b7" aria-label="blank" placeholder="word"> here.</p>
+
+  <div class="ins-stack" style="max-inline-size: 24rem">
+    <meter class="ins-gauge" id="g-brand" min="0" max="100" value="60"></meter>
+    <meter class="ins-gauge" id="g-good" min="0" max="100" low="30" high="70" optimum="100" value="90"></meter>
+    <meter class="ins-gauge" id="g-fair" min="0" max="100" low="30" high="70" optimum="100" value="50"></meter>
+    <meter class="ins-gauge" id="g-poor" min="0" max="100" low="30" high="70" optimum="100" value="10"></meter>
+    <meter class="ins-gauge ins-gauge--sm" id="g-sm" min="0" max="100" value="40"></meter>
+    <meter class="ins-gauge ins-gauge--lg" id="g-lg" min="0" max="100" value="40"></meter>
+    <meter class="ins-gauge" id="g-low-good" min="0" max="100" low="30" high="70" optimum="0" value="10"></meter>
+  </div>
+</main>
+</body>
+</html>

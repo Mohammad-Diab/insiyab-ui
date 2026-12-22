@@ -146,3 +146,31 @@ SitePlay.define({
   },
   notes: function (s) { return s.max ? ['الكل 128، ومجموع الأجزاء الظاهرة ' + (s.hide ? 40 : 80) + '، فبقي آخر الشريط فارغًا.'] : []; }
 });
+
+SitePlay.define({
+  id: 'gauge',
+  title: 'المقياس',
+  owns: 'ins-gauge',
+  controls: [
+    { key: 'level', label: 'القيمة', type: 'seg', value: 'good', choices: [
+      { value: 'good', label: 'جيدة' },
+      { value: 'fair', label: 'مقبولة' },
+      { value: 'poor', label: 'ضعيفة' }
+    ] },
+    { key: 'regions', label: 'مناطق الحكم', type: 'switch', value: true, name: 'low', kind: 'attr', desc: 'مع `high` و`optimum` على `<meter>`: حدود القيم المنخفضة والمرتفعة، والقيمة المثلى. فيتلون الشريط بالأخضر إن كانت القيمة في المنطقة الفضلى، وبالكهرماني إن كانت في التي تليها، وبالأحمر إن كانت أبعد. وبلا هذه السمات يأخذ لون العلامة.' },
+    { key: 'size', label: 'المقاس', type: 'seg', value: '', choices: [
+      { value: 'sm', label: 'رفيع', name: 'ins-gauge--sm', desc: 'شريط من 4 بكسل.' },
+      { value: '', label: 'عادي' },
+      { value: 'lg', label: 'غليظ', name: 'ins-gauge--lg', desc: 'شريط من 12 بكسل.' }
+    ] }
+  ],
+  extra: [
+    { group: 'الأساس', first: true, name: 'ins-gauge', desc: 'على عنصر `<meter>` الأصلي: قيمة في مدى معروف، بين `min` و`max`، يعلنها قارئ الشاشة دون ARIA.' }
+  ],
+  html: function (s) {
+    var v = { good: 85, fair: 45, poor: 15 }[s.level];
+    return '<meter class="ins-gauge' + (s.size ? ' ins-gauge--' + s.size : '') + '" min="0" max="100" value="' + v + '"' +
+      (s.regions ? ' low="20" high="60" optimum="100"' : '') + ' aria-label="شحن البطارية">' + v + '%</meter>';
+  },
+  notes: function (s) { return s.regions ? ['المنطقة الفضلى فوق 60، وما بين 20 و60 مقبول، وما دون 20 ضعيف.'] : []; }
+});

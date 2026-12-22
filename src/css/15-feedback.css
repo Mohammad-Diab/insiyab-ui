@@ -294,6 +294,34 @@
 .ins-progress--warn { --ins-progress-a: #F59E0B; --ins-progress-b: #B45309; }
 .ins-progress--bad { --ins-progress-a: #EF4444; --ins-progress-b: #B91C1C; }
 
+/* A native `<meter>`: a value within a known range, the bar the size of `.ins-progress`. With `low`, `high` or `optimum` its tone follows the region the browser puts the value in (good, fair, poor); without them it is the brand's. */
+.ins-gauge {
+  --ins-gauge-good: linear-gradient(90deg, #22C55E, #15803D);
+  --ins-gauge-fair: linear-gradient(90deg, #F59E0B, #B45309);
+  --ins-gauge-poor: linear-gradient(90deg, #EF4444, #B91C1C);
+  -webkit-appearance: none;
+          appearance: none;
+  display: block;
+  inline-size: 100%;
+  block-size: .5rem;
+  border: 0;
+  border-radius: var(--ins-r-pill);
+  background: var(--ins-ctl-bg-hover);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, .08);
+  overflow: hidden;
+}
+.ins-gauge:not([low], [high], [optimum]) { --ins-gauge-good: var(--ins-primary-mid); }
+.ins-gauge--sm { block-size: .25rem; }
+.ins-gauge--lg { block-size: .75rem; }
+.ins-gauge::-webkit-meter-inner-element { display: flex; flex-direction: column; block-size: 100%; }
+.ins-gauge::-webkit-meter-bar { block-size: 100%; border: 0; border-radius: inherit; background: transparent; }
+.ins-gauge::-webkit-meter-optimum-value { background: var(--ins-gauge-good); border-radius: inherit; transition: inline-size var(--ins-t-enter) var(--ins-ease); }
+.ins-gauge::-webkit-meter-suboptimum-value { background: var(--ins-gauge-fair); border-radius: inherit; transition: inline-size var(--ins-t-enter) var(--ins-ease); }
+.ins-gauge::-webkit-meter-even-less-good-value { background: var(--ins-gauge-poor); border-radius: inherit; transition: inline-size var(--ins-t-enter) var(--ins-ease); }
+.ins-gauge::-moz-meter-bar { background: var(--ins-gauge-good); border-radius: inherit; }
+.ins-gauge:-moz-meter-sub-optimum::-moz-meter-bar { background: var(--ins-gauge-fair); }
+.ins-gauge:-moz-meter-sub-sub-optimum::-moz-meter-bar { background: var(--ins-gauge-poor); }
+
 /* The ring, for a figure in a tile or beside a heading. Not a native element, so
    it carries its own role and value:
 
