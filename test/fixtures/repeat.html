@@ -1,0 +1,180 @@
+<!doctype html>
+<!-- Fixtures for repeat.test.mjs: a list with limits and linked ids, a bracketed name list, nested lists, one moved by the sortable plugin, an English list, one whose removal the test refuses, buttons placed before a list and far from it, and guarded and self-saving forms. -->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Insiyab repeat fixtures</title>
+  <link rel="stylesheet" href="../../dist/insiyab.css">
+  <link rel="stylesheet" href="../../dist/plugins/insiyab-repeat.css">
+  <link rel="stylesheet" href="../../dist/plugins/insiyab-sortable.css">
+  <script src="../../dist/insiyab.js"></script>
+  <script src="../../dist/plugins/insiyab-sortable.js"></script>
+  <script src="../../dist/plugins/insiyab-repeat.js"></script>
+</head>
+<body>
+<main class="ins-container ins-stack" style="padding-block: 2rem 20rem; max-inline-size: 44rem">
+
+  <form id="f-items" action="#">
+    <ol class="ins-repeat" data-ins-repeat="items" data-ins-repeat-min="2" data-ins-repeat-max="4" id="items" aria-label="البنود">
+      <li class="ins-repeat-row" id="items-first">
+        <span class="ins-repeat-num"></span>
+        <label for="items-0-name" id="items-0-lab">الاسم</label>
+        <input class="ins-input" id="items-0-name" name="items[0][name]" aria-describedby="items-0-hint" value="أول">
+        <small id="items-0-hint">تلميح</small>
+        <input class="ins-input" name="items[0][qty]" aria-labelledby="items-0-qty-lab" value="1">
+        <span id="items-0-qty-lab" hidden>الكمية</span>
+        <button class="ins-btn" type="button" aria-controls="items-0-more" aria-expanded="false">المزيد</button>
+        <div id="items-0-more" hidden>تفاصيل</div>
+        <button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button>
+      </li>
+      <template>
+        <li class="ins-repeat-row">
+          <span class="ins-repeat-num"></span>
+          <label for="items-#-name" id="items-#-lab">الاسم</label>
+          <input class="ins-input" id="items-#-name" name="items[#][name]" aria-describedby="items-#-hint">
+          <small id="items-#-hint">تلميح</small>
+          <input class="ins-input" name="items[#][qty]" aria-labelledby="items-#-qty-lab">
+          <span id="items-#-qty-lab" hidden>الكمية</span>
+          <button class="ins-btn" type="button" aria-controls="items-#-more" aria-expanded="false">المزيد</button>
+          <div id="items-#-more" hidden>تفاصيل</div>
+          <button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button>
+        </li>
+      </template>
+    </ol>
+    <button class="ins-btn" type="button" id="items-add" data-ins-repeat-add>إضافة بند</button>
+    <button class="ins-btn" type="button" id="items-add-far" data-ins-repeat-add="#items">إضافة من بعيد</button>
+    <button class="ins-btn" type="submit" id="f-items-send">إرسال</button>
+  </form>
+
+  <div id="late-wrap">
+    <button class="ins-btn" type="button" id="late-add" data-ins-repeat-add>إضافة هاتف</button>
+    <ul class="ins-repeat" data-ins-repeat="phones" id="late" aria-label="الهواتف">
+      <template>
+        <li class="ins-repeat-row">
+          <span class="ins-repeat-num"></span>
+          <input class="ins-input" id="contact-phones-#" name="contact[phones][#][number]" aria-label="الرقم">
+          <button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button>
+        </li>
+      </template>
+    </ul>
+  </div>
+
+  <ol class="ins-repeat" data-ins-repeat="groups" id="groups" aria-label="المجموعات">
+    <li class="ins-repeat-row" id="groups-first">
+      <span class="ins-repeat-num" id="g0-num"></span>
+      <input class="ins-input" id="groups-0-title" name="groups[0][title]" aria-label="العنوان">
+      <ol class="ins-repeat" data-ins-repeat="opts" data-ins-repeat-min="1" id="groups-0-opts" aria-label="الخيارات">
+        <li class="ins-repeat-row">
+          <span class="ins-repeat-num"></span>
+          <input class="ins-input" id="groups-0-opts-0-label" name="groups[0][opts][0][label]" aria-label="الخيار">
+          <button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button>
+        </li>
+        <template>
+          <li class="ins-repeat-row">
+            <span class="ins-repeat-num"></span>
+            <input class="ins-input" id="groups-0-opts-#-label" name="groups[0][opts][#][label]" aria-label="الخيار">
+            <button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button>
+          </li>
+        </template>
+      </ol>
+      <button class="ins-btn ins-btn--sm" type="button" data-ins-repeat-add>إضافة خيار</button>
+      <button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button>
+    </li>
+    <template>
+      <li class="ins-repeat-row">
+        <span class="ins-repeat-num"></span>
+        <input class="ins-input" id="groups-#-title" name="groups[#][title]" aria-label="العنوان">
+        <ol class="ins-repeat" data-ins-repeat="opts" data-ins-repeat-min="1" aria-label="الخيارات">
+          <li class="ins-repeat-row">
+            <span class="ins-repeat-num"></span>
+            <input class="ins-input" id="groups-#-opts-0-label" name="groups[#][opts][0][label]" aria-label="الخيار">
+            <button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button>
+          </li>
+          <template>
+            <li class="ins-repeat-row">
+              <span class="ins-repeat-num"></span>
+              <input class="ins-input" id="groups-#-opts-#-label" name="groups[#][opts][#][label]" aria-label="الخيار">
+              <button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button>
+            </li>
+          </template>
+        </ol>
+        <button class="ins-btn ins-btn--sm" type="button" data-ins-repeat-add>إضافة خيار</button>
+        <button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button>
+      </li>
+    </template>
+  </ol>
+  <button class="ins-btn" type="button" id="groups-add" data-ins-repeat-add="#groups">إضافة مجموعة</button>
+
+  <ol class="ins-repeat" data-ins-repeat="steps" data-ins-sortable id="steps" aria-label="الخطوات">
+    <li class="ins-repeat-row" id="steps-a">
+      <button class="ins-sortable-handle" type="button"></button>
+      <span class="ins-repeat-num"></span>
+      <input class="ins-input" id="steps-0-text" name="steps[0][text]" aria-label="الخطوة" value="ألف">
+      <button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button>
+    </li>
+    <li class="ins-repeat-row" id="steps-b">
+      <button class="ins-sortable-handle" type="button"></button>
+      <span class="ins-repeat-num"></span>
+      <input class="ins-input" id="steps-1-text" name="steps[1][text]" aria-label="الخطوة" value="باء">
+      <button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button>
+    </li>
+    <li class="ins-repeat-row" id="steps-c">
+      <button class="ins-sortable-handle" type="button"></button>
+      <span class="ins-repeat-num"></span>
+      <input class="ins-input" id="steps-2-text" name="steps[2][text]" aria-label="الخطوة" value="جيم">
+      <button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button>
+    </li>
+    <template>
+      <li class="ins-repeat-row">
+        <button class="ins-sortable-handle" type="button"></button>
+        <span class="ins-repeat-num"></span>
+        <input class="ins-input" id="steps-#-text" name="steps[#][text]" aria-label="الخطوة">
+        <button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button>
+      </li>
+    </template>
+  </ol>
+  <button class="ins-btn" type="button" id="steps-add" data-ins-repeat-add>إضافة خطوة</button>
+
+  <ol class="ins-repeat" data-ins-repeat="keep" id="keep" aria-label="محفوظ">
+    <li class="ins-repeat-row" id="keep-a"><input class="ins-input" name="keep[0][v]" aria-label="القيمة"><button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button></li>
+    <li class="ins-repeat-row" id="keep-b"><input class="ins-input" name="keep[1][v]" aria-label="القيمة"><button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button></li>
+    <template><li class="ins-repeat-row"><input class="ins-input" name="keep[#][v]" aria-label="القيمة"><button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button></li></template>
+  </ol>
+
+  <div lang="en" dir="ltr">
+    <ol class="ins-repeat" data-ins-repeat="rows" data-ins-repeat-min="1" data-ins-repeat-max="3" id="en-rows" aria-label="Rows">
+      <li class="ins-repeat-row">
+        <span class="ins-repeat-num"></span>
+        <label for="rows-0-name">Name</label>
+        <input class="ins-input" id="rows-0-name" name="rows[0][name]">
+        <button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button>
+      </li>
+      <template>
+        <li class="ins-repeat-row">
+          <span class="ins-repeat-num"></span>
+          <label for="rows-#-name">Name</label>
+          <input class="ins-input" id="rows-#-name" name="rows[#][name]">
+          <button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button>
+        </li>
+      </template>
+    </ol>
+    <button class="ins-btn" type="button" id="en-add" data-ins-repeat-add>Add row</button>
+  </div>
+
+  <form id="f-guard" data-ins-guard action="#">
+    <ul class="ins-repeat" data-ins-repeat="g" id="guarded" aria-label="Guarded">
+      <template><li class="ins-repeat-row"><input class="ins-input" name="g[#]" aria-label="Value"><button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button></li></template>
+    </ul>
+    <button class="ins-btn" type="button" id="guard-add" data-ins-repeat-add>Add</button>
+  </form>
+
+  <form id="f-auto" data-ins-autosave="60" action="#">
+    <ul class="ins-repeat" data-ins-repeat="a" id="auto" aria-label="Autosaved">
+      <template><li class="ins-repeat-row"><input class="ins-input" name="a[#]" aria-label="Value"><button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button></li></template>
+    </ul>
+    <button class="ins-btn" type="button" id="auto-add" data-ins-repeat-add>Add</button>
+  </form>
+</main>
+</body>
+</html>

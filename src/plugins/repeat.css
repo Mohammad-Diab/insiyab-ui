@@ -1,0 +1,76 @@
+/* Insiyab · Repeat plugin: a list of rows with no bullets and a gap between them, a row's fields side by side, its number and its remove button; a new row rises into place, a removed one fades and folds away. */
+
+.ins-repeat {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ins-repeat-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  padding: .5rem;
+  border: 1px solid var(--ins-line);
+  border-radius: var(--ins-r-md);
+  background: var(--ins-glass-inner);
+}
+.ins-repeat-row > :is(.ins-input, .ins-select, .ins-field, .ins-input-group) { flex: 1 1 10rem; min-inline-size: 0; inline-size: auto; }
+.ins-repeat-row > .ins-field { margin: 0; }
+.ins-repeat-num {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  min-inline-size: 1.75rem;
+  block-size: 1.75rem;
+  padding-inline: .375rem;
+  border-radius: var(--ins-r-pill);
+  background: var(--ins-tone-brand-bg);
+  color: var(--ins-tone-brand);
+  font-family: var(--ins-font-body-en);
+  font-size: var(--ins-fs-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The remove button: a bin drawn as a mask, so it takes the text's colour, red under the pointer. */
+.ins-repeat-remove {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ins-r-sm);
+  background: none;
+  color: var(--ins-text-3);
+  cursor: pointer;
+  transition: background var(--ins-t-pop) var(--ins-ease), color var(--ins-t-pop) var(--ins-ease);
+}
+.ins-repeat-remove::before {
+  content: "";
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.ins-repeat-remove:hover:not(:disabled) { background: var(--ins-tone-bad-bg); color: var(--ins-tone-bad); }
+.ins-repeat-remove:focus-visible { outline: 0; box-shadow: var(--ins-focus-ring); }
+.ins-repeat-remove:disabled { opacity: .35; cursor: not-allowed; }
+.ins-repeat-remove { min-inline-size: var(--ins-tap, 0px); min-block-size: var(--ins-tap, 0px); }
+
+.ins-repeat > .is-added { animation: ins-repeat-in var(--ins-t-enter) var(--ins-ease); }
+@keyframes ins-repeat-in { from { opacity: 0; transform: translateY(-6px); } }
+[data-ins-fx="off"] .ins-repeat > .is-added { animation: none; }
+/* A removed row fades and folds shut, its gap with it, so the rows below close up instead of jumping. */
+.ins-repeat > .is-leaving { --ins-repeat-h: auto; overflow: hidden; pointer-events: none; animation: ins-repeat-out var(--ins-t-exit) var(--ins-ease) forwards; }
+@keyframes ins-repeat-out {
+  from { block-size: var(--ins-repeat-h); }
+  to { block-size: 0; margin-block-start: -.5rem; padding-block: 0; border-block-width: 0; opacity: 0; transform: scale(.98); }
+}

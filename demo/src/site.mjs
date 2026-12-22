@@ -182,6 +182,8 @@ export const NAV = [
       lead: 'صورة في نافذة حوار تكبرها بعجلة الفأرة أو بإصبعين أو بنقرة، وتحركها بالسحب، ثم تغلقها فتعود إلى حيث كنت.' },
     { slug: 'pick', title: 'الاختيار من قائمة طويلة', en: 'Searchable select', icon: 'search', fresh: true,
       lead: 'قائمة اختيار تبحث فيها بالكتابة: بكلمة من الاسم أو من كلماته المفتاحية، بالعربية دون تشكيل، ومجموعاتها تحت عناوينها.' },
+    { slug: 'repeat', title: 'الصفوف المتكررة', en: 'Repeatable rows form list', icon: 'list', fresh: true,
+      lead: 'مجموعة حقول تتكرر بقدر الحاجة: تضيف صفًا من قالب وتحذف آخر، وتبقى أسماء الحقول مرقمة بالترتيب فتصل إلى الخادم كما ينبغي.' },
     { slug: 'scrollspy', level: 'advanced', title: 'تتبع القراءة', en: 'Scrollspy', icon: 'list',
       lead: 'قائمة محتويات (Scrollspy) تتبع القارئ، فتبرز رابط القسم الذي يقرؤه، في الصفحة أو في صندوق له تمريره الخاص.' },
     { slug: 'timeline', title: 'الخط الزمني', en: 'Timeline', icon: 'clock',

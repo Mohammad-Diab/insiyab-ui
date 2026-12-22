@@ -1233,6 +1233,48 @@ from where they were drawn to where they land, and back if the list is never red
 a prepared list are seen by themselves) and gives its items. The words are under
 `sortable` in `Insiyab.strings`.
 
+### Repeatable rows
+
+```html
+<link rel="stylesheet" href="insiyab/plugins/insiyab-repeat.css">
+<script src="insiyab/plugins/insiyab-repeat.js" defer></script>
+
+<ol class="ins-repeat" data-ins-repeat="items" data-ins-repeat-min="1" data-ins-repeat-max="10" aria-label="البنود">
+  <li class="ins-repeat-row">
+    <input class="ins-input" name="items[0][name]" aria-label="الصنف">
+    <button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button>
+  </li>
+  <template>
+    <li class="ins-repeat-row">
+      <input class="ins-input" name="items[#][name]" aria-label="الصنف">
+      <button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button>
+    </li>
+  </template>
+</ol>
+<button class="ins-btn" type="button" data-ins-repeat-add>إضافة بند</button>
+```
+
+A list of field groups that grows from its `<template>` and shrinks. Every child of the
+list but the template is a row. `data-ins-repeat-add` adds a row to the list it names
+(`="#items"`), or else to the nearest one before or after it, and focus goes to the new
+row's first field; `data-ins-repeat-remove` takes its own row away, and focus goes to
+the row that took its place. `data-ins-repeat-min` fills the list to that many rows and
+turns the remove buttons off there, `data-ins-repeat-max` turns the add buttons off.
+
+After every change each row's names and ids follow its place: `items[3][name]` (or
+`[items][3]` further in a name) and `items-3-name` in `id`, `for` and the `aria-` ids
+that point at them. Write `#` for the number in the template. Lists nest when their
+names differ (`items[0][options][2][label]`), and `.ins-repeat-num` shows a row's place
+from one. With `data-ins-sortable` on the same list (the sortable plugin) the rows also
+move by drag or from the keys, and are numbered again after each move.
+
+`ins:repeat` goes out from the list after a row is added and before one is removed
+({ el, action, row, index, count }); cancel a removal to keep the row. A change also
+fires `change` on the list, so a form that keeps itself or guards itself sees it, and
+it is read out. `Insiyab.repeat(list)` gives the rows, `(list, 'add')` adds one and
+`(list, 'remove', row or index)` takes one away. The words are under `repeat` in
+`Insiyab.strings`.
+
 ### Picture viewer
 
 ```html

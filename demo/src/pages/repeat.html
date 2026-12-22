@@ -1,0 +1,73 @@
+<link rel="stylesheet" href="../dist/plugins/insiyab-repeat.css">
+<script src="../dist/plugins/insiyab-repeat.js" defer></script>
+<link rel="stylesheet" href="../dist/plugins/insiyab-sortable.css">
+<script src="../dist/plugins/insiyab-sortable.js" defer></script>
+
+<h2 id="install">التثبيت</h2>
+<p>إضافة مستقلة عن المكتبة: ملف أنماط وملف سكربت تضعهما بعد ملفاتها.</p>
+<demo-code lang="html">
+<link rel="stylesheet" href="insiyab/plugins/insiyab-repeat.css">
+<script src="insiyab/insiyab-boot.js"></script>
+<script src="insiyab/insiyab.js" defer></script>
+<script src="insiyab/plugins/insiyab-repeat.js" defer></script>
+</demo-code>
+
+<h2 id="repeat">الصفوف المتكررة</h2>
+<p>
+  حين يكون في النموذج عدد من المجموعات نفسها لا تعرفه مسبقًا، كبنود طلب أو أرقام هواتف، فضع <code>data-ins-repeat</code> على القائمة ومعه اسم الحقول،
+  واكتب الصف مرة واحدة في <code>&lt;template&gt;</code> داخلها. فيضيف زر <code>data-ins-repeat-add</code> صفًا منه، ويحذف زر <code>data-ins-repeat-remove</code> صفه،
+  ويُعاد ترقيم أسماء الحقول بعد كل تغيير، فيصل إلى الخادم <code>items[0][name]</code> ثم <code>items[1][name]</code> بلا فجوات.
+  وتجد الخيارات كلها بشرحها في <a href="#options">آخر الصفحة</a>.
+</p>
+<demo-play of="repeat"></demo-play>
+
+<h2 id="names">الأسماء والترقيم</h2>
+<p>
+  اكتب في القالب <code>#</code> مكان الرقم: <code>items[#][name]</code> في الاسم، و<code>items-#-name</code> في <code>id</code> و<code>for</code> وما يشير إليها.
+  ويأخذ كل صف رقم موضعه من الصفر، ويُكتب رقمه من الواحد في <code>.ins-repeat-num</code>. وتتداخل القوائم إن اختلفت أسماؤها، كبنود في كل منها خيارات:
+  <code>items[0][options][2][label]</code>.
+</p>
+
+<h2 id="sortable">مع الترتيب بالسحب</h2>
+<p>
+  أضف إلى القائمة نفسها <code>data-ins-sortable</code> من إضافة الترتيب، ومقبضًا في كل صف، فتُرتب الصفوف بالسحب أو بالمفاتيح، ويُعاد ترقيم الأسماء بعد كل نقل.
+</p>
+<demo-example>
+  <ol class="ins-repeat ins-sortable" data-ins-repeat="steps" data-ins-sortable data-ins-repeat-min="1" aria-label="الخطوات">
+    <li class="ins-repeat-row">
+      <button class="ins-sortable-handle" type="button"></button>
+      <span class="ins-repeat-num">1</span>
+      <input class="ins-input" name="steps[0][text]" aria-label="الخطوة" value="افتح الصندوق">
+      <button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button>
+    </li>
+    <li class="ins-repeat-row">
+      <button class="ins-sortable-handle" type="button"></button>
+      <span class="ins-repeat-num">2</span>
+      <input class="ins-input" name="steps[1][text]" aria-label="الخطوة" value="ركّب القاعدة">
+      <button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button>
+    </li>
+    <template>
+      <li class="ins-repeat-row">
+        <button class="ins-sortable-handle" type="button"></button>
+        <span class="ins-repeat-num"></span>
+        <input class="ins-input" name="steps[#][text]" aria-label="الخطوة">
+        <button class="ins-repeat-remove" type="button" data-ins-repeat-remove></button>
+      </li>
+    </template>
+  </ol>
+  <button class="ins-btn ins-btn--ghost ins-mt-3" type="button" data-ins-repeat-add>إضافة خطوة</button>
+</demo-example>
+
+<h2 id="script" data-level="advanced">التحكم بـ JavaScript</h2>
+<demo-code lang="js">
+Insiyab.repeat('#items');                  // الصفوف
+Insiyab.repeat('#items', 'add');           // صف جديد
+Insiyab.repeat('#items', 'remove', 0);     // حذف الصف الأول، أو الصف نفسه
+document.addEventListener('ins:repeat', (e) => {
+  if (e.detail.action === 'remove' && !confirmed) e.preventDefault();   // إبقاء الصف
+});
+</demo-code>
+
+<h2 id="options">الخيارات</h2>
+<p>كل ما في الصفوف المتكررة من كلاسات وسمات وأحداث، في صندوق يفتح بالنقر.</p>
+<demo-options></demo-options>
