@@ -326,3 +326,41 @@
 .ins-comment--own .ins-comment-name + .ins-comment-time::before { content: none; }
 .ins-comment--own .ins-comment-time::after { content: "·"; margin-inline-start: .5rem; }
 .ins-comment--own .ins-comment-text { text-align: end; }
+
+/* --------------------------------------------------------------- media */
+/* A cover across the top of a card (`.ins-card-media` as its first child, an img, picture or video), with `.ins-card-body` for the text under it; 16:9 unless `data-ins-ratio` says otherwise. */
+.ins-card:has(> .ins-card-media) { overflow: hidden; }
+.ins-card-media {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: var(--ins-ratio, 16 / 9);
+  object-fit: cover;
+  border-block-end: 1px solid var(--ins-hr);
+  border-radius: calc(var(--ins-r-md) - 1px) calc(var(--ins-r-md) - 1px) 0 0;
+  background: var(--ins-skel-base);
+}
+.ins-card-media > :is(img, video) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.ins-card-body { display: flex; flex-direction: column; gap: .375rem; padding: 1rem 1.25rem 1.25rem; }
+.ins-card-body > * { margin: 0; }
+:root[data-ins-theme="dark"] .ins-card-media { filter: brightness(.9); }
+
+/* A video or an embedded page in a frame of its own size (16:9, or `data-ins-ratio`), at the medium radius, shimmering until it has loaded. */
+.ins-media {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: var(--ins-ratio, 16 / 9);
+  overflow: hidden;
+  border-radius: var(--ins-r-md);
+  border: 1px solid var(--ins-line);
+  background: var(--ins-skel-base);
+}
+.ins-media > :is(iframe, video, object, embed, img) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border: 0; }
+.ins-media > video { object-fit: contain; }
+.ins-media > img { object-fit: cover; }
+:root[data-ins-js] .ins-media:not(.is-loaded) {
+  background: linear-gradient(90deg, var(--ins-skel-base), var(--ins-skel-hi), var(--ins-skel-base)) 0 0 / 240% 100%;
+  animation: ins-skel 1.8s 6;
+}
+.ins-media.is-loaded:has(> video) { background: #000; }

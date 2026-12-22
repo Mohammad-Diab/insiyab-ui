@@ -85,3 +85,47 @@ SitePlay.define({
     return out.concat('</div>').join('\n');
   }
 });
+
+SitePlay.define({
+  id: 'card-media',
+  title: 'بطاقة بصورة',
+  controls: [
+    { key: 'ratio', label: 'النسبة', type: 'seg', value: '', choices: [
+      { value: '', label: '16:9' },
+      { value: '4/3', label: '4:3', name: 'data-ins-ratio="4/3"', desc: 'على الصورة: نسبة عرضها إلى ارتفاعها، وإلا فـ 16:9.' },
+      { value: '1', label: 'مربعة', name: 'data-ins-ratio="1"', desc: 'صورة مربعة.' }
+    ] },
+    { key: 'link', label: 'تُنقر', type: 'switch', desc: '' }
+  ],
+  extra: [
+    { group: 'الأساس', first: true, name: 'ins-card-media', desc: 'أول ابن في البطاقة، على `<img>` أو `<picture>` أو `<video>`: تملأ أعلاها إلى حوافه بانحناء زواياه، وتُقص لتملأ نسبتها.' },
+    { group: 'الأساس', name: 'ins-card-body', desc: 'ما تحت الصورة من نص، بفراغ داخلي.' }
+  ],
+  html: function (s) {
+    var tag = s.link ? 'a' : 'article', at = s.link ? ' href="/trips/7"' : '';
+    return '<' + tag + ' class="ins-card"' + at + '>\n' +
+      '  <img class="ins-card-media" src="assets/picture-sample.svg" alt=""' + (s.ratio ? ' data-ins-ratio="' + s.ratio + '"' : '') + '>\n' +
+      '  <div class="ins-card-body">\n    <h3 class="ins-h4">رحلة إلى الجبل</h3>\n    <p class="ins-muted">يومان بين القرى والينابيع.</p>\n  </div>\n</' + tag + '>';
+  }
+});
+
+SitePlay.define({
+  id: 'media',
+  title: 'إطار الوسائط',
+  owns: 'ins-media',
+  controls: [
+    { key: 'ratio', label: 'النسبة', type: 'seg', value: '', choices: [
+      { value: '', label: '16:9' },
+      { value: '4/3', label: '4:3', name: 'data-ins-ratio="4/3"', desc: 'على الإطار: نسبة عرضه إلى ارتفاعه، وإلا فـ 16:9.' },
+      { value: '21/9', label: '21:9', name: 'data-ins-ratio="21/9"', desc: 'إطار عريض.' }
+    ] }
+  ],
+  extra: [
+    { group: 'الأساس', first: true, name: 'ins-media', desc: 'إطار حول `<iframe>` أو `<video>` يملؤه ما فيه بنسبته، بزوايا البطاقة، ويلمع كهيكل التحميل حتى يكتمل تحميله.' },
+    { group: 'الأساس', name: 'is-loaded', kind: 'class', desc: 'يضعه السكربت على الإطار حين يكتمل تحميل ما فيه، فيكف عن اللمعان.' }
+  ],
+  html: function (s) {
+    return '<div class="ins-media"' + (s.ratio ? ' data-ins-ratio="' + s.ratio + '"' : '') + '>\n' +
+      '  <iframe src="templates/error.html" title="صفحة مضمنة" loading="lazy"></iframe>\n</div>';
+  }
+});

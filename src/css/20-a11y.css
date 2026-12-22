@@ -106,6 +106,8 @@
                          .ins-combo-list, .ins-progress, .ins-bulkbar,
                          .ins-anim-rise, .ins-anim-pop, .ins-anim-slide, .ins-dot) { animation: none; }
 [data-ins-fx="off"] .ins-skel { animation: none; background: var(--ins-skel-base); }
+/* On :root with the script's own attribute, to outweigh the shimmer's selector in 09-panel.css. */
+:root[data-ins-fx="off"][data-ins-js] .ins-media:not(.is-loaded) { animation: none; background: var(--ins-skel-base); }
 /* The script already skips the transition with effects off; this covers a page that
    turns them off while one is running. */
 [data-ins-fx="off"].ins-theme-sweep::view-transition-new(root),

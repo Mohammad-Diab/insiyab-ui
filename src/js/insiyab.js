@@ -4942,6 +4942,22 @@
     if (scope !== document && scope.matches && scope.matches('[data-ins-dot]')) dotSync(scope);
   });
 
+  // A media frame stops shimmering once what it holds has loaded.
+  function mediaLoaded(node) {
+    var frame = node && node.parentNode;
+    if (frame && frame.classList && frame.classList.contains('ins-media')) frame.classList.add('is-loaded');
+  }
+  document.addEventListener('load', function (event) { mediaLoaded(event.target); }, true);
+  document.addEventListener('loadeddata', function (event) { mediaLoaded(event.target); }, true);
+
+  define('media', function (scope) {
+    var frames = scope.querySelectorAll('.ins-media');
+    for (var i = 0; i < frames.length; i++) {
+      var v = frames[i].querySelector(':scope > video'), im = frames[i].querySelector(':scope > img');
+      if ((v && v.readyState >= 2) || (im && im.complete && im.naturalWidth)) frames[i].classList.add('is-loaded');
+    }
+  });
+
   // A meter's bar, drawn from its legend's parts: each part's data-ins-value its share, a hidden or empty part none, data-ins-max leaving the rest as track.
   function meterDraw(m) {
     var bar = m.querySelector(':scope > .ins-meter-bar');
@@ -4992,7 +5008,7 @@
   }, true);
 
   /* Values from attributes: data-ins-size, data-ins-col and data-ins-height each set the variable of the same name, and a ring's aria-valuenow sets how full it is. A bare number is pixels. */
-  var VALUE_ATTRS = ['data-ins-size', 'data-ins-col', 'data-ins-height', 'aria-valuenow', 'aria-valuemin', 'aria-valuemax', 'aria-busy', 'data-ins-dot'];
+  var VALUE_ATTRS = ['data-ins-size', 'data-ins-col', 'data-ins-height', 'aria-valuenow', 'aria-valuemin', 'aria-valuemax', 'aria-busy', 'data-ins-dot', 'data-ins-ratio', 'data-ins-generated'];
   var valuesWatched = false;
 
   function setValues(el) {
@@ -5011,7 +5027,7 @@
   }
 
   define('values', function (scope) {
-    var sel = '[data-ins-size], [data-ins-col], [data-ins-height], .ins-ring[aria-valuenow], .ins-progress-icon[aria-valuenow]';
+    var sel = '[data-ins-size], [data-ins-col], [data-ins-height], [data-ins-ratio], .ins-ring[aria-valuenow], .ins-progress-icon[aria-valuenow]';
     if (scope !== document && scope.matches && scope.matches(sel)) setValues(scope);
     var nodes = scope.querySelectorAll(sel);
     for (var i = 0; i < nodes.length; i++) setValues(nodes[i]);
@@ -5159,6 +5175,9 @@
         tab.setAttribute('aria-controls', panel.id);
         panel.setAttribute('role', 'tabpanel');
         panel.setAttribute('aria-labelledby', tab.id);
+    var ratio = el.getAttribute('data-ins-ratio');
+    if (ratio) { el.style.setProperty('--ins-ratio', ratio.replace(':', '/')); (el.__insValues = el.__insValues || {})['--ins-ratio'] = true; }
+    else if (el.__insValues && el.__insValues['--ins-ratio']) el.style.removeProperty('--ins-ratio');
         /* A panel of plain text has nothing in it to Tab to, so the panel itself is
            the stop after the strip — the pattern's own recommendation. */
         if (!panel.hasAttribute('tabindex')) panel.setAttribute('tabindex', '0');
