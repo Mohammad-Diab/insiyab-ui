@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- Fixtures for editor.test.mjs: a full editor with label, hint, placeholder and required, tool subsets, a tall one, read-only and disabled ones, one named by aria-label, one that starts with dirty HTML, an English one, and editors for formatting, links and pasting. -->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Insiyab editor fixtures</title>
+  <link rel="stylesheet" href="../../dist/insiyab.css">
+  <link rel="stylesheet" href="../../dist/plugins/insiyab-editor.css">
+  <script src="../../dist/insiyab.js"></script>
+  <script src="../../dist/plugins/insiyab-editor.js"></script>
+</head>
+<body>
+<main class="ins-container ins-stack" style="padding-block: 2rem 30rem; max-inline-size: 40rem">
+
+  <form id="f" action="#">
+    <div class="ins-field">
+      <label class="ins-label" for="notes" id="notes-lab">الملاحظات</label>
+      <textarea class="ins-textarea" id="notes" name="notes" data-ins-editor placeholder="اكتب هنا" required aria-describedby="notes-hint"><p>أصلي</p></textarea>
+      <p class="ins-hint" id="notes-hint">تلميح الحقل</p>
+    </div>
+    <div class="ins-field">
+      <label class="ins-label" for="empty">فارغ</label>
+      <textarea class="ins-textarea" id="empty" name="empty" data-ins-editor placeholder="فارغ هنا" required></textarea>
+    </div>
+  </form>
+
+  <textarea id="plain" class="ins-textarea" aria-label="عادي"></textarea>
+
+  <textarea id="fmt" class="ins-textarea" name="fmt" aria-label="تنسيق" data-ins-editor><p>نص للتنسيق</p></textarea>
+  <textarea id="linky" class="ins-textarea" name="linky" aria-label="روابط" data-ins-editor><p>اربط هذا النص</p></textarea>
+  <textarea id="clip" class="ins-textarea" name="clip" aria-label="لصق" data-ins-editor></textarea>
+
+  <textarea id="sub" class="ins-textarea" aria-label="جزئي" data-ins-editor="link bold"></textarea>
+  <textarea id="only-bold" class="ins-textarea" aria-label="غامق فقط" data-ins-editor="bold"><p>غامق فقط</p></textarea>
+  <textarea id="odd" class="ins-textarea" aria-label="مجهول" data-ins-editor="nope"></textarea>
+  <textarea id="odd2" class="ins-textarea" aria-label="قوائم" data-ins-editor="ul, ol  nope"></textarea>
+  <textarea id="tall" class="ins-textarea" aria-label="طويل" data-ins-editor data-ins-height="220"></textarea>
+  <textarea id="ro" class="ins-textarea" aria-label="قراءة" data-ins-editor readonly><p>للقراءة</p></textarea>
+  <textarea id="dis" class="ins-textarea" aria-label="معطل" data-ins-editor disabled><p>معطل</p></textarea>
+  <textarea id="aria" class="ins-textarea" aria-label="الوصف" data-ins-editor></textarea>
+  <textarea id="dirty" class="ins-textarea" aria-label="قذر" data-ins-editor><p onclick="x()">سليم<script>alert(1)</script> <b>غامق</b><img src="x" onerror="y()"></p></textarea>
+
+  <div lang="en" dir="ltr">
+    <label class="ins-label" for="en-notes">Notes</label>
+    <textarea class="ins-textarea" id="en-notes" name="en" data-ins-editor placeholder="Write here"></textarea>
+  </div>
+
+  <div id="late"></div>
+</main>
+</body>
+</html>

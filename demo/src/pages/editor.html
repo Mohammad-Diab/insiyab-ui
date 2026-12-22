@@ -1,0 +1,43 @@
+<link rel="stylesheet" href="../dist/plugins/insiyab-editor.css">
+<script src="../dist/plugins/insiyab-editor.js" defer></script>
+
+<h2 id="install">التثبيت</h2>
+<p>إضافة مستقلة عن المكتبة: ملف أنماط وملف سكربت تضعهما بعد ملفاتها.</p>
+<demo-code lang="html">
+<link rel="stylesheet" href="insiyab/plugins/insiyab-editor.css">
+<script src="insiyab/insiyab-boot.js"></script>
+<script src="insiyab/insiyab.js" defer></script>
+<script src="insiyab/plugins/insiyab-editor.js" defer></script>
+</demo-code>
+
+<h2 id="editor">المحرر</h2>
+<p>
+  ضع <code>data-ins-editor</code> على <code>&lt;textarea&gt;</code> عادي، فيصير محررًا صغيرًا فوقه شريط أدوات: عنوان وعنوان فرعي، وغامق وتمييز، وقائمة نقطية ومرقمة، ورابط.
+  ويبقى الـ <code>&lt;textarea&gt;</code> حقل النموذج، يحمل نص HTML نظيفًا لا يتجاوز هذه الوسوم، فيُرسل مع النموذج كما هو. وحيث لا يعمل السكربت يبقى مربع نص عاديًا.
+  وتجد الخيارات كلها بشرحها في <a href="#options">آخر الصفحة</a>.
+</p>
+<demo-play of="editor"></demo-play>
+
+<h2 id="paste">اللصق</h2>
+<p>
+  ما يُلصق من صفحة أو من مستند يُنظف قبل أن يدخل: تبقى العناوين والقوائم والروابط والخط الغامق والتمييز، ويسقط ما عداها من ألوان وخطوط وصور وسكربتات.
+  ولا يبقى من الروابط إلا ما يبدأ بـ <code>https</code> أو <code>mailto</code> أو <code>tel</code> أو يشير إلى الموقع نفسه. لكن ما يصل إلى الخادم يُنظف عنده أيضًا، فالمتصفح ليس حارسه.
+</p>
+
+<h2 id="keys">لوحة المفاتيح</h2>
+<p>
+  يُكتب الغامق بـ <kbd class="ins-kbd">Ctrl</kbd> + <kbd class="ins-kbd">B</kbd>، والتمييز بـ <kbd class="ins-kbd">Ctrl</kbd> + <kbd class="ins-kbd">I</kbd>، ويُدرج الرابط بـ
+  <kbd class="ins-kbd">Ctrl</kbd> + <kbd class="ins-kbd">K</kbd>، وبأي تخطيط للوحة المفاتيح. ويصل <kbd class="ins-kbd">Alt</kbd> + <kbd class="ins-kbd">F10</kbd> إلى شريط الأدوات،
+  وهو وقفة واحدة لـ Tab تتنقل فيها الأسهم، ويعيدك منه <kbd class="ins-kbd">Esc</kbd> إلى النص.
+</p>
+
+<h2 id="script" data-level="advanced">التحكم بـ JavaScript</h2>
+<demo-code lang="js">
+Insiyab.editor('#notes');                       // نص HTML الذي في الحقل
+Insiyab.editor('#notes', '<p>نص <strong>جديد</strong></p>');   // يُنظف ثم يوضع
+Insiyab.editor.clean(html);                     // التنظيف وحده
+</demo-code>
+
+<h2 id="options">الخيارات</h2>
+<p>كل ما في المحرر من كلاسات وسمات، في صندوق يفتح بالنقر.</p>
+<demo-options></demo-options>

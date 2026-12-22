@@ -184,6 +184,8 @@ export const NAV = [
       lead: 'قائمة اختيار تبحث فيها بالكتابة: بكلمة من الاسم أو من كلماته المفتاحية، بالعربية دون تشكيل، ومجموعاتها تحت عناوينها.' },
     { slug: 'repeat', title: 'الصفوف المتكررة', en: 'Repeatable rows form list', icon: 'list', fresh: true,
       lead: 'مجموعة حقول تتكرر بقدر الحاجة: تضيف صفًا من قالب وتحذف آخر، وتبقى أسماء الحقول مرقمة بالترتيب فتصل إلى الخادم كما ينبغي.' },
+    { slug: 'editor', title: 'محرر النصوص', en: 'Rich text editor', icon: 'edit', fresh: true,
+      lead: 'مربع نص يصير محررًا صغيرًا بعناوين وقوائم وروابط، ويبقى حقل النموذج نفسه بنص HTML نظيف لا يتجاوز ما في شريطه.' },
     { slug: 'scrollspy', level: 'advanced', title: 'تتبع القراءة', en: 'Scrollspy', icon: 'list',
       lead: 'قائمة محتويات (Scrollspy) تتبع القارئ، فتبرز رابط القسم الذي يقرؤه، في الصفحة أو في صندوق له تمريره الخاص.' },
     { slug: 'timeline', title: 'الخط الزمني', en: 'Timeline', icon: 'clock',

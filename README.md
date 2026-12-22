@@ -40,10 +40,10 @@
 > the shell, with every example's markup printed under it, and a set of page
 > templates (a dashboard, a list page, a detail page, settings, a review against
 > criteria, a timed multi-step form, an error page, a login) built from the
-> library's parts alone. Sixteen plugins: the Hijri calendar, the command palette,
+> library's parts alone. Eighteen plugins: the Hijri calendar, the command palette,
 > the one-time code, the phone number, the birth date, file upload, scrollspy, the timeline, the
 > tree, the color picker, the carousel, charts, the month calendar, the sortable list,
-> the picture viewer and the searchable pick.
+> the picture viewer, the searchable pick, repeatable rows and the rich-text editor.
 > Two wrappers cover the same classes: React components in
 > [packages/react](packages/react/README.md), and Jinja macros in
 > [packages/jinja](packages/jinja/README.md). The React package is on npm as
@@ -1317,6 +1317,34 @@ On a narrow screen, or with `data-ins-pick="dialog"`, the list opens in a dialog
 `data-ins-pick-search` and `data-ins-pick-empty` change the search's placeholder and
 the empty line; a pick raises `ins:pick`.
 
+`Insiyab.strings`.
+
+### Rich-text editor
+
+```html
+<link rel="stylesheet" href="insiyab/plugins/insiyab-editor.css">
+<script src="insiyab/plugins/insiyab-editor.js" defer></script>
+
+<label class="ins-label" for="notes">الملاحظات</label>
+<textarea class="ins-textarea" id="notes" name="notes" data-ins-editor></textarea>
+```
+
+A `<textarea>` becomes a small editor: headings, bold, emphasis, bulleted and numbered
+lists, and links, or only the tools its value names (`data-ins-editor="bold italic
+link"`, from `h2 h3 bold italic ul ol link`). The textarea stays the form's field,
+out of sight, and holds the HTML: only `p`, `br`, `h2`, `h3`, `strong`, `em`, `ul`,
+`ol`, `li` and `a` (http, https, mailto, tel or the same site), so the form sends what
+it always sent. Without the script it is the plain textarea. Its label, hint,
+placeholder, `required`, `disabled` and `readonly` carry over, and every change is an
+`input` on the textarea.
+
+Pasted or dropped content is brought down to the same tags first. Emphasis is colour,
+as everywhere in `.ins-prose`. Ctrl+B, Ctrl+I and Ctrl+K (a link) work on any keyboard
+layout, Alt+F10 reaches the toolbar, which is one Tab stop moved along by the arrows,
+and Esc goes back to the text. `data-ins-height` on the textarea is the least height
+of the writing area. `Insiyab.editor(el)` gives the HTML, `Insiyab.editor(el, html)`
+sets it (cleaned), and `Insiyab.editor.clean(html)` is the cleaning on its own. A
+server must still clean what it receives. The words are under `editor` in
 ## React
 
 `@insiyab/react`, on npm and in [packages/react](packages/react/README.md), is a set of React components over the same classes and attributes: the CSS
