@@ -63,6 +63,7 @@ SitePlay.define({
     { group: 'الشريط الجانبي', name: 'ins-shell-brand-text', desc: 'يضم اسم التطبيق `ins-shell-brand-name` وسطرًا تحته `ins-shell-brand-role`.' },
     { group: 'الشريط الجانبي', name: 'ins-shell-brand-name', desc: 'اسم التطبيق.' },
     { group: 'الشريط الجانبي', name: 'ins-shell-brand-role', desc: 'سطر صغير تحت الاسم.' },
+    { group: 'الشريط الجانبي', name: 'ins-shell-brand--wrap', desc: 'على `.ins-shell-brand`: الاسم الطويل بخط أصغر درجة على سطرين، بدل أن يُقص.' },
     { group: 'الشريط الجانبي', name: 'ins-shell-group', desc: 'عنوان مجموعة من الروابط.' },
     { group: 'الشريط الجانبي', name: 'ins-shell-link', desc: 'رابط في الشريط، تسبقه أيقونة.' },
     { group: 'الشريط الجانبي', name: 'is-active', kind: 'class', desc: 'على رابط الصفحة الحالية، ومعه `aria-current="page"`.' },

@@ -73,6 +73,32 @@ document.addEventListener('ins:sidebar', (e) => e.detail.state);
 </aside>
 </demo-code>
 
+<h2 id="brand-wrap">اسم طويل</h2>
+<p>
+  يُقص اسم التطبيق في الشريط الجانبي بنقاط إن طال عن سطره. فإن كان الاسم طويلًا ولا بد من ظهوره كاملًا، فأضف <code>.ins-shell-brand--wrap</code>
+  إلى <code>.ins-shell-brand</code>، فيصغر الخط درجة وينقسم الاسم على سطرين متوازنين.
+</p>
+<demo-example class="row">
+  <div class="ins-glass ins-p-3" style="inline-size: 15rem">
+    <div class="ins-shell-brand">
+      <span class="ins-shell-mark">ج</span>
+      <span class="ins-shell-brand-text">
+        <span class="ins-shell-brand-name">جمعية أصدقاء المكتبة العامة</span>
+        <span class="ins-shell-brand-role">الإدارة</span>
+      </span>
+    </div>
+  </div>
+  <div class="ins-glass ins-p-3" style="inline-size: 15rem">
+    <div class="ins-shell-brand ins-shell-brand--wrap">
+      <span class="ins-shell-mark">ج</span>
+      <span class="ins-shell-brand-text">
+        <span class="ins-shell-brand-name">جمعية أصدقاء المكتبة العامة</span>
+        <span class="ins-shell-brand-role">الإدارة</span>
+      </span>
+    </div>
+  </div>
+</demo-example>
+
 <h2 id="options">الخيارات</h2>
 <p>كل ما في هيكل التطبيق من كلاسات وسمات وأحداث، لكل جزء صندوق يفتح بالنقر.</p>
 <demo-options></demo-options>
