@@ -16,6 +16,7 @@ import {
   type TextareaHTMLAttributes
 } from 'react';
 import { buttonClass, type ButtonLook } from './buttons.js';
+import { core } from './core.js';
 import { useStrings } from './provider.js';
 import { cx, newDot, useInsEvent, useInsId, useIsoLayoutEffect, useOwned, withClass } from './util.js';
 
@@ -26,11 +27,28 @@ const FormContext = createContext({ validate: false });
 export interface FormProps extends FormHTMLAttributes<HTMLFormElement> {
   /** The browser's own validation, with each message shown in its field's `.ins-error`. */
   validate?: boolean;
+  /** Ask before the page is left while the form holds changes it has not kept: the browser's own question on closing or reloading, the library's on a link (a router's too). A string is the question. */
+  guard?: boolean | string;
+  /** With `guard`, what the page knows: `true` marks the form unsaved, `false` keeps what it holds now as saved (after a save that went through, say). */
+  dirty?: boolean;
 }
-export const Form = forwardRef<HTMLFormElement, FormProps>(function Form({ validate, ...rest }, ref) {
+export const Form = forwardRef<HTMLFormElement, FormProps>(function Form({ validate, guard, dirty, ...rest }, ref) {
+  const el = useRef<HTMLFormElement>(null);
+  useImperativeHandle(ref, () => el.current!, []);
+  const question = guard === true ? '' : guard || undefined;
+  const guarded = question !== undefined;
+  /* The core's guard builder looks for forms inside what it scans, so the form is scanned from its parent. */
+  useIsoLayoutEffect(() => {
+    const form = el.current;
+    if (guarded && form) core()?.init(form.parentElement ?? form);
+  }, [guarded]);
+  useIsoLayoutEffect(() => {
+    const form = el.current;
+    if (guarded && form && dirty !== undefined) core()?.guard?.(form, dirty);
+  }, [guarded, dirty]);
   return (
     <FormContext.Provider value={{ validate: !!validate }}>
-      <form ref={ref} data-ins-validate={validate ? '' : undefined} {...rest} />
+      <form ref={el} data-ins-validate={validate ? '' : undefined} data-ins-guard={question} {...rest} />
     </FormContext.Provider>
   );
 });
@@ -158,6 +176,15 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   return <textarea ref={ref} className={cx('ins-textarea', className)} {...rest} {...f} />;
 });
 
+export interface BlankProps extends InputHTMLAttributes<HTMLInputElement> {
+  /** Judged: `ok` in the success tone, `bad` in the danger tone. */
+  verdict?: 'ok' | 'bad';
+}
+/* A field inside running text, on the line's baseline at the text's size. Give it an `aria-label`; `size` fixes its width. */
+export const Blank = forwardRef<HTMLInputElement, BlankProps>(function Blank({ verdict, className, ...rest }, ref) {
+  return <input ref={ref} className={cx('ins-blank', verdict && 'ins-blank--' + verdict, className)} {...rest} />;
+});
+
 export const InputGroup = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function InputGroup({ className, ...rest }, ref) {
   return <div ref={ref} className={cx('ins-input-group', className)} {...rest} />;
 });
@@ -175,15 +202,6 @@ interface Outer {
   style?: CSSProperties;
   inputClassName?: string;
 }
-
-export interface BlankProps extends InputHTMLAttributes<HTMLInputElement> {
-  /** Judged: `ok` in the success tone, `bad` in the danger tone. */
-  verdict?: 'ok' | 'bad';
-}
-/* A field inside running text, on the line's baseline at the text's size. Give it an `aria-label`; `size` fixes its width. */
-export const Blank = forwardRef<HTMLInputElement, BlankProps>(function Blank({ verdict, className, ...rest }, ref) {
-  return <input ref={ref} className={cx('ins-blank', verdict && 'ins-blank--' + verdict, className)} {...rest} />;
-});
 
 export interface CheckProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>, Outer {
   label?: ReactNode;

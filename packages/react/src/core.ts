@@ -96,6 +96,8 @@ export interface InsiyabApi {
   numlist?(target: Target, index?: number): number | null;
   /** A bottom nav's current item, or make another one current, with the pill's flight. */
   bottomNav?(target: Target, index?: number): number | null;
+  /** Whether a guarded form has changes it would lose; `false` keeps what it holds as saved, `true` marks it unsaved. */
+  guard?(target: Target, state?: boolean): boolean | null;
   color: {
     derive(hex: string, theme: 'dark' | 'light', accent?: string): Record<string, string>;
     shift(hex: string, amount: number): string;
@@ -225,4 +227,9 @@ export function sidebar(state?: 'open' | 'collapsed' | 'toggle'): void {
 /** Opens a picture in the picture plugin's viewer; settles when it closes. Nothing happens without the plugin. */
 export function viewPicture(src: string, options?: PictureOptions): Promise<void> {
   return core()?.viewPicture?.(src, options) ?? Promise.resolve();
+}
+
+/** Whether a guarded form holds changes it would lose; `false` keeps what it holds now as saved, `true` marks it unsaved. `false` without the core. */
+export function guard(form: Element | string, state?: boolean): boolean {
+  return core()?.guard?.(form, state) ?? false;
 }
