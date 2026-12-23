@@ -267,6 +267,69 @@ public class NotifyAreaTests
         Assert.Equal(IntPtr.Size == 8 ? 80 : 48, Unsafe.SizeOf<NotifyAreaNative.WindowClass>());
     }
 
+    // A 16 × 16 icon of one colour, 32 bits a pixel, as a .ico file.
+    private static byte[] SolidIco()
+    {
+        const int size = 16;
+        var image = new List<byte>();
+        image.AddRange(BitConverter.GetBytes(40));
+        image.AddRange(BitConverter.GetBytes(size));
+        image.AddRange(BitConverter.GetBytes(size * 2));
+        image.AddRange(BitConverter.GetBytes((short)1));
+        image.AddRange(BitConverter.GetBytes((short)32));
+        image.AddRange(new byte[24]);
+        for (var i = 0; i < size * size; i++) image.AddRange([0x40, 0x80, 0xC0, 0xFF]);
+        image.AddRange(new byte[size * 4]); // the AND mask, 4 bytes a row
+        var ico = new List<byte> { 0, 0, 1, 0, 1, 0, size, size, 0, 0, 1, 0, 32, 0 };
+        ico.AddRange(BitConverter.GetBytes(image.Count));
+        ico.AddRange(BitConverter.GetBytes(22));
+        ico.AddRange(image);
+        return [.. ico];
+    }
+
+    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_window")]
+    private static extern ref nint WindowOf(WindowsNotifyArea icon);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern nint GetAncestor(nint hwnd, uint flags);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern nint GetDesktopWindow();
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(nint hwnd);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool IsWindow(nint hwnd);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+    private static extern nint GetWindowLongPtr(nint hwnd, int index);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SendMessageW")]
+    private static extern nint SendMessage(nint hwnd, uint message, nint wParam, nint lParam);
+
+    // The real window, never its icon: nothing is added to the notification area.
+    [Fact]
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    public void The_icon_s_window_is_a_hidden_top_level_tool_window_so_explorer_s_restart_reaches_it()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "the notification area's window is Windows only");
+        using var shell = WindowsNotifyArea.TryMake(SolidIco());
+        Assert.NotNull(shell);
+        var window = WindowOf(shell);
+        Assert.Equal(GetDesktopWindow(), GetAncestor(window, 1 /* GA_PARENT */)); // a message-only window's parent is the message window, never the desktop
+        Assert.False(IsWindowVisible(window));
+        Assert.Equal(0x80, (long)GetWindowLongPtr(window, -20 /* GWL_EXSTYLE */) & 0x80); // WS_EX_TOOLWINDOW: no taskbar button
+        var events = new List<NotifyAreaEvent>();
+        shell.Raised = (e, _, _) => events.Add(e);
+        SendMessage(window, NotifyAreaNative.RegisterWindowMessage("TaskbarCreated"), 0, 0);
+        Assert.Equal([NotifyAreaEvent.ShellRestarted], events);
+        SendMessage(window, 0x0010 /* WM_CLOSE */, 0, 0);
+        Assert.True(IsWindow(window));
+        shell.Dispose();
+        Assert.False(IsWindow(window));
+    }
+
     [AvaloniaFact]
     public void Hiding_to_the_tray_minimises_without_a_taskbar_button_and_restoring_brings_the_state_back()
     {

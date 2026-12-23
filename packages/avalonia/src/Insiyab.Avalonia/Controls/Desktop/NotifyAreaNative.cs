@@ -66,7 +66,7 @@ internal static class NotifyArea
     }
 }
 
-/// <summary>One icon in the Windows notification area: a message-only window made on the UI thread receives its messages, so every event already comes on the UI thread.</summary>
+/// <summary>One icon in the Windows notification area, owned by a hidden top-level tool window (not message-only, which never gets TaskbarCreated) made on the UI thread, so every event comes on the UI thread.</summary>
 [SupportedOSPlatform("windows")]
 internal sealed unsafe class WindowsNotifyArea : INotifyAreaShell
 {
@@ -112,7 +112,7 @@ internal sealed unsafe class WindowsNotifyArea : INotifyAreaShell
             NotifyAreaNative.RegisterClassEx(ref windowClass);
             s_registered = true;
         }
-        var window = NotifyAreaNative.CreateWindowEx(0, ClassName, null, 0, 0, 0, 0, 0, NotifyAreaNative.HWND_MESSAGE, 0, instance, 0);
+        var window = NotifyAreaNative.CreateWindowEx(NotifyAreaNative.WS_EX_TOOLWINDOW, ClassName, null, NotifyAreaNative.WS_POPUP, 0, 0, 0, 0, 0, 0, instance, 0);
         if (window == 0)
         {
             NotifyAreaNative.DestroyIcon(small);
@@ -222,6 +222,8 @@ internal sealed unsafe class WindowsNotifyArea : INotifyAreaShell
             Raised?.Invoke(NotifyAreaEvent.ShellRestarted, 0, 0);
             return 0;
         }
+        // A top-level window gets the close a non-forced end of the process sends every window; only Dispose ends this one, as when it was message-only.
+        if (message == NotifyAreaNative.WM_CLOSE) return 0;
         return NotifyAreaNative.DefWindowProc(hwnd, message, wParam, lParam);
     }
 
@@ -248,8 +250,8 @@ internal static unsafe partial class NotifyAreaNative
     internal const uint NIM_ADD = 0, NIM_MODIFY = 1, NIM_DELETE = 2, NIM_SETVERSION = 4;
     internal const uint NIF_MESSAGE = 0x01, NIF_ICON = 0x02, NIF_TIP = 0x04, NIF_INFO = 0x10, NIF_SHOWTIP = 0x80;
     internal const uint NOTIFYICON_VERSION_4 = 4;
-    internal const uint WM_NULL = 0x0000, WM_APP = 0x8000;
-    internal static readonly nint HWND_MESSAGE = -3;
+    internal const uint WM_NULL = 0x0000, WM_CLOSE = 0x0010, WM_APP = 0x8000;
+    internal const uint WS_POPUP = 0x80000000, WS_EX_TOOLWINDOW = 0x00000080;
     internal const uint MF_STRING = 0x0000, MF_GRAYED = 0x0001, MF_CHECKED = 0x0008, MF_SEPARATOR = 0x0800;
     internal const uint TPM_RIGHTBUTTON = 0x0002, TPM_NONOTIFY = 0x0080, TPM_RETURNCMD = 0x0100, TPM_LAYOUTRTL = 0x8000;
     internal const int SM_CXICON = 11, SM_CXSMICON = 49;
