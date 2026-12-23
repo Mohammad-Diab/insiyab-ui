@@ -9,6 +9,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type ReactElement,
   type ReactNode,
   type RefObject
@@ -164,4 +165,10 @@ export function gap(n: Space | undefined): string | undefined {
 /* The new-item dot the core appends for `data-ins-dot`, drawn by React so the core finds it already there. */
 export function newDot(on: boolean | undefined): ReactElement | null {
   return on ? createElement('span', { className: 'ins-dot', 'aria-hidden': 'true' }) : null;
+}
+
+/* `--ins-ratio` as the core writes it from `data-ins-ratio`, so the box has its ratio before any script runs. */
+export function ratioStyle(ratio: string | number | undefined, style?: CSSProperties): CSSProperties | undefined {
+  if (ratio === undefined) return style;
+  return { '--ins-ratio': String(ratio).replace(':', '/'), ...style } as CSSProperties;
 }

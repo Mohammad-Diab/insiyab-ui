@@ -1,5 +1,5 @@
-import { forwardRef, type ElementType, type HTMLAttributes, type ReactNode } from 'react';
-import { cx } from './util.js';
+import { forwardRef, type ElementType, type HTMLAttributes, type ImgHTMLAttributes, type ReactNode, type VideoHTMLAttributes } from 'react';
+import { cx, ratioStyle } from './util.js';
 
 type Box = HTMLAttributes<HTMLElement> & { as?: ElementType };
 
@@ -19,6 +19,48 @@ export interface CardProps extends Box {
 }
 export const Card = forwardRef<HTMLElement, CardProps>(function Card({ as: Tag = 'div', hoverable, className, ...rest }, ref) {
   return <Tag ref={ref} className={cx('ins-card', hoverable && 'ins-hoverable', className)} {...rest} />;
+});
+
+export interface CardMediaProps extends ImgHTMLAttributes<HTMLElement>, Pick<VideoHTMLAttributes<HTMLElement>, 'controls' | 'poster' | 'muted' | 'loop' | 'playsInline' | 'autoPlay'> {
+  /** `img` by default; `picture` (its own `<img>` inside) or `video`. */
+  as?: ElementType;
+  /** Width to height: `4/3`, `1`, `21/9`; 16:9 without it. */
+  ratio?: string | number;
+}
+/* A card's cover, its first child. The core may write the same `--ins-ratio` again before hydration, so React is told not to mind. */
+export const CardMedia = forwardRef<HTMLElement, CardMediaProps>(function CardMedia({ as: Tag = 'img', ratio, className, style, ...rest }, ref) {
+  return (
+    <Tag
+      ref={ref}
+      className={cx('ins-card-media', className)}
+      data-ins-ratio={ratio === undefined ? undefined : String(ratio)}
+      style={ratioStyle(ratio, style)}
+      suppressHydrationWarning
+      {...rest}
+    />
+  );
+});
+
+export const CardBody = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function CardBody({ className, ...rest }, ref) {
+  return <div ref={ref} className={cx('ins-card-body', className)} {...rest} />;
+});
+
+export interface MediaProps extends HTMLAttributes<HTMLDivElement> {
+  /** Width to height: `4/3`, `1`, `21/9`; 16:9 without it. */
+  ratio?: string | number;
+}
+/* A frame for a video or an embedded page at its ratio, shimmering until it loads. The core marks it `is-loaded` and may rewrite its ratio before hydration, so React is told not to mind. */
+export const Media = forwardRef<HTMLDivElement, MediaProps>(function Media({ ratio, className, style, ...rest }, ref) {
+  return (
+    <div
+      ref={ref}
+      className={cx('ins-media', className)}
+      data-ins-ratio={ratio === undefined ? undefined : String(ratio)}
+      style={ratioStyle(ratio, style)}
+      suppressHydrationWarning
+      {...rest}
+    />
+  );
 });
 
 export interface PanelProps extends Omit<Box, 'title'> {
