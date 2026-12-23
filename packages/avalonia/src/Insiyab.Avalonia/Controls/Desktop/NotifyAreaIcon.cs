@@ -54,7 +54,7 @@ public sealed class NotifyAreaBalloonEventArgs : EventArgs
     public object? Tag { get; }
 }
 
-/// <summary>An icon in the Windows notification area with what Avalonia's <c>TrayIcon</c> lacks: balloons (Windows 10 and 11 show them as notifications) with a click that says which one, a native menu with ticks and greyed rows laid out right to left for Arabic, and the icon added again when Explorer restarts. On Linux the same icon is a StatusNotifierItem on the session bus (KDE Plasma; GNOME with the AppIndicator extension, which Ubuntu ships), with the same menu handed to the desktop (ticks, greyed rows, right to left for Arabic) and the tip as its tooltip; it is added once the desktop's StatusNotifierWatcher has a host, so <see cref="IsAdded"/> turns true a moment after it is made (follow <see cref="IsAddedChanged"/>), and turns false and back when the desktop's panel restarts. Balloons are Windows only: on Linux show the desktop's own notifications. Its events come on the UI thread. On other systems it does nothing and never fails (<see cref="IsAdded"/> stays false).</summary>
+/// <summary>An icon in the Windows notification area with what Avalonia's <c>TrayIcon</c> lacks: balloons (Windows 10 and 11 show them as notifications) with a click that says which one, a native menu with ticks and greyed rows laid out right to left for Arabic, and the icon added again when Explorer restarts. On Linux the same icon is a StatusNotifierItem on the session bus (KDE Plasma; GNOME with the AppIndicator extension, which Ubuntu ships), with the same menu handed to the desktop (ticks, greyed rows, right to left for Arabic) and the tip as its tooltip; it is added once the desktop's StatusNotifierWatcher has a host, so <see cref="IsAdded"/> turns true a moment after it is made (follow <see cref="IsAddedChanged"/>), and turns false and back when the desktop's panel restarts. Balloons are Windows only: on Linux show the desktop's own notifications. On macOS the icon sits in the menu bar (Avalonia's <c>TrayIcon</c>, an NSStatusItem) with the same rows as its menu, which macOS opens on a click (so <see cref="Activated"/> does not come there; <see cref="MenuOpening"/> comes before each menu and once after the icon is added); no balloons (the Mac's notification center is the app's), the menu in the app's own direction, and <see cref="MacTemplate"/> for a monochrome picture the menu bar draws in its own colour (written without a Mac, untested). Its events come on the UI thread. On other systems it does nothing and never fails (<see cref="IsAdded"/> stays false).</summary>
 public sealed class NotifyAreaIcon : IDisposable
 {
     // Windows keeps a tip to 127 characters, a balloon's title to 63 and its text to 255.
@@ -66,9 +66,11 @@ public sealed class NotifyAreaIcon : IDisposable
     private string _tip;
     private bool _disposed;
     private object? _lastTag;
+    private byte[]? _macTemplate;
 
     /// <summary>Makes the shell's side of an icon from .ico bytes; null where there is none. Replaced by the tests.</summary>
-    internal static Func<byte[], INotifyAreaShell?> MakeShell { get; set; } = ico => Os.IsWindows ? WindowsNotifyArea.TryMake(ico) : Os.IsLinux ? LinuxNotifyArea.TryMake(ico) : null;
+    internal static Func<byte[], INotifyAreaShell?> MakeShell { get; set; } = ico =>
+        Os.IsWindows ? WindowsNotifyArea.TryMake(ico) : Os.IsLinux ? LinuxNotifyArea.TryMake(ico) : Os.IsMacOS && OperatingSystem.IsMacOS() ? MacNotifyArea.TryMake(ico) : null;
 
     /// <summary>Adds the icon, made from the bytes of an .ico file (the picture nearest each size Windows asks for is taken; on Linux its 32-bit pictures, which the desktop scales), with <paramref name="tip"/> as its tooltip. Make it on the UI thread.</summary>
     public NotifyAreaIcon(byte[] ico, string tip)
@@ -89,8 +91,8 @@ public sealed class NotifyAreaIcon : IDisposable
         IsAdded = _shell.Add(Cut(_tip, TipLength));
     }
 
-    /// <summary>True where the system has a notification area this icon can use: Windows; on Linux, once an icon found the desktop's StatusNotifierWatcher with a host (false before any icon looked, and while none is there).</summary>
-    public static bool IsSupported => Os.IsWindows || (Os.IsLinux && LinuxNotifyArea.HostSeen);
+    /// <summary>True where the system has a notification area this icon can use: Windows; macOS (the menu bar); on Linux, once an icon found the desktop's StatusNotifierWatcher with a host (false before any icon looked, and while none is there).</summary>
+    public static bool IsSupported => Os.IsWindows || Os.IsMacOS || (Os.IsLinux && LinuxNotifyArea.HostSeen);
 
     /// <summary>True while the icon shows in the notification area; false where there is none, while the shell is not ready (on Linux until the desktop took the icon), and after <see cref="Dispose"/>. Hide a window to the tray only while it is true.</summary>
     public bool IsAdded { get; private set; }
@@ -109,7 +111,27 @@ public sealed class NotifyAreaIcon : IDisposable
     /// <summary>The rows of the menu a right click (or the menu key) opens; empty, no menu opens.</summary>
     public IList<NotifyAreaMenuItem> Menu { get; } = new List<NotifyAreaMenuItem>();
 
-    /// <summary>The menu's direction; null follows <see cref="InsiyabTheme.Language"/>, right to left for Arabic.</summary>
+    /// <summary>macOS only: a black picture on clear (PNG or ICO bytes) the menu bar draws as a template image, in the bar's own colour in light and dark, in place of the coloured icon; null (the default) keeps the coloured icon. Nothing elsewhere.</summary>
+    public byte[]? MacTemplate
+    {
+        get => _macTemplate;
+        set
+        {
+            _macTemplate = value;
+            if (OperatingSystem.IsMacOS() && _shell is MacNotifyArea mac)
+            {
+                try
+                {
+                    mac.SetTemplate(value);
+                }
+                catch (Exception)
+                {
+                }
+            }
+        }
+    }
+
+    /// <summary>The menu's direction; null follows <see cref="InsiyabTheme.Language"/>, right to left for Arabic. On macOS the menu follows the app's own direction (AppKit's).</summary>
     public FlowDirection? MenuDirection { get; set; }
 
     /// <summary>A click on the icon, or Enter on it from the keyboard.</summary>
