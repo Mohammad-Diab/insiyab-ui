@@ -187,9 +187,24 @@ Brand tokens (any token that depends on the primary colour, directly or through 
 | `src/Insiyab.Avalonia` | the package |
 | `src/Insiyab.Avalonia/Generated` | generated tokens, never edited by hand |
 | `src/Insiyab.Avalonia/Themes` | one `Styles` file per component |
-| `gallery` | every component in light/dark and RTL/LTR; `Insiyab.Avalonia.Gallery.Android` builds the same pages for Android |
+| `gallery` | every component in light/dark and RTL/LTR; `Insiyab.Avalonia.Gallery.Android` builds the same pages for Android, and `Insiyab.Avalonia.Gallery.iOS` for iPhone and iPad (not yet tried on a device) |
 | `tests` | headless tests |
 | `aot-check` | a Native AOT consumer: publishing it must give zero warnings |
-| `tools` | generators: `gen-tokens.mjs` (tokens), `brand-fixture.mjs` (the brand parity cases from insiyab.js), `fonts/build-fonts.mjs` (the embedded fonts); the first two take `--check`; `BrandGen` (the logo files in `/brand`, the gallery and PerfLab icons, and the gallery's `BrandMark.axaml`: `dotnet run --project tools/BrandGen -- ../..`) |
+| `tools` | generators: `gen-tokens.mjs` (tokens), `brand-fixture.mjs` (the brand parity cases from insiyab.js), `fonts/build-fonts.mjs` (the embedded fonts); the first two take `--check`; `BrandGen` (the logo files in `/brand`, the gallery, iOS app and PerfLab icons, and the gallery's `BrandMark.axaml`: `dotnet run --project tools/BrandGen -- ../..`) |
 
 `node test/run.mjs avalonia` from the repository root checks that the generated files are current and runs the headless tests.
+
+### Building the iOS gallery
+
+Not yet tried on a simulator or a device. It needs a Mac with the .NET SDK, its iOS workload and the Xcode version that workload asks for (27.3 with SDK 11.0.101). From `packages/avalonia`:
+
+```sh
+sudo dotnet workload install ios
+# Simulator (Apple silicon; on an Intel Mac use iossimulator-x64)
+dotnet build gallery/Insiyab.Avalonia.Gallery.iOS -t:Run -r iossimulator-arm64
+# Device, signed with your certificate and a provisioning profile for the app id
+xcrun devicectl list devices
+dotnet build gallery/Insiyab.Avalonia.Gallery.iOS -c Release -t:Run -r ios-arm64 -p:_DeviceName=DEVICE_ID -p:CodesignKey="Apple Development: NAME (TEAMID)" -p:CodesignProvision="PROFILE NAME"
+```
+
+`xcrun simctl list devices` lists the simulators; `-p:_DeviceName=:v2:udid=SIMULATOR_ID` picks one.

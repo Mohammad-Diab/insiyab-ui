@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The gallery on iPhone and iPad: the desktop gallery's pages and shell, built from its own files, in a single view. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-ios</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <!-- The lowest the .NET iOS SDK accepts; Avalonia.iOS itself goes down to 13. -->
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <AssemblyName>Insiyab.Avalonia.Gallery</AssemblyName>
+    <RootNamespace>Insiyab.Avalonia.Gallery</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <ApplicationId>io.github.mohammaddiab.insiyab.gallery</ApplicationId>
+    <ApplicationTitle>انسياب</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <AppIcon>AppIcon</AppIcon>
+    <!-- The playground builds XAML at run time with Reflection.Emit, and iOS has no JIT. -->
+    <UseInterpreter>true</UseInterpreter>
+    <!-- The gallery's reflection reads only its own assembly and the ones kept whole below. -->
+    <NoWarn>$(NoWarn);IL2026;IL2072</NoWarn>
+    <GalleryDir>$(MSBuildThisFileDirectory)..\Insiyab.Avalonia.Gallery\</GalleryDir>
+  </PropertyGroup>
+
+  <!-- The playground builds XAML at run time, which reads these assemblies by reflection, so a trimmed build keeps them whole. -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="Insiyab.Avalonia.Gallery" RootMode="All" />
+    <TrimmerRootAssembly Include="Insiyab.Avalonia" RootMode="All" />
+    <TrimmerRootAssembly Include="Avalonia.Base" RootMode="All" />
+    <TrimmerRootAssembly Include="Avalonia.Controls" RootMode="All" />
+    <TrimmerRootAssembly Include="Avalonia.Markup" RootMode="All" />
+    <TrimmerRootAssembly Include="Avalonia.Markup.Xaml" RootMode="All" />
+    <TrimmerRootAssembly Include="Avalonia.Markup.Xaml.Loader" RootMode="All" />
+  </ItemGroup>
+
+  <!-- The gallery's files are written against Avalonia's names, which iOS's implicit usings could shadow. -->
+  <ItemGroup>
+    <Using Remove="CoreGraphics" />
+    <Using Remove="Foundation" />
+    <Using Remove="UIKit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="$(GalleryDir)**\*.cs" Exclude="$(GalleryDir)bin\**;$(GalleryDir)obj\**;$(GalleryDir)Program.cs" LinkBase="Gallery" />
+    <AvaloniaXaml Include="$(GalleryDir)**\*.axaml" Exclude="$(GalleryDir)bin\**;$(GalleryDir)obj\**" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+    <AvaloniaResource Include="$(GalleryDir)Assets\gallery.ico" Link="Assets\gallery.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.iOS" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Markup.Xaml.Loader" Version="$(AvaloniaVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Insiyab.Avalonia\Insiyab.Avalonia.csproj" />
+  </ItemGroup>
+
+</Project>

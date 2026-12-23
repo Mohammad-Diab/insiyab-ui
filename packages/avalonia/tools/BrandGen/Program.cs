@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using SkiaSharp;
 
 namespace BrandGen;
 
@@ -12,9 +13,9 @@ public sealed class App : Application { }
 // One drawing of the logo in tile space: the 224-unit rounded tile, its corners already cut.
 public sealed record Shape(string Deep, string Pane);
 
-public sealed class Mark(Shape shape, bool gauge, int size) : Control
+public sealed class Mark(Shape shape, bool gauge, int size, bool square = false) : Control
 {
-    public override void Render(DrawingContext context) => Program.Draw(context, shape, gauge, size);
+    public override void Render(DrawingContext context) => Program.Draw(context, shape, gauge, size, square);
 }
 
 public static class Program
@@ -59,6 +60,9 @@ public static class Program
         Directory.CreateDirectory(Path.Combine(gallery, "Assets"));
         Ico(Path.Combine(gallery, "Assets", "gallery.ico"), AppSizes, false);
         Write(Path.Combine(gallery, "BrandMark.axaml"), Xaml());
+        string appIcon = Path.Combine(gallery + ".iOS", "Assets.xcassets", "AppIcon.appiconset");
+        Directory.CreateDirectory(appIcon);
+        File.WriteAllBytes(Path.Combine(appIcon, "icon-1024.png"), SquarePng(1024));
         Directory.CreateDirectory(Path.Combine(perfLab, "Assets"));
         Ico(Path.Combine(perfLab, "Assets", "perflab.ico"), AppSizes, true);
 
@@ -80,14 +84,14 @@ public static class Program
         return (30, 26);
     }
 
-    public static Shape ShapeFor(int size)
+    public static Shape ShapeFor(int size, double r = R)
     {
         var (amp, gap) = Wave(size);
         double top = Centre - gap / 2, bottom = Centre + gap / 2;
         if (top <= R || bottom >= W - R || top - amp <= 0 || bottom + amp >= W)
             throw new InvalidOperationException($"the wave for {size}px leaves the tile");
-        string pane = $"M 0 {F(top)} L 0 {F(R)} A {F(R)} {F(R)} 0 0 1 {F(R)} 0 L {F(W - R)} 0 A {F(R)} {F(R)} 0 0 1 {F(W)} {F(R)} L {F(W)} {F(top)}{Segments(amp, top, true)} Z";
-        string deep = $"M 0 {F(bottom)}{Segments(amp, bottom, false)} L {F(W)} {F(W - R)} A {F(R)} {F(R)} 0 0 1 {F(W - R)} {F(W)} L {F(R)} {F(W)} A {F(R)} {F(R)} 0 0 1 0 {F(W - R)} Z";
+        string pane = $"M 0 {F(top)} L 0 {F(r)} A {F(r)} {F(r)} 0 0 1 {F(r)} 0 L {F(W - r)} 0 A {F(r)} {F(r)} 0 0 1 {F(W)} {F(r)} L {F(W)} {F(top)}{Segments(amp, top, true)} Z";
+        string deep = $"M 0 {F(bottom)}{Segments(amp, bottom, false)} L {F(W)} {F(W - r)} A {F(r)} {F(r)} 0 0 1 {F(W - r)} {F(W)} L {F(r)} {F(W)} A {F(r)} {F(r)} 0 0 1 0 {F(W - r)} Z";
         return new Shape(deep, pane);
     }
 
@@ -126,10 +130,11 @@ public static class Program
         return new LinearGradientBrush { StartPoint = P(1, 0), EndPoint = P(0, 1), GradientStops = stops };
     }
 
-    public static void Draw(DrawingContext context, Shape shape, bool gauge, int size)
+    public static void Draw(DrawingContext context, Shape shape, bool gauge, int size, bool square = false)
     {
-        double s = size / 256.0;
-        using var place = context.PushTransform(Matrix.CreateTranslation(16, 16) * Matrix.CreateScale(s, s));
+        double s = size / (square ? W : 256.0);
+        using var place = context.PushTransform(Matrix.CreateTranslation(square ? 0 : 16, square ? 0 : 16) * Matrix.CreateScale(s, s));
+        if (square) context.DrawRectangle(Brushes.White, null, new Rect(0, 0, W, W));
         var pane = StreamGeometry.Parse(shape.Pane);
         context.DrawGeometry(Diagonal(DeepStops), null, StreamGeometry.Parse(shape.Deep));
         context.DrawGeometry(Diagonal(PaneStops), null, pane);
@@ -139,9 +144,19 @@ public static class Program
             context.DrawGeometry(null, new Pen(Brushes.White, Math.Max(GaugeStroke, 1.25 / s), lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), StreamGeometry.Parse(GaugePath()));
     }
 
-    static byte[] Png(int size, bool gauge)
+    // An iOS app icon is a full square without alpha: the system cuts the corners itself.
+    static byte[] SquarePng(int size)
     {
-        var mark = new Mark(ShapeFor(size), gauge, size);
+        using var source = SKBitmap.Decode(Png(size, false, true));
+        using var opaque = new SKBitmap(new SKImageInfo(size, size, SKColorType.Rgba8888, SKAlphaType.Opaque));
+        using (var canvas = new SKCanvas(opaque)) canvas.DrawBitmap(source, 0, 0);
+        using var data = opaque.Encode(SKEncodedImageFormat.Png, 100);
+        return data.ToArray();
+    }
+
+    static byte[] Png(int size, bool gauge, bool square = false)
+    {
+        var mark = new Mark(ShapeFor(size, square ? 0 : R), gauge, size, square);
         mark.Measure(new Size(size, size));
         mark.Arrange(new Rect(0, 0, size, size));
         using var bitmap = new RenderTargetBitmap(new PixelSize(size, size), new Vector(96, 96));
