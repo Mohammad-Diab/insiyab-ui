@@ -104,7 +104,7 @@ public class Comment : ContentControl
 
     private static void OnSubmitKey(object? sender, KeyEventArgs e)
     {
-        if (sender is not TextBox box || e.Key != Key.Enter || (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) == 0) return;
+        if (sender is not TextBox box || e.Key != Key.Enter || !CommandKey.Held(e.KeyModifiers)) return;
         if (GetSubmitCommand(box) is not { } command) return;
         e.Handled = true;
         var text = box.Text ?? "";

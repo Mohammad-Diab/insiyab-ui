@@ -962,7 +962,7 @@ public partial class Table : TemplatedControl, IWords
     {
         if (_display.Count == 0) return;
         var row = _display[Math.Clamp(index, 0, _display.Count - 1)];
-        var ctrl = mods.HasFlag(KeyModifiers.Control) || mods.HasFlag(KeyModifiers.Meta);
+        var ctrl = CommandKey.Held(mods);
         var shift = mods.HasFlag(KeyModifiers.Shift);
         if (!ctrl)
         {
@@ -998,7 +998,7 @@ public partial class Table : TemplatedControl, IWords
             else RowActivated?.Invoke(this, new TableRowEventArgs(row));
             return;
         }
-        var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
+        var ctrl = CommandKey.Held(e.KeyModifiers);
         var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
         if (wasCurrent && editable && !ctrl && !shift)
         {
@@ -1049,7 +1049,7 @@ public partial class Table : TemplatedControl, IWords
         if (e.Handled || !ReferenceEquals(e.Source, this) || _display.Count == 0) return;
         PseudoClasses.Set(":keyboard", true);
         var i = _current is null ? -1 : _display.IndexOf(_current);
-        var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
+        var ctrl = CommandKey.Held(e.KeyModifiers);
         var rtl = FlowDirection == FlowDirection.RightToLeft;
         var sheet = IsCellNavigation && CellCursor;
         switch (e.Key)

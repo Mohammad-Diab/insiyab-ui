@@ -235,7 +235,9 @@ internal sealed class TextSelection
         }
         else if (e.KeyModifiers.HasFlag(KeyModifiers.Shift) && e.Key is Key.Left or Key.Right or Key.Up or Key.Down or Key.Home or Key.End)
         {
-            e.Handled = Move(e.Source as Visual, e.Key, e.KeyModifiers.HasFlag(KeyModifiers.Control));
+            // a word with Ctrl (⌥ on a Mac or an iPad); the document's ends with Ctrl (⌘ there) and Home or End
+            var word = e.KeyModifiers.HasFlag(e.Key is Key.Home or Key.End ? CommandKey.Modifier : CommandKey.Word);
+            e.Handled = Move(e.Source as Visual, e.Key, word);
         }
     }
 

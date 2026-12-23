@@ -12,7 +12,7 @@ using Avalonia.VisualTree;
 
 namespace Insiyab.Avalonia.Controls;
 
-/// <summary>Tabs for open items, as in a browser or an editor: the tab strip's look and keys (<see cref="Tabs"/>), plus a close button on each tab, Ctrl+W, Ctrl+F4, Delete on a focused tab and a middle click to close, a drag (or Ctrl+Shift+PageUp/PageDown) to reorder, a strip that scrolls with arrows when the tabs don't fit, and an optional new-tab button. The app owns the items: a close or a move nobody handles is done here, on <c>Items</c> or on an <see cref="IList"/> <c>ItemsSource</c>; <see cref="NewTabRequested"/> is the app's alone.</summary>
+/// <summary>Tabs for open items, as in a browser or an editor: the tab strip's look and keys (<see cref="Tabs"/>), plus a close button on each tab, Ctrl+W, Ctrl+F4 (⌘ for Ctrl on a Mac or an iPad), Delete on a focused tab and a middle click to close, a drag (or Ctrl+Shift+PageUp/PageDown) to reorder, a strip that scrolls with arrows when the tabs don't fit, and an optional new-tab button. The app owns the items: a close or a move nobody handles is done here, on <c>Items</c> or on an <see cref="IList"/> <c>ItemsSource</c>; <see cref="NewTabRequested"/> is the app's alone.</summary>
 [TemplatePart("PART_Scroll", typeof(ScrollViewer))]
 [TemplatePart("PART_Back", typeof(Button))]
 [TemplatePart("PART_Forward", typeof(Button))]
@@ -143,7 +143,7 @@ public class DocumentTabs : TabControl, IWords
     private void OnKeys(object? sender, KeyEventArgs e)
     {
         if (e.Handled) return;
-        var ctrl = e.KeyModifiers == KeyModifiers.Control;
+        var ctrl = e.KeyModifiers == CommandKey.Modifier;
         if (ctrl && e.Key is Key.W or Key.F4)
         {
             e.Handled = true;
@@ -159,7 +159,7 @@ public class DocumentTabs : TabControl, IWords
     // Ctrl+Shift+PageUp/PageDown moves the selected tab; it is taken on the way down, before the strip's scroller reads PageDown as a page of scrolling.
     private void OnMoveKeys(object? sender, KeyEventArgs e)
     {
-        if (e.Handled || e.KeyModifiers != (KeyModifiers.Control | KeyModifiers.Shift) || e.Key is not (Key.PageUp or Key.PageDown) || SelectedIndex < 0) return;
+        if (e.Handled || e.KeyModifiers != (CommandKey.Modifier | KeyModifiers.Shift) || e.Key is not (Key.PageUp or Key.PageDown) || SelectedIndex < 0) return;
         e.Handled = true;
         var to = SelectedIndex + (e.Key == Key.PageDown ? 1 : -1);
         if (to < 0 || to >= ItemCount) return;

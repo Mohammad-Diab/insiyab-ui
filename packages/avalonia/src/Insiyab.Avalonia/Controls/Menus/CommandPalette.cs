@@ -159,8 +159,8 @@ public class CommandPalette : TemplatedControl, IWords
     /// <summary>The keys of the recent choices, newest first; persist and restore it to keep them across runs.</summary>
     public AvaloniaList<string> RecentKeys { get; } = [];
 
-    /// <summary>The shortcuts that open and close it once it is attached; Ctrl+K and ⌘+K unless changed.</summary>
-    public AvaloniaList<KeyGesture> Gestures { get; } = [new KeyGesture(Key.K, KeyModifiers.Control), new KeyGesture(Key.K, KeyModifiers.Meta)];
+    /// <summary>The shortcuts that open and close it once it is attached; unless changed, ⌘K on macOS, iOS and iPadOS (the system's command key, from Avalonia's hotkey table), Ctrl+K and Win+K elsewhere.</summary>
+    public AvaloniaList<KeyGesture> Gestures { get; } = [.. CommandKey.Gestures(Key.K)];
 
     /// <summary>Whether «/» opens it too, when the focus is not in a text field.</summary>
     public bool SlashOpens { get; set; } = true;

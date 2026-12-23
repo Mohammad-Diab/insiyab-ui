@@ -9,6 +9,7 @@ internal enum OsKind
     Linux,
     Android,
     Browser,
+    IOS,
 }
 
 /// <summary>The system the library runs on, asked in one place so the tests can stand in another one.</summary>
@@ -27,4 +28,8 @@ internal static class Os
 
     [SupportedOSPlatformGuard("android")]
     public static bool IsAndroid => Fake is { } f ? f == OsKind.Android : OperatingSystem.IsAndroid();
+
+    /// <summary>iOS and iPadOS (Mac Catalyst too, which .NET counts as iOS).</summary>
+    [SupportedOSPlatformGuard("ios")]
+    public static bool IsIOS => Fake is { } f ? f == OsKind.IOS : OperatingSystem.IsIOS();
 }

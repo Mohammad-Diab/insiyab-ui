@@ -62,7 +62,7 @@ public static class Find
     }
 }
 
-/// <summary>A small find bar, Ctrl+F's: a field, the match count, previous and next, and close. It highlights the matches in the containers marked <see cref="Find.IsSearchableProperty"/> (or in <see cref="Target"/>), and scrolls the current one into view. Enter and Shift+Enter (or F3 and Shift+F3) step through them; Esc closes it.</summary>
+/// <summary>A small find bar, Ctrl+F's (⌘F's on a Mac or an iPad): a field, the match count, previous and next, and close. It highlights the matches in the containers marked <see cref="Find.IsSearchableProperty"/> (or in <see cref="Target"/>), and scrolls the current one into view. Enter and Shift+Enter (or F3 and Shift+F3) step through them; Esc closes it.</summary>
 [TemplatePart("PART_Field", typeof(TextBox))]
 [TemplatePart("PART_Count", typeof(TextBlock))]
 [TemplatePart("PART_Prev", typeof(Button))]
@@ -201,11 +201,11 @@ public class FindBar : TemplatedControl, IWords
         }
     }
 
-    // Ctrl+F anywhere in the window opens the bar whose page is showing; F3 steps while it is open.
+    // Ctrl+F (⌘F on a Mac or an iPad) anywhere in the window opens the bar whose page is showing; F3 steps while it is open.
     private void OnTopKey(object? sender, KeyEventArgs e)
     {
         if (e.Handled || Parent is not Visual { IsEffectivelyVisible: true }) return;
-        var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
+        var ctrl = CommandKey.Held(e.KeyModifiers);
         if (e.Key == Key.F && ctrl && !e.KeyModifiers.HasFlag(KeyModifiers.Shift) && !e.KeyModifiers.HasFlag(KeyModifiers.Alt))
         {
             e.Handled = true;

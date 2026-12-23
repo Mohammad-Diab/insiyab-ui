@@ -225,7 +225,7 @@ public class OtpBox : TextBox
             Move(e.Key);
             return;
         }
-        _all = e.Key == Key.A && (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0;
+        _all = e.Key == Key.A && CommandKey.Held(e.KeyModifiers);
         _user = true;
         try { base.OnKeyDown(e); }
         finally { _user = false; }

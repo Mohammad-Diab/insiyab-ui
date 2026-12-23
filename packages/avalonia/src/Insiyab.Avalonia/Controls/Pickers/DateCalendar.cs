@@ -579,7 +579,7 @@ internal class DateCalendar : TemplatedControl, IWords
         var rtl = FlowDirection == FlowDirection.RightToLeft;
         var fd = (int)Words.WeekStart;
         var col = ((int)d.DayOfWeek - fd + 7) % 7;
-        var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        var ctrl = e.KeyModifiers.HasFlag(CommandKey.Modifier);
         var year = ctrl || e.KeyModifiers.HasFlag(KeyModifiers.Shift);
         var sys = ViewCalendar;
         var p = sys.Parts(d);

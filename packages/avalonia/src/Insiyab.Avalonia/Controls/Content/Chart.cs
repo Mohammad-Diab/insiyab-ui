@@ -379,7 +379,7 @@ public class Chart : TemplatedControl, IWords
     {
         base.OnKeyDown(e);
         if (e.Handled || _plot is null || DataSeries.Count == 0 || Type == ChartType.Spark) return;
-        if (e.Key == Key.C && (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0)
+        if (e.Key == Key.C && CommandKey.Held(e.KeyModifiers))
         {
             _ = CopyTextAsync(_plot.LitHit is { } hit ? hit.Value.ToString(CultureInfo.InvariantCulture) : ToTabSeparated());
             e.Handled = true;
