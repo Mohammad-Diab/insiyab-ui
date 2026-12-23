@@ -1,9 +1,9 @@
-/* Small apps for the components added for adopting apps: the data table, the sortable list, charts and the month calendar from data, links through a router, the confirmation, toasts, the date and time fields with props that change after mount, the notification bell, chips and tags, the meter, the progress icon, a field's warning and the picture viewer, the pick, the numbered list and the bottom nav when the page keeps their value, and the provider. Each is mounted on its own in the parity page, used with real clicks and keys, and read back. */
+/* Small apps for the components added for adopting apps: the data table, the sortable list, charts and the month calendar from data, links through a router, the confirmation, toasts, the date and time fields with props that change after mount, the notification bell, chips and tags, the meter, the progress icon, a field's warning and the picture viewer, the pick, the numbered list and the bottom nav when the page keeps their value, cell tones and generated cells, scatter and heatmap charts, the leave guard, repeatable rows, the editor and a matrix whose page keeps its value, and the provider. Each is mounted on its own in the parity page, used with real clicks and keys, and read back. */
 import { createContext, forwardRef, useContext, useRef, useState, type MouseEvent, type ReactElement } from 'react';
 import {
-  BirthDateField, BottomNav, BottomNavItem, BrandScope, Breadcrumb, Button, Chart, Chip, Chips, CloseButton, ConfirmDialog, DataTable, DateField, DateTimeField, Field, Input, InsiyabProvider,
-  List, ListItem, Loading, Menu, MenuItem, Meter, MonthCalendar, Navbar, NavbarLink, NotificationBell, NumList, Pagination, PickSelect, Pill, ProgressIcon, Sidebar, SidebarLink, SortableList,
-  Tags, TimeField, Tooltip, useBrand, useToast, viewPicture, type DataSort, type MeterPart, type MonthEvent, type MonthView, type NotificationItem, type RowKey
+  BirthDateField, BottomNav, BottomNavItem, BrandScope, Breadcrumb, Button, Chart, Chip, Chips, CloseButton, ConfirmDialog, DataTable, DateField, DateTimeField, Editor, Field, Form, Input, InsiyabProvider,
+  List, ListItem, Loading, Matrix, Menu, MenuItem, Meter, MonthCalendar, Navbar, NavbarLink, NotificationBell, NumList, Pagination, PickSelect, Pill, ProgressIcon, RepeatList, Sidebar, SidebarLink, SortableList,
+  Tags, TimeField, Tooltip, guard, useBrand, useToast, viewPicture, type DataSort, type MeterPart, type MonthEvent, type MonthView, type NotificationItem, type RepeatChange, type RowKey
 } from '../src/index.js';
 
 /* ------------------------------------------------------------ a tiny router */
@@ -441,6 +441,144 @@ function PicksApp() {
   );
 }
 
+/* ------------------------------------------------ cell tones, generated cells */
+function CellsApp() {
+  return (
+    <DataTable
+      id="ct"
+      rowKey="id"
+      rows={[{ id: 1, name: 'أ', stock: 92, summary: 'متوفر' }, { id: 2, name: 'ب', stock: 4, summary: 'يقترب من النفاد' }]}
+      columns={[
+        { key: 'name', header: 'الصنف' },
+        { key: 'stock', header: 'المخزون', numeric: true, tone: (r) => (r.stock < 10 ? 'bad' : undefined) },
+        { key: 'summary', header: 'الملخص', generated: (r) => (r.id === 2 ? 'ملخص آلي' : false) }
+      ]}
+    />
+  );
+}
+
+/* ----------------------------------------------------------- the leave guard */
+function GuardApp() {
+  const [log, setLog] = useState('');
+  const [dirty, setDirty] = useState<boolean | undefined>(undefined);
+  const form = useRef<HTMLFormElement>(null);
+  return (
+    <div>
+      <Form id="gd" ref={form} guard="لم تُحفظ المسودة. أتغادر؟" dirty={dirty} onSubmit={(e) => e.preventDefault()}>
+        <Input id="gd-name" name="title" aria-label="العنوان" defaultValue="" />
+      </Form>
+      <a id="gd-link" href="/elsewhere" onClick={(e) => { e.preventDefault(); setLog((l) => l + 'nav;'); }}>صفحة أخرى</a>
+      <Button id="gd-saved" onClick={() => setDirty(false)}>حُفظ</Button>
+      <Button id="gd-mark" onClick={() => setDirty(true)}>تغيّر</Button>
+      <Button id="gd-ask" onClick={() => setLog((l) => l + 'dirty:' + guard(form.current!) + ';')}>اسأل</Button>
+      <output id="gd-log">{log}</output>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------- repeatable rows */
+interface Line {
+  id: number;
+  name: string;
+}
+function RepeatApp() {
+  const next = useRef(10);
+  const [lines, setLines] = useState<Line[]>([{ id: 1, name: 'أول' }, { id: 2, name: 'ثانٍ' }]);
+  const [steps, setSteps] = useState<Line[]>([{ id: 1, name: 'أ' }, { id: 2, name: 'ب' }, { id: 3, name: 'ج' }]);
+  const [log, setLog] = useState('');
+  const note = (c: RepeatChange<Line>) => setLog((l) => l + c.action[0] + c.index + ';');
+  return (
+    <form id="rp-form">
+      <RepeatList
+        id="rp"
+        label="البنود"
+        name="items"
+        min={1}
+        max={3}
+        addLabel="إضافة بند"
+        items={lines}
+        itemKey="id"
+        create={() => ({ id: next.current++, name: '' })}
+        onItemsChange={(l, c) => { setLines(l); note(c); }}
+        renderRow={(line, row) => (
+          <>
+            {row.number}
+            <Input
+              id={row.id('name')}
+              name={row.name('name')}
+              aria-label="الصنف"
+              value={line.name}
+              onChange={(e) => { const v = e.target.value; setLines((all) => all.map((x) => (x.id === line.id ? { ...x, name: v } : x))); }}
+            />
+            {row.remove}
+          </>
+        )}
+      />
+      <RepeatList
+        id="rs"
+        label="الخطوات"
+        name="steps"
+        sortable
+        items={steps}
+        itemKey="id"
+        create={() => ({ id: next.current++, name: '' })}
+        onItemsChange={(l, c) => { setSteps(l); note(c); }}
+        renderRow={(st, row) => (
+          <>
+            {row.handle}
+            {row.number}
+            <span className="ins-grow">{st.name}</span>
+            {row.remove}
+          </>
+        )}
+      />
+      <output id="rp-log">{log}</output>
+    </form>
+  );
+}
+
+/* ----------------------------------------------------------- the editor */
+function EditorApp() {
+  const [html, setHtml] = useState('<p>نص <strong>أول</strong></p>');
+  const [log, setLog] = useState('');
+  const [locked, setLocked] = useState(false);
+  const [err, setErr] = useState<string | undefined>(undefined);
+  const [shown, setShown] = useState(true);
+  return (
+    <div>
+      {shown && (
+        <Field label="الملاحظات" controlId="ed" error={err}>
+          <Editor name="notes" tools={['bold', 'italic', 'link']} height={160} value={html} disabled={locked} onValueChange={setHtml} onChange={(e) => setLog((l) => l + e.type + ';')} />
+        </Field>
+      )}
+      <output id="ed-html">{html}</output>
+      <output id="ed-log">{log}</output>
+      <Button id="ed-set" onClick={() => setHtml('<p>من <em>الصفحة</em></p>')}>ضع</Button>
+      <Button id="ed-lock" onClick={() => setLocked((v) => !v)}>قفل</Button>
+      <Button id="ed-err" onClick={() => setErr('مطلوب.')}>خطأ</Button>
+      <Button id="ed-hide" onClick={() => setShown(false)}>إخفاء</Button>
+    </div>
+  );
+}
+
+/* --------------------------------------------- a matrix whose page keeps its value */
+function MarksApp() {
+  const [log, setLog] = useState('');
+  return (
+    <div>
+      <Matrix
+        id="mk"
+        cards
+        columns={[{ value: '1', label: 'أ', points: '1' }, { value: '2', label: 'ب', points: '2' }]}
+        rows={[{ name: 'mk-a', label: 'الصف', suggested: '1', cells: { '1': 'الأول.', '2': 'الثاني.' } }]}
+        value={{ 'mk-a': '1' }}
+        onValueChange={(_, c) => setLog((l) => l + c.row + '=' + c.value + (c.overridden ? '!' : '') + ';')}
+      />
+      <output id="mk-log">{log}</output>
+    </div>
+  );
+}
+
 export const extras: Record<string, () => ReactElement> = {
   table: () => <TableApp />,
   sortable: () => <SortApp />,
@@ -454,5 +592,10 @@ export const extras: Record<string, () => ReactElement> = {
   tags: () => <TagsApp />,
   provider: () => <ProviderApp />,
   parts: () => <PartsApp />,
-  picks: () => <PicksApp />
+  picks: () => <PicksApp />,
+  cells: () => <CellsApp />,
+  guard: () => <GuardApp />,
+  repeat: () => <RepeatApp />,
+  editor: () => <EditorApp />,
+  marks: () => <MarksApp />
 };

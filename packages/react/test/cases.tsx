@@ -4,13 +4,13 @@
    compares what is in the page. */
 import type { CSSProperties, ReactElement } from 'react';
 import {
-  Accordion, Addon, Alert, Avatar, Badge, BottomNav, BottomNavItem, Breadcrumb, Button, ButtonGroup, Card, Carousel, Check, CloseButton, Collapse, ColorField,
-  Cols, Combo, DateField, Dialog, Display, Divider, Drawer, Empty, Field, FieldRow, FileField, Form, FormCommit, Glass, Grid, Heading,
-  Icon, Input, InputGroup, Kbd, List, ListItem, Loading, Menu, MenuCheckbox, MenuGroup, MenuItem, MenuLabel, MenuRadio, MenuSeparator, Meter,
+  Accordion, Addon, Alert, Avatar, Badge, Blank, BottomNav, BottomNavItem, Breadcrumb, Button, ButtonGroup, Card, CardBody, CardMedia, Carousel, Check, CloseButton, Collapse, ColorField,
+  Cols, Combo, DateField, Dialog, Display, Divider, Drawer, Empty, Field, FieldRow, FileField, Form, FormCommit, Gauge, Generated, Glass, Grid, Heading,
+  Icon, Input, InputGroup, Kbd, List, ListItem, Loading, Matrix, Media, Menu, MenuCheckbox, MenuGroup, MenuItem, MenuLabel, MenuRadio, MenuSeparator, Meter,
   Money, Navbar, NavbarLink, NumberInput, NumList, Otp, PageHead, Pagination, Panel, PanelBody, PanelHead, PasswordInput, PhoneField, Pill,
-  Popover, Progress, ProgressIcon, Radio, Range, Ring, Row, Search, Seg, Select, Spinner, Stack, Stat, Steps, Switch, SwitchGrid, Tab, Table, TabList,
+  Popover, Progress, ProgressIcon, Radio, Range, Ring, Row, Search, Seg, Select, SidebarBrand, Spinner, Stack, Stat, Steps, Switch, SwitchGrid, Tab, Table, TabList,
   TabPanel, Tabs, ThemeToggle, Tile, TileGrid, Timeline, TimelineDay, TimelineItem, Toc, ToggleButton, Topbar, TopbarTitle, Island, Tree,
-  Wizard, WizardPanel
+  Viewer, Wizard, WizardPanel
 } from '../src/index.js';
 
 const I = (name: string) => (
@@ -18,6 +18,8 @@ const I = (name: string) => (
     <use href={'#' + name} />
   </svg>
 );
+
+const PIC = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='48'%3E%3Crect width='64' height='48' fill='%23888'/%3E%3C/svg%3E";
 
 export interface Case {
   el: ReactElement;
@@ -1244,6 +1246,91 @@ export const cases: Record<string, Case> = {
         <ThemeToggle className="ins-btn ins-btn--secondary">{I('i-moon')}تبديل الوضع</ThemeToggle>
         <ThemeToggle mode="system" className="ins-btn ins-btn--ghost">اتبع النظام</ThemeToggle>
       </>
+    )
+  },
+  'card-media': {
+    el: (
+      <>
+        <Card as="article">
+          <CardMedia src={PIC} alt="" ratio="4/3" />
+          <CardBody>
+            <h3 className="ins-h4">رحلة إلى الجبل</h3>
+            <p className="ins-muted">يومان بين القرى والينابيع.</p>
+          </CardBody>
+        </Card>
+        <Card as="article">
+          <CardMedia src={PIC} alt="" />
+          <CardBody>
+            <h3 className="ins-h4">بلا نسبة</h3>
+          </CardBody>
+        </Card>
+      </>
+    )
+  },
+  media: {
+    el: (
+      <>
+        <Media />
+        <Media ratio="21/9" />
+      </>
+    )
+  },
+  viewer: {
+    el: (
+      <Viewer title="سياسة الإرجاع" actions={<Button variant="ghost" size="sm" href="templates/order.html" target="_blank">فتح في نافذة</Button>}>
+        <article className="ins-prose">
+          <h3>البند الرابع</h3>
+          <p>تُرد المنتجات خلال أربعة عشر يومًا من الاستلام.</p>
+        </article>
+      </Viewer>
+    )
+  },
+  gauge: {
+    el: (
+      <>
+        <Gauge min={0} max={100} value={85} low={20} high={60} optimum={100} aria-label="شحن البطارية">85%</Gauge>
+        <Gauge size="sm" min={0} max={100} value={45} aria-label="شحن البطارية">45%</Gauge>
+      </>
+    )
+  },
+  blank: {
+    el: (
+      <p className="ins-prose">
+        عاصمة سوريا هي <Blank verdict="ok" name="capital" aria-label="العاصمة" defaultValue="دمشق" />، وأكبر مدنها بعدها <Blank name="second" size={8} aria-label="المدينة الثانية" />.
+      </p>
+    )
+  },
+  'brand-wrap': { el: <SidebarBrand href="#" wrap mark="ج" name="جمعية أصدقاء المكتبة العامة" sub="الإدارة" /> },
+  generated: {
+    el: (
+      <>
+        <Generated className="ins-note ins-note--info">يغلب على الطلبات المرتجعة هذا الشهر عيب في التغليف.</Generated>
+        <Generated label="اقتراح المساعد">فقرة مولدة.</Generated>
+        <Pill tone="info" dot={false} generated>مسودة</Pill>
+        <Badge generated>3</Badge>
+      </>
+    )
+  },
+  'matrix-suggested': {
+    el: (
+      <Matrix
+        columns={[{ value: '1', label: 'غير راضٍ' }, { value: '2', label: 'محايد' }, { value: '3', label: 'راضٍ' }, { value: '4', label: 'راضٍ جدًا' }]}
+        rows={[{ name: 'p-m1', label: 'الأول', suggested: '3' }, { name: 'p-m2', label: 'الثاني', suggested: '2' }]}
+        defaultValue={{ 'p-m1': '2' }}
+      />
+    )
+  },
+  'matrix-cards': {
+    el: (
+      <Matrix
+        cards
+        columns={[{ value: '1', label: 'ضعيف', points: '1' }, { value: '3', label: 'جيد', points: '3' }, { value: '5', label: 'ممتاز', points: '5' }]}
+        rows={[
+          { name: 's-clarity', label: 'وضوح العرض', suggested: '3', cells: { '1': 'الفكرة غامضة.', '3': 'واضح في أغلبه.', '5': 'واضح كله.' } },
+          { name: 's-cost', label: 'الكلفة', suggested: '1', cells: { '1': 'أعلى من الميزانية.', '3': 'ضمن الميزانية.', '5': 'أقل منها بوضوح.' } }
+        ]}
+        defaultValue={{ 's-clarity': '3', 's-cost': '3' }}
+      />
     )
   }
 };

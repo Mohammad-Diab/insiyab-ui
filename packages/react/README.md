@@ -87,7 +87,7 @@ The same conventions hold throughout:
   `className`/`style` on the outermost element, the one you see. `inputClassName`
   reaches the input itself. This covers `Check`, `Switch`, `Tile`, `Search`,
   `PasswordInput`, `NumberInput`, `DateField`, `Combo`, `PhoneField`, `ColorField`,
-  `PickSelect`, `Otp` and `FileField`. Form libraries that register by `ref` (React Hook Form) get
+  `PickSelect`, `Editor`, `Otp` and `FileField`. Form libraries that register by `ref` (React Hook Form) get
   the input.
 - **`Field` wires its control.** The label's `for`, the control's `id`, and
   `aria-describedby` naming the hint and the message are all set for you. `error`
@@ -117,18 +117,18 @@ The same conventions hold throughout:
 
 | Group | Components |
 |---|---|
-| Layout | `Container` `Stack` `Row` `Cols` `Grid` `Toolbar` `FieldRow` `FormCommit` |
+| Layout | `Container` `Stack` `Row` `Cols` `Grid` `Toolbar` `FieldRow` `FormCommit` `Viewer` |
 | Type | `Display` `Heading` `Lead` `Eyebrow` `Prose` `Kbd` `Num` `Money` `Divider` |
-| Surfaces | `Glass` `Card` `Panel` (`PanelHead` `PanelBody` `PanelFoot`) |
-| Data | `DataTable` `Table` `Stat` `Pill` `Badge` (both with the category tones `cat-1`…`cat-8`) `Avatar` `List` `ListItem` `Chip` `Chips` `Tags` |
+| Surfaces | `Glass` `Card` (`CardMedia` `CardBody`) `Media` `Panel` (`PanelHead` `PanelBody` `PanelFoot`) |
+| Data | `DataTable` (a column's `tone` and `generated`) `Table` `Stat` `Pill` `Badge` (both with the category tones `cat-1`…`cat-8`, and `generated`) `Generated` `Avatar` `List` `ListItem` `Chip` `Chips` `Tags` |
 | Buttons | `Button` `ButtonGroup` `ToggleButton` `CloseButton` `Icon` |
-| Forms | `Form` `Field` `Input` `Select` `Textarea` `InputGroup` `Addon` `Check` `Radio` `Switch` `SwitchGrid` `Tile` `TileGrid` `Search` `PasswordInput` `NumberInput` `Range` `Seg` |
+| Forms | `Form` `Field` `Input` `Select` `Textarea` `InputGroup` `Addon` `Check` `Radio` `Switch` `SwitchGrid` `Tile` `TileGrid` `Search` `PasswordInput` `NumberInput` `Range` `Seg` `Blank` `Matrix` `RepeatList` |
 | Pickers | `Combo` `DateField` (a range: `rangeEnd`/`rangeStart` name the other field's id) `DateTimeField` `TimeField` (all three take `format`) |
-| Feedback | `Alert` `Empty` `Progress` `Ring` `ProgressIcon` `Meter` `Skeleton` `Spinner` `Loading` |
+| Feedback | `Alert` `Empty` `Progress` `Ring` `ProgressIcon` `Meter` `Gauge` `Skeleton` `Spinner` `Loading` |
 | Overlay | `Dialog` `ConfirmDialog` `Drawer` `Menu` `Popover` `MenuItem` `MenuCheckbox` `MenuRadio` `MenuLabel` `MenuSeparator` `MenuGroup` `Tooltip` |
 | Navigation | `PageHead` `Breadcrumb` `Tabs` `TabList` `Tab` `TabPanel` `Pagination` `Navbar` `NavbarLink` `Accordion` `Collapse` `Steps` (`dots`) `NumList` `Wizard` (`motion="pane"` or `"slide"`, `dots`) `WizardPanel` |
 | Shell | `Shell` `Sidebar` `SidebarBrand` `SidebarGroup` `SidebarLink` `SidebarToggle` `Topbar` `TopbarTitle` `Island` `BottomNav` `BottomNavItem` `ThemeToggle` |
-| Plugins | `Otp` `PhoneField` `FileField` `ColorField` `Tree` `Timeline` `TimelineItem` `TimelineDay` `RelativeTime` `Carousel` `Toc` `useScrollspy` `CommandPalette` `NotificationBell` (notify) `BirthDateField` (birthdate) `Chart` (chart) `MonthCalendar` (month) `SortableList` (sortable) `PickSelect` (pick) `viewPicture` and `Button`'s `picture` (picture) |
+| Plugins | `Otp` `PhoneField` `FileField` `ColorField` `Tree` `Timeline` `TimelineItem` `TimelineDay` `RelativeTime` `Carousel` `Toc` `useScrollspy` `CommandPalette` `NotificationBell` (notify) `BirthDateField` (birthdate) `Chart` (chart) `MonthCalendar` (month) `SortableList` (sortable) `PickSelect` (pick) `Editor` (editor) `viewPicture` and `Button`'s `picture` (picture) |
 | App | `InsiyabProvider` `BrandScope` `useBrand` `useToast` `useStrings` |
 
 The Hijri calendar is a prop, not a component: `<DateField calendar="hijri" />` once
@@ -139,7 +139,7 @@ The functions are the core's, safe to call on a server, where they do nothing:
 `toast(message, tone)` (the element) or `toast(message, { tone, duration, action, id })`
 (the id), `dismissToast(id?)`, `confirm(message, options)` (a `Promise<boolean>`),
 `theme(mode)`, `toggleTheme()`, `brand(hex, { accent, persist, scope })`,
-`strings(lang, words)`, `sidebar(state)` and `viewPicture(src, { title, fill })` (a `Promise` that settles when the viewer closes). `core()` returns `window.Insiyab` itself,
+`strings(lang, words)`, `sidebar(state)`, `viewPicture(src, { title, fill })` (a `Promise` that settles when the viewer closes), `guard(form, state?)` (whether a guarded form has unsaved changes; `false` keeps it as saved, `true` marks it unsaved) and `cleanEditorHtml(html)` (the editor plugin's cleaning on its own). `core()` returns `window.Insiyab` itself,
 typed, for anything else.
 
 The hooks: `useTheme()` returns the theme showing and a setter;
@@ -285,6 +285,89 @@ without reporting a change.
 - **`BottomNav`** is a phone's main pages at the screen's foot; hide it on wide screens with `ins-hide-above-md`. A press flies the pill to the new item and calls `onValueChange`; a press on the current item calls `onReselect` instead. Items are buttons, or links with `href` (and `as`, or the provider's `renderLink`). With a router, give each item its path as `value` and pass the current path as `value`; use a plain `Link` as `as`, not a `NavLink`, whose own `aria-current` would fight the pill.
 - **`PickSelect`** is the pick plugin's searchable list over a real `<select>`, which keeps the form's value: search as you type (Arabic folded, any order of words, `keywords` too), groups under headings, a dialog on a phone (`dialog` for every screen). `onChange` and `onValueChange` hear a choice. `core()?.pick?.(ref.current)` opens it from code. Needs `insiyab-pick.js` and its stylesheet.
 
+## Covers, frames, a document beside a form, small parts
+
+```jsx
+<Card as="article">
+  <CardMedia src="/photos/hills.jpg" alt="" ratio="4/3" />
+  <CardBody><h3 className="ins-h4">رحلة إلى الجبل</h3><p className="ins-muted">يومان بين القرى والينابيع.</p></CardBody>
+</Card>
+<Media ratio="21/9"><iframe src="/embed/map" title="الخريطة" loading="lazy" /></Media>
+
+<Viewer title="الدليل" actions={<Button variant="ghost" size="sm" href="/guide.pdf" target="_blank">فتح في نافذة</Button>}>
+  <iframe name="doc" src="/guide.pdf" title="الدليل" />
+</Viewer>
+
+<p className="ins-prose">عاصمة سوريا هي <Blank name="capital" aria-label="العاصمة" verdict={judged ? (right ? 'ok' : 'bad') : undefined} />.</p>
+<Gauge min={0} max={100} value={85} low={20} high={60} optimum={100} aria-label="شحن البطارية">85%</Gauge>
+<SidebarBrand href="/" mark="ج" name="جمعية أصدقاء المكتبة العامة" sub="الإدارة" wrap />
+
+<Generated className="ins-note ins-note--info">يغلب على الطلبات المرتجعة عيب في التغليف.</Generated>
+<Pill tone="info" generated>مسودة</Pill>
+<DataTable rowKey="id" rows={rows} columns={[
+  { key: 'stock', header: 'المخزون', numeric: true, tone: (r) => (r.stock < 10 ? 'bad' : undefined) },
+  { key: 'summary', header: 'الملخص', generated: (r) => r.auto && 'ملخص آلي' }
+]} />
+```
+
+- **`CardMedia`** is a card's cover, its first child: an `img` (or `as="picture"`, `as="video"`) cut to fill `ratio` (`4/3`, `1`, `21/9`; 16:9 without it). **`CardBody`** holds the text under it. **`Media`** is a frame for a video or an embedded page at its ratio, shimmering until what it holds has loaded.
+- **`Viewer`** is a document in a pane (the second pane of a split): a bar with `title` and `actions` over a body that fills the pane and scrolls by itself. An `<iframe name="doc">` in it opens every link whose `target` is `doc`, with no script.
+- **`Blank`** is a field inside running text, on the line's baseline at the text's size; `verdict` is `ok` or `bad`, and `size` fixes its width. Give it an `aria-label`.
+- **`Gauge`** is the native `<meter>`: a value in a known range, toned by the browser's own judgement when `low`, `high` and `optimum` are given; `size` is `sm` or `lg`. For work in progress use `Progress`; for a whole in parts, `Meter`.
+- **`SidebarBrand`'s `wrap`** puts a long name on two balanced lines, a step smaller, instead of cutting it short.
+- **`generated`** marks content the system wrote itself. On `Pill`, `Badge` and a `DataTable` column (a function of the row) it is the spark alone, its words («توليد آلي», or the string given) its name and tooltip; `<Generated as="p">` puts the spark and the words first in any element. **`tone`** on a `DataTable` column colours a cell (`ok`, `warn`, `bad`, `info`, `brand`, `mute`) over its row's fill; say what it means in the cell too. In a plain `Table`, write `data-ins-tone` on the `td`.
+- Nothing to do for the row hover on light tables or a formula in Arabic text: the stylesheet does both. A `<math>` (or KaTeX, MathJax) inside `Prose` reads left to right.
+
+## Repeatable rows, the editor, a matrix, leaving a form
+
+```jsx
+<RepeatList
+  label="بنود الطلب" name="items" min={1} max={10} addLabel="إضافة بند"
+  items={lines} itemKey="id" create={() => ({ id: crypto.randomUUID(), name: '', qty: 1 })}
+  onItemsChange={setLines}
+  renderRow={(line, row) => (
+    <>
+      {row.number}
+      <Input name={row.name('name')} aria-label="الصنف" value={line.name} onChange={…} />
+      <Input name={row.name('qty')} type="number" aria-label="الكمية" value={line.qty} onChange={…} />
+      {row.remove}
+    </>
+  )}
+/>
+
+<Field label="الملاحظات">
+  <Editor name="notes" value={html} onValueChange={setHtml} tools={['h2', 'bold', 'italic', 'ul', 'link']} height={200} />
+</Field>
+
+<Matrix
+  cards
+  columns={[{ value: '1', label: 'ضعيف', points: '1' }, { value: '3', label: 'جيد', points: '3' }, { value: '5', label: 'ممتاز', points: '5' }]}
+  rows={criteria.map((c) => ({ name: c.id, label: c.title, cells: c.levels, suggested: c.proposal }))}
+  value={answers} onValueChange={(next) => setAnswers(next)}
+/>
+
+<Form guard dirty={formState.isDirty} onSubmit={save}>…</Form>
+```
+
+- **`RepeatList`** is rows the user adds and removes, in the repeat plugin's look (`insiyab-repeat.css`; its script is not needed). The rows are React's: `items`, `create` for a new one, and `onItemsChange(items, { action, item, index })`. `renderRow` places what it is handed: `row.number`, `row.remove` (off at `min`), and with `sortable` `row.handle`, the rows then moving by drag or from the keys through the sortable plugin. `row.name('qty')` is `items[2][qty]` and `row.id('qty')` `items-2-qty`, numbered by place as the plugin numbers them, so a plain form post reads them as a list. The add button turns off at `max`. After a change, focus goes where the plugin puts it (the new row's first field, or the row that took the removed one's place), the change is read out, and a `change` event goes out from the list, so a form that saves itself sees it. A new row slides in and a removed one folds shut as the plugin's do (a copy of it, its fields off), unless motion is off.
+- **`Editor`** is the editor plugin over a real `<textarea>`, which stays the form's field and holds clean HTML: only `p`, `br`, `h2`, `h3`, `strong`, `em`, `ul`, `ol`, `li` and safe links. `value` is written in (cleaned) whenever it changes, and not reported back. Every edit reaches `onValueChange(html)`, and `onChange` hears it as the textarea's native `input` event (React never sees the plugin's writes), which is what a form library's `register` needs. `tools` and `height` are read when it is built: a new `tools` builds it again. `disabled`, `readOnly` and a `Field`'s message reach the writing area. A server must still clean what it receives. Needs `insiyab-editor.js` and its stylesheet; without them it is the plain textarea.
+- **`Matrix`** is a choice matrix from data: a radio per row and column, or with `cards` a card around each radio, its `points` and its words. `suggested` on a row draws that answer's cell with a dashed rim and a tag («مقترح», or `suggestedLabel`) that stays when another is chosen. A row answered otherwise gets `.is-overridden`, and `onValueChange` says so (`{ row, value, suggested, overridden }`). Each radio is named by its row and column, as the core names them.
+- **`Form`'s `guard`** asks before the page is left while the form holds changes it has not kept: the browser's own question on closing or reloading, and the library's confirmation on any link in the page. That includes a router's `Link` and the provider's `renderLink`, since they draw `<a href>`: the click is held and made again on a yes, so the router navigates then. A string is the question. A form React sends itself (`onSubmit` with `preventDefault`) is not kept by sending: once the save has gone through, pass `dirty={false}` or call `guard(form, false)`. `dirty` hands the guard what the page knows, a form library's `isDirty` say: `true` marks the form unsaved, `false` keeps what it holds now as saved. `guard(form)` tells whether it has anything to lose.
+
+Back and forward, and `navigate()` from code, are the router's to block. With React Router:
+
+```jsx
+const form = useRef(null);
+const blocker = useBlocker(({ historyAction }) => historyAction === 'POP' && !!form.current && guard(form.current));
+useEffect(() => {
+  if (blocker.state === 'blocked') confirm('في الصفحة تغييرات لم تُحفظ بعد.', { title: 'أتغادر الصفحة؟', tone: 'danger' }).then((yes) => (yes ? blocker.proceed() : blocker.reset()));
+}, [blocker]);
+
+<Form ref={form} guard>…</Form>
+```
+
+Link clicks are left to the core there (`historyAction` is `PUSH` for them), or the question would come twice.
+
 ## Tables, lists, charts, calendars
 
 ```jsx
@@ -342,6 +425,7 @@ the page's direction.
 <Chart type="line" labels={days} series={[{ name: 'المحصّل', values }]} currency="SYP" height={240} />
 <Chart type="radar" labels={axes} series={branches} max={100} format={(v, where) => (where === 'tip' ? v + '%' : undefined)} />
 <Chart type="bar" labels={names} series={[completed, noShow]} colors={['#1D9E75', '#FB7185']} caption="الأسبوع" />
+<Chart type="scatter" labels={tasks} series={[planned, actual]} refLine="diagonal" />
 ```
 
 `Chart` draws with the chart plugin: `bar`, `hbar`, `histogram`, `line`, `area`,
@@ -420,12 +504,16 @@ Some things follow from that:
 - `NumList` renders the current item and the one Tab stop exactly as the core would set them. A press the core makes current is reported, and put back if a controlled `value` stays; so is a fold.
 - A `BottomNavItem`'s `aria-current` is drawn from the first render, as `SidebarLink`'s `current` is. After that the core moves it, so the pill flies: a press, a new `value`, or a press the page refuses, which flies it back.
 - `PickSelect` is built after mount. The core does not watch `select.value`, so after React sets a value the component has the plugin read the select again (`Insiyab.init` on it); after a choice the page refuses, React puts the option back and the plugin reads it again. The plugin's button sits beside the select inside the component's box, so it leaves with it.
+- `CardMedia` and `Media` render the `--ins-ratio` the core writes from `data-ins-ratio`, and tell React not to mind the core writing it again (and a frame's `is-loaded`) before hydration.
+- The generated mark is drawn by React, first in its element, so the core finds it already there and adds none.
+- `RepeatList` and `Matrix` are drawn whole by React. The repeat plugin's script would clone rows from a template React does not own, so the list only borrows its stylesheet; the matrix renders the names, the tag and the overridden row the core's builder would add, so a server-rendered matrix hydrates as it is.
+- `Editor` is built after mount, as the date field is. The plugin moves the textarea into the editor's box, inside the component's own box, so React never loses track of it, and it goes when the component does.
+- `Form`'s `guard` renders `data-ins-guard` and has the core scan the form's parent once mounted, since the core's guard builder looks for forms inside what it scans.
 
 ## Tests
 
 From the repository root, after `npm install` in this folder:
 
-<Chart type="scatter" labels={tasks} series={[planned, actual]} refLine="diagonal" />
 ```sh
 node test/run.mjs react
 ```
@@ -443,8 +531,10 @@ node test/run.mjs react
   charts and the month calendar from data, links through a router stand-in, the
   confirmation, toasts, fields whose props change after mount, the bell, chips and
   tags, the meter, the progress icon, a field's warning, the picture viewer, the pick,
-  the numbered list and the bottom nav when the page keeps their value, the
-  provider), each mounted alone and used with real clicks and keys.
+  the numbered list and the bottom nav when the page keeps their value, cell tones and
+  generated cells, scatter and heatmap charts, the leave guard, repeatable rows, the
+  editor, and a matrix whose page keeps its value, the provider), each mounted alone and
+  used with real clicks and keys.
 
 Without `node_modules` here, the root test run reports this file as skipped.
 

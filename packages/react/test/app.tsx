@@ -4,8 +4,8 @@
    rendered from nothing, to cover both ways an app starts. */
 import { useState } from 'react';
 import {
-  Button, Carousel, Check, ColorField, Combo, CommandPalette, DateField, Dialog, Field, FileField, Form, Menu, MenuCheckbox, MenuItem,
-  Navbar, NavbarLink, Otp, Pagination, PhoneField, RelativeTime, Seg, Shell, Sidebar, SidebarBrand, SidebarGroup, SidebarLink, Tab, TabList,
+  Button, Card, CardBody, CardMedia, Carousel, Check, ColorField, Combo, CommandPalette, DateField, Dialog, Editor, Field, FileField, Form, Generated, Matrix, Media, Menu, MenuCheckbox, MenuItem,
+  Navbar, NavbarLink, Otp, Pagination, PhoneField, Pill, RelativeTime, Seg, Shell, Sidebar, SidebarBrand, SidebarGroup, SidebarLink, Tab, TabList,
   TabPanel, Tabs, ThemeToggle, Timeline, TimelineItem, Toc, ToggleButton, Topbar, TopbarTitle, Tree, Wizard, WizardPanel, Input, useTheme,
   SidebarToggle, Meter, ProgressIcon, Ring, BottomNav, BottomNavItem, NumList, PickSelect
 } from '../src/index.js';
@@ -15,6 +15,8 @@ const cities = [
   { value: 'jed', label: 'جدّة' },
   { value: 'alx', label: 'الإسكندريّة' }
 ];
+
+const PIC = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='48'%3E%3Crect width='64' height='48' fill='%23888'/%3E%3C/svg%3E";
 
 export function App() {
   const [tab, setTab] = useState('a');
@@ -44,6 +46,8 @@ export function App() {
   const [section, setSection] = useState('home');
   const [again, setAgain] = useState('');
   const [kind, setKind] = useState('b');
+  const [notes, setNotes] = useState('<p>أول</p>');
+  const [marks, setMarks] = useState<Record<string, string>>({ q1: '2' });
 
   return (
     <Shell
@@ -220,6 +224,27 @@ export function App() {
       </Field>
       <output id="o-kind">{kind}</output>
       <Button id="kind-set" onClick={() => setKind('d')}>عدس</Button>
+      <Pill id="gen-pill" tone="info" generated>مسودة</Pill>
+      <Generated id="gen-p">نص مولد.</Generated>
+      <Card as="article" id="cover-card">
+        <CardMedia id="cover" src={PIC} alt="" ratio="4/3" />
+        <CardBody>غلاف</CardBody>
+      </Card>
+      <Media id="frame" ratio="1">
+        <img alt="" src={PIC} />
+      </Media>
+      <Matrix
+        id="mx"
+        columns={[{ value: '1', label: 'ضعيف' }, { value: '2', label: 'جيد' }, { value: '3', label: 'ممتاز' }]}
+        rows={[{ name: 'q1', label: 'الوضوح', suggested: '3' }, { name: 'q2', label: 'الترتيب', suggested: '2', suggestedLabel: 'مقترحة' }]}
+        value={marks}
+        onValueChange={(v) => setMarks(v)}
+      />
+      <output id="o-mx">{Object.keys(marks).sort().map((k) => k + '=' + marks[k]).join(',')}</output>
+      <Field label="الملاحظات" controlId="notes">
+        <Editor name="notes" value={notes} onValueChange={setNotes} tools={['bold', 'italic']} />
+      </Field>
+      <output id="o-notes">{notes}</output>
 
       <Timeline>
         <TimelineItem title="حدث" time={<RelativeTime id="rel" dateTime="2020-01-02T10:00">٢ يناير</RelativeTime>} />

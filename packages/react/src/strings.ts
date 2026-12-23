@@ -39,6 +39,15 @@ export interface WrapperStrings {
   /** Read after a judged tile's title, since its verdict is only a colour and a mark. */
   verdictOk: string;
   verdictBad: string;
+  /** The tag on a matrix's suggested choice; the core's word too. */
+  suggested: string;
+  /** The words of the generated-content mark; the core's word too. */
+  generated: string;
+  /** A repeatable row's remove button. */
+  removeRow: string;
+  /** Read out after a row is added or removed. */
+  rowAdded: (count: number) => string;
+  rowRemoved: (count: number) => string;
 }
 
 export const WRAPPER_STRINGS: Record<'ar' | 'en', WrapperStrings> = {
@@ -73,7 +82,12 @@ export const WRAPPER_STRINGS: Record<'ar' | 'en', WrapperStrings> = {
     showDetails: 'عرض التفاصيل',
     reorder: 'اسحب لإعادة الترتيب',
     verdictOk: '، صحيح',
-    verdictBad: '، خطأ'
+    verdictBad: '، خطأ',
+    suggested: 'مقترح',
+    generated: 'توليد آلي',
+    removeRow: 'حذف الصف',
+    rowAdded: (n) => `أُضيف صف جديد، وصار عدد الصفوف ${n}.`,
+    rowRemoved: (n) => `حُذف الصف، وبقي ${n}.`
   },
   en: {
     close: 'Close',
@@ -103,7 +117,12 @@ export const WRAPPER_STRINGS: Record<'ar' | 'en', WrapperStrings> = {
     showDetails: 'Show details',
     reorder: 'Drag to reorder',
     verdictOk: ', correct',
-    verdictBad: ', wrong'
+    verdictBad: ', wrong',
+    suggested: 'Suggested',
+    generated: 'Generated',
+    removeRow: 'Remove row',
+    rowAdded: (n) => `Row added, ${n} ${n === 1 ? 'row' : 'rows'}.`,
+    rowRemoved: (n) => `Row removed, ${n} left.`
   }
 };
 

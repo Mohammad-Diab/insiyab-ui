@@ -135,6 +135,33 @@ ok('hydration: the numbered list as React drew it, one Tab stop on the current i
 ok('hydration: the bottom nav, its current item, and its height for a floating button', parts2.section === 'bn-home' && parts2.navH !== '0px' && parts2.dot === 1, JSON.stringify(parts2));
 ok('hydration: the pick is built after mount and shows React\'s value', parts2.pick && parts2.pickText === 'جزر', JSON.stringify(parts2));
 
+const parts3 = await E(`(() => {
+  const pill = document.getElementById('gen-pill'), para = document.getElementById('gen-p'), frame = document.getElementById('frame');
+  return {
+    pill: pill.querySelectorAll(':scope > .ins-generated').length + '/' + pill.firstElementChild.getAttribute('aria-label') + '/' + pill.firstElementChild.className,
+    para: para.querySelectorAll(':scope > .ins-generated').length + '/' + para.firstElementChild.className + '/' + para.firstElementChild.textContent,
+    ratio: document.getElementById('cover').style.getPropertyValue('--ins-ratio').trim(),
+    frame: frame.classList.contains('is-loaded') + '/' + frame.style.getPropertyValue('--ins-ratio').trim()
+  };
+})()`);
+ok('hydration: the generated mark is the one React drew, the core adds none', parts3.pill === '1/توليد آلي/ins-generated ins-generated--icon' && parts3.para === '1/ins-generated/توليد آلي', JSON.stringify(parts3));
+ok('hydration: a cover and a frame keep their ratio, and the frame stops shimmering once loaded', parts3.ratio === '4/3' && parts3.frame === 'true/1', JSON.stringify(parts3));
+
+const parts4 = await E(`(() => {
+  const ed = document.getElementById('notes'), area = document.getElementById('notes-area'), sug = document.querySelector('#mx input[data-ins-suggested]');
+  return {
+    editor: ed.classList.contains('ins-editor-source') && ed.parentNode.classList.contains('ins-editor') && ed.parentNode.querySelectorAll('.ins-editor-btn').length === 2,
+    area: area && area.innerHTML,
+    labelled: !!area && area.getAttribute('aria-labelledby') === document.querySelector('label[for=notes]').id,
+    over: [...document.querySelectorAll('#mx tbody tr')].map((r) => r.classList.contains('is-overridden')).join(','),
+    tags: [...document.querySelectorAll('#mx .ins-matrix-tag')].map((t) => t.textContent).join('|'),
+    tagged: sug.getAttribute('aria-describedby') === sug.closest('td').querySelector('.ins-matrix-tag').id,
+    aria: document.querySelector('#mx input').getAttribute('aria-label')
+  };
+})()`);
+ok('hydration: the editor is built after mount around the textarea React rendered', parts4.editor && parts4.area === '<p>أول</p>' && parts4.labelled, JSON.stringify(parts4));
+ok('hydration: the matrix as React drew it: names, tags and the overridden row', parts4.over === 'true,false' && parts4.tags === 'مقترح|مقترحة' && parts4.tagged && parts4.aria === 'الوضوح: ضعيف', JSON.stringify(parts4));
+
 // ------------------------------------------------------------------ behaviour
 const out = (id) => E(`document.getElementById('${id}').textContent`);
 const click = async (sel) => { await b.click(sel); await b.sleep(120); };
@@ -279,6 +306,15 @@ await b.sleep(150);
 await b.key('Enter');
 await b.sleep(200);
 ok('PickSelect: a choice found by its keywords reaches onValueChange', (await out('o-kind')) === 'c' && (await E(`document.querySelector('#kind + .ins-pick .ins-pick-text').textContent`)) === 'بندورة', await out('o-kind'));
+
+await click('#mx tbody tr:nth-child(1) > :nth-child(4) input');
+ok('Matrix: choosing the suggestion clears the row\'s mark, React follows', (await out('o-mx')) === 'q1=3' && (await E(`!document.querySelector('#mx tbody tr:nth-child(1)').classList.contains('is-overridden')`)), await out('o-mx'));
+await click('#mx tbody tr:nth-child(2) > :nth-child(2) input');
+ok('Matrix: another answer than the suggestion marks its row, the tag stays', (await out('o-mx')) === 'q1=3,q2=1' && (await E(`document.querySelector('#mx tbody tr:nth-child(2)').classList.contains('is-overridden') && document.querySelectorAll('#mx .ins-matrix-tag').length === 2`)), await out('o-mx'));
+await E(`(() => { const a = document.getElementById('notes-area'); a.focus(); const r = document.createRange(); r.selectNodeContents(a); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return 0; })()`);
+await b.type('ج');
+await b.sleep(150);
+ok('Editor: typing reaches onValueChange as clean HTML', (await out('o-notes')).includes('ج') && (await out('o-notes')) === (await E(`document.getElementById('notes').value`)), await out('o-notes'));
 
 ok('behaviour: no console errors, warnings or exceptions', b.logs.length === 0, b.logs.join(' | '));
 b.logs.length = 0;
@@ -540,6 +576,12 @@ ok('Chart: its spokes start at the top and go clockwise on a left-to-right page'
 await b.hover('#ch-radar .ins-chart-dot');
 await b.sleep(150);
 ok('Chart: format(value, where) writes the tooltip', (await E(`document.querySelector('#ch-radar .ins-chart-tip b').textContent`)) === '80%', await E(`document.querySelector('#ch-radar .ins-chart-tip b')?.textContent`));
+const scat = await E(`(() => { const f = document.getElementById('ch-scatter'), l = f.querySelector('line.ins-chart-ref'); return { points: f.querySelectorAll('.ins-chart-point').length, ref: f.querySelectorAll('line.ins-chart-ref').length, diag: !!l && l.getAttribute('x1') !== l.getAttribute('x2') && l.getAttribute('y1') !== l.getAttribute('y2'), legend: f.querySelectorAll('.ins-chart-legend li').length }; })()`);
+ok('Chart: a scatter from data, a point per label, the diagonal from refLine', scat.points === 4 && scat.ref === 1 && scat.diag && scat.legend === 0, JSON.stringify(scat));
+await click('#ch-level');
+ok('Chart: a new refLine draws a level line', await E(`(() => { const l = document.querySelectorAll('#ch-scatter line.ins-chart-ref'); return l.length === 1 && l[0].getAttribute('y1') === l[0].getAttribute('y2'); })()`));
+const heat = await E(`(() => { const f = document.getElementById('ch-heat'); return { cells: f.querySelectorAll('.ins-chart-cell').length, ends: [...f.querySelectorAll('.ins-chart-scale > span:not(.ins-chart-ramp)')].map((s) => s.textContent).join('|') }; })()`);
+ok('Chart: a heatmap from data, a cell per label and series, its scale to the max given', heat.cells === 4 && heat.ends === '0|10', JSON.stringify(heat));
 await click('#ch-more');
 ok('Chart: new data, drawn again', (await E(`document.querySelector('#ch-bar .ins-chart-bar').getAttribute('data-value')`)) === '5000');
 await E(`window.__fig = document.getElementById('ch-bar'); 0`);
@@ -576,12 +618,6 @@ await click('#fm-add');
 ok('Meter: a part React adds is drawn', (await pieces()) === 'ins-meter-part--ok:2,plain:1,ins-meter-part--warn:3', await pieces());
 await click('#fm-hide');
 ok('Meter: a hidden part leaves the bar and the legend', (await pieces()) === 'plain:1,ins-meter-part--warn:3' && (await E(`document.querySelectorAll('#fm li[hidden]').length`)) === 1, await pieces());
-const scat = await E(`(() => { const f = document.getElementById('ch-scatter'), l = f.querySelector('line.ins-chart-ref'); return { points: f.querySelectorAll('.ins-chart-point').length, ref: f.querySelectorAll('line.ins-chart-ref').length, diag: !!l && l.getAttribute('x1') !== l.getAttribute('x2') && l.getAttribute('y1') !== l.getAttribute('y2'), legend: f.querySelectorAll('.ins-chart-legend li').length }; })()`);
-ok('Chart: a scatter from data, a point per label, the diagonal from refLine', scat.points === 4 && scat.ref === 1 && scat.diag && scat.legend === 0, JSON.stringify(scat));
-await click('#ch-level');
-ok('Chart: a new refLine draws a level line', await E(`(() => { const l = document.querySelectorAll('#ch-scatter line.ins-chart-ref'); return l.length === 1 && l[0].getAttribute('y1') === l[0].getAttribute('y2'); })()`));
-const heat = await E(`(() => { const f = document.getElementById('ch-heat'); return { cells: f.querySelectorAll('.ins-chart-cell').length, ends: [...f.querySelectorAll('.ins-chart-scale > span:not(.ins-chart-ramp)')].map((s) => s.textContent).join('|') }; })()`);
-ok('Chart: a heatmap from data, a cell per label and series, its scale to the max given', heat.cells === 4 && heat.ends === '0|10', JSON.stringify(heat));
 await click('#fm-max');
 ok('Meter: a max leaves the end of the bar empty', (await pieces()) === 'plain:1,ins-meter-part--warn:3,ins-meter-piece--rest:6', await pieces());
 const icon = () => E(`(() => { const i = document.getElementById('fp'); return [i.getAttribute('role'), i.getAttribute('aria-busy'), i.getAttribute('aria-valuenow'), i.style.getPropertyValue('--ins-value').trim()].join('|'); })()`);
@@ -622,6 +658,109 @@ ok('NumList: a controlled value the page kept is put back', (await txt('pk-log')
 await click('#bk-b');
 await b.sleep(300);
 ok('BottomNav: a controlled value the page kept is put back', (await txt('pk-log')).endsWith('b:b;') && (await attr('#bk-a', 'aria-current')) === 'page' && (await attr('#bk-b', 'aria-current')) === null, await txt('pk-log'));
+await unmountAll();
+
+// cell tones and generated cells
+await mount('cells');
+ok('DataTable: a column\'s tone is the cell\'s data-ins-tone', (await attr('#ct tbody tr:nth-child(2) td:nth-child(2)', 'data-ins-tone')) === 'bad' && (await attr('#ct tbody tr:nth-child(1) td:nth-child(2)', 'data-ins-tone')) === null);
+ok('DataTable: a generated cell carries the spark first, named by its words', await E(`(() => { const td = document.querySelector('#ct tbody tr:nth-child(2) td:nth-child(3)'), m = td.firstElementChild; return td.getAttribute('data-ins-generated') === 'ملخص آلي' && m.className === 'ins-generated ins-generated--icon' && m.getAttribute('role') === 'img' && m.getAttribute('aria-label') === 'ملخص آلي' && td.querySelectorAll('.ins-generated').length === 1; })()`));
+ok('DataTable: a cell not generated has no mark', await E(`!document.querySelector('#ct tbody tr:nth-child(1) td:nth-child(3)').hasAttribute('data-ins-generated') && !document.querySelector('#ct tbody tr:nth-child(1) .ins-generated')`));
+await unmountAll();
+
+// the leave guard
+await mount('guard');
+const gdDialog = () => E(`(() => { const d = [...document.querySelectorAll('dialog.ins-dialog')].find((x) => x.open); return d ? d.textContent.replace(/\\s+/g, ' ').trim() : null; })()`);
+ok('Form: guard is data-ins-guard, its value the question', (await attr('#gd', 'data-ins-guard')) === 'لم تُحفظ المسودة. أتغادر؟');
+await b.sleep(100);
+await click('#gd-link');
+ok('guard: nothing unsaved, a link is a link', (await txt('gd-log')) === 'nav;' && (await gdDialog()) === null, await txt('gd-log'));
+const leaving = () => E(`(() => { const ev = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(ev); return ev.defaultPrevented; })()`);
+ok('guard: nothing unsaved, the browser asks nothing on closing or reloading', !(await leaving()));
+await E(`document.getElementById('gd-name').focus(); 0`);
+await b.type('س');
+await click('#gd-link');
+await b.sleep(200);
+ok('guard: an unsaved change, and a router-style link asks first; the page has not seen the click', ((await gdDialog()) || '').includes('لم تُحفظ المسودة. أتغادر؟') && (await txt('gd-log')) === 'nav;', await gdDialog());
+ok('guard: an unsaved change, and the browser asks on closing or reloading', await leaving());
+await click('dialog[open] button[value="cancel"]');
+await b.sleep(200);
+ok('guard: staying keeps the page', (await gdDialog()) === null && (await txt('gd-log')) === 'nav;');
+await click('#gd-link');
+await b.sleep(200);
+await click('dialog[open] button[value="ok"]');
+await b.sleep(200);
+ok('guard: leaving makes the click again, and the link\'s own handler (a router\'s) runs', (await txt('gd-log')) === 'nav;nav;' && (await gdDialog()) === null, await txt('gd-log'));
+await click('#gd-saved');
+await click('#gd-ask');
+await click('#gd-link');
+await b.sleep(200);
+ok('Form: dirty={false} keeps what it holds as saved, and guard() says so', (await txt('gd-log')) === 'nav;nav;dirty:false;nav;' && (await gdDialog()) === null, await txt('gd-log'));
+await click('#gd-mark');
+await click('#gd-ask');
+ok('Form: dirty={true} marks it unsaved', (await txt('gd-log')).endsWith('dirty:true;'), await txt('gd-log'));
+await click('#gd-saved');
+await unmountAll();
+
+// repeatable rows
+await mount('repeat');
+await E(`window.__rpChanges = 0; document.getElementById('rp-form').addEventListener('change', (e) => { if (e.target.id === 'rp') window.__rpChanges++; }); 0`);
+const rows = () => E(`[...document.querySelectorAll('#rp > li.ins-repeat-row:not(.is-leaving)')].map((r) => r.querySelector('.ins-repeat-num').textContent + ':' + r.querySelector('input').name + ':' + r.querySelector('input').id + ':' + r.querySelector('input').value).join('|')`);
+ok('RepeatList: rows in the plugin\'s markup, numbered by place, none of the plugin\'s triggers', (await rows()) === '1:items[0][name]:items-0-name:أول|2:items[1][name]:items-1-name:ثانٍ' && (await attr('#rp .ins-repeat-remove', 'aria-label')) === 'حذف الصف' &&
+  (await E(`!document.querySelector('#rp [data-ins-repeat-remove]') && !document.getElementById('rp').hasAttribute('data-ins-repeat')`)), await rows());
+await click('#rp + button');
+await b.sleep(100);
+ok('RepeatList: add makes a row from create(), focus goes to its first field', (await rows()) === '1:items[0][name]:items-0-name:أول|2:items[1][name]:items-1-name:ثانٍ|3:items[2][name]:items-2-name:' && (await E(`document.activeElement.id`)) === 'items-2-name' && (await txt('rp-log')) === 'a2;', await rows());
+ok('RepeatList: at max the add button turns off; the change is read out and reaches the form', (await E(`document.querySelector('#rp + button').disabled`)) && (await E(`document.querySelector('#rp + button + .ins-sr-only').textContent`)) === 'أُضيف صف جديد، وصار عدد الصفوف 3.' && (await E(`window.__rpChanges`)) === 1);
+const folding = await E(`new Promise((done) => { const x = document.querySelector('#rp > li:nth-child(1) .ins-repeat-remove'); x.focus(); x.click(); setTimeout(() => { const g = document.querySelectorAll('#rp > li.is-leaving'); done(g.length === 1 && g[0].inert && g[0].getAttribute('aria-hidden') === 'true' && [...g[0].querySelectorAll('input, button')].every((f) => f.disabled) && !g[0].querySelector('[id]') && getComputedStyle(g[0]).animationName === 'ins-repeat-out'); }, 20); })`);
+await b.sleep(100);
+ok('RepeatList: the removed row folds away as a copy, out of the form and of reach', folding);
+ok('RepeatList: remove takes the row away, the rest numbered again, focus on the row that took its place', (await rows()) === '1:items[0][name]:items-0-name:ثانٍ|2:items[1][name]:items-1-name:' && (await E(`document.activeElement.id`)) === 'items-0-name' &&
+  (await txt('rp-log')) === 'a2;r0;' && (await E(`document.querySelector('#rp + button + .ins-sr-only').textContent`)) === 'حُذف الصف، وبقي 2.', await rows());
+await b.sleep(300);
+ok('RepeatList: the folded copy leaves once it has shut', (await E(`document.querySelectorAll('#rp > li.is-leaving').length`)) === 0);
+await click('#rp > li:not(.is-leaving) .ins-repeat-remove');
+ok('RepeatList: at min the remove button turns off', (await E(`document.querySelectorAll('#rp > li:not(.is-leaving)').length`)) === 1 && (await E(`document.querySelector('#rp .ins-repeat-remove').disabled`)) && (await txt('rp-log')) === 'a2;r0;r0;');
+await b.sleep(600);
+ok('RepeatList: the folded copies are gone after', (await E(`document.querySelectorAll('#rp > li').length`)) === 1);
+ok('RepeatList: sortable rows are the sortable plugin\'s, a grip in each', await E(`(() => { const l = document.getElementById('rs'); return l.classList.contains('ins-repeat') && l.classList.contains('ins-sortable') && l.getAttribute('data-ins-sortable') === '' && l.querySelectorAll(':scope > li.ins-repeat-row .ins-sortable-handle').length === 3; })()`));
+await E(`document.querySelector('#rs > li:nth-child(1) .ins-sortable-handle').focus(); 0`);
+await b.key(' ');
+await b.key('ArrowDown');
+await b.sleep(300);
+await b.key(' ');
+await b.sleep(150);
+ok('RepeatList: a move from the keys reaches onItemsChange, the rows numbered again', (await txt('rp-log')).endsWith('m1;') &&
+  (await E(`[...document.querySelectorAll('#rs > li')].map((l) => l.querySelector('.ins-repeat-num').textContent + l.querySelector('.ins-grow').textContent).join(',')`)) === '1ب,2أ,3ج', await txt('rp-log'));
+await unmountAll();
+
+// the rich-text editor
+await mount('editor');
+const edBuilt = await E(`(() => { const t = document.getElementById('ed'), a = document.getElementById('ed-area'); return { source: t.classList.contains('ins-editor-source') && t.parentNode.classList.contains('ins-editor') && t.name === 'notes', tools: [...t.parentNode.querySelectorAll('.ins-editor-btn')].map((x) => x.getAttribute('data-ins-cmd')).join(','), area: a && a.innerHTML, height: a && a.getAttribute('data-ins-height'), label: !!a && a.getAttribute('aria-labelledby') === document.querySelector('label[for=ed]').id }; })()`);
+ok('Editor: built after mount around the real textarea, with the tools asked for', edBuilt.source && edBuilt.tools === 'bold,italic,link' && edBuilt.area === '<p>نص <strong>أول</strong></p>' && edBuilt.height === '160' && edBuilt.label, JSON.stringify(edBuilt));
+await E(`(() => { const a = document.getElementById('ed-area'); a.focus(); const r = document.createRange(); r.selectNodeContents(a); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return 0; })()`);
+await b.type('ج');
+await b.sleep(150);
+ok('Editor: an edit reaches onValueChange as clean HTML, and onChange as the textarea\'s input event', (await txt('ed-html')).includes('ج') && (await txt('ed-html')) === (await E(`document.getElementById('ed').value`)) && (await txt('ed-log')).startsWith('input;'), await txt('ed-html'));
+const heard = (await txt('ed-log')).length;
+await click('#ed-set');
+ok('Editor: a value set from React is drawn, and not reported back', (await E(`document.getElementById('ed-area').innerHTML`)) === '<p>من <em>الصفحة</em></p>' && (await txt('ed-html')) === '<p>من <em>الصفحة</em></p>' && (await txt('ed-log')).length === heard);
+await click('#ed-lock');
+ok('Editor: disabled reaches the writing area and the tools', await E(`(() => { const a = document.getElementById('ed-area'); return a.getAttribute('contenteditable') === 'false' && a.closest('.ins-editor').classList.contains('is-disabled') && [...a.closest('.ins-editor').querySelectorAll('.ins-editor-btn')].every((x) => x.disabled); })()`));
+await click('#ed-lock');
+ok('Editor: and enabled again', (await attr('#ed-area', 'contenteditable')) === 'true');
+await click('#ed-err');
+ok('Editor: a Field\'s message describes the writing area', (await attr('#ed-area', 'aria-describedby')) === 'ed-error' && (await attr('#ed-area', 'aria-invalid')) === 'true');
+await click('#ed-hide');
+ok('Editor: unmounted, nothing of it is left', await E(`!document.getElementById('ed-area') && !document.querySelector('#x .ins-editor')`));
+await unmountAll();
+
+// a matrix whose page keeps its value
+await mount('marks');
+ok('Matrix: a card\'s tag sits after its points', await E(`!!document.querySelector('#mk .ins-matrix-cell > .ins-matrix-points + .ins-matrix-tag')`));
+await click('#mk tbody tr > :nth-child(3) label');
+await b.sleep(100);
+ok('Matrix: a choice the page keeps out is reported, then put back, the row not marked', (await txt('mk-log')) === 'mk-a=2!;' &&
+  (await E(`document.querySelector('#mk input[value="1"]').checked && !document.querySelector('#mk input[value="2"]').checked && !document.querySelector('#mk tbody tr').classList.contains('is-overridden')`)), await txt('mk-log'));
 await unmountAll();
 
 ok('adoption layer: no console errors, warnings or exceptions', b.logs.length === 0, b.logs.join(' | '));
