@@ -16,6 +16,7 @@ import {
   type ReactNode,
   type RefObject,
   type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
   type TimeHTMLAttributes
 } from 'react';
 import { core, type PaletteItemSpec, type PhoneValue } from './core.js';
@@ -776,6 +777,94 @@ export const PickSelect = forwardRef<HTMLSelectElement, PickSelectProps>(functio
             )
           : children}
       </select>
+    </div>
+  );
+});
+
+/* ------------------------------------------------------------- rich text */
+
+export type EditorTool = 'h2' | 'h3' | 'bold' | 'italic' | 'ul' | 'ol' | 'link';
+
+export interface EditorProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'value' | 'defaultValue' | 'onChange'>, Outer {
+  /** The HTML. Written into the editor (cleaned) whenever it changes, and not reported back. */
+  value?: string;
+  defaultValue?: string;
+  /** Every edit, as the clean HTML the form sends. */
+  onValueChange?: (html: string) => void;
+  /** The same edits as the textarea's native `input` event, for a form library's `register`; React never sees the plugin's writes. */
+  onChange?: (event: Event & { target: HTMLTextAreaElement }) => void;
+  /** Only these tools; all of them by default. Read when the editor is built: a new list builds it again. */
+  tools?: EditorTool[];
+  /** The writing area's least height: `200` (pixels) or `12rem`. Read when the editor is built. */
+  height?: number | string;
+  invalid?: boolean;
+}
+
+/* The editor plugin over a real textarea, which stays the form's field and holds the clean HTML. The plugin builds its box around the textarea inside this component's own box. */
+export const Editor = forwardRef<HTMLTextAreaElement, EditorProps>(function Editor(props, ref) {
+  return <EditorRoot key={(props.tools ?? []).join(' ')} {...props} ref={ref} />;
+});
+
+const EditorRoot = forwardRef<HTMLTextAreaElement, EditorProps>(function EditorRoot(
+  { value, defaultValue, onValueChange, onChange, tools, height, invalid, className, style, inputClassName, ...rest },
+  ref
+) {
+  const f = useFieldControl({ ...rest, invalid });
+  const field = useRef<HTMLTextAreaElement>(null);
+  useImperativeHandle(ref, () => field.current!, []);
+  const [initial] = useState(value ?? defaultValue);
+  const quiet = useRef(false);
+  const report = useLatest({ onValueChange, onChange });
+  useEnhance(field, {
+    'data-ins-editor': tools && tools.length ? tools.join(' ') : '',
+    'data-ins-height': height === undefined ? undefined : String(height)
+  });
+  /* The plugin writes the field and fires `input` on it, which React's own onChange never hears, so it is heard here. */
+  useEffect(() => {
+    const node = field.current;
+    if (!node) return;
+    const hear = (e: Event) => {
+      if (quiet.current) return;
+      report.current.onValueChange?.(node.value);
+      report.current.onChange?.(e as Event & { target: HTMLTextAreaElement });
+    };
+    node.addEventListener('input', hear);
+    return () => node.removeEventListener('input', hear);
+  }, []);
+  /* Writes through the plugin, which cleans and redraws; quiet, so nothing is reported back. */
+  const write = (html: string) => {
+    const node = field.current, api = core();
+    if (!node) return;
+    quiet.current = true;
+    try {
+      if (api?.editor && node.classList.contains('ins-editor-source')) api.editor(node, html);
+      else node.value = html;
+    } finally {
+      quiet.current = false;
+    }
+  };
+  useIsoLayoutEffect(() => {
+    if (value !== undefined && field.current && field.current.value !== value) write(value);
+  }, [value]);
+  /* The plugin reads `disabled` and `readOnly` when it loads a value, so a change of either loads it again. */
+  const locked = String(!!rest.disabled) + String(!!rest.readOnly);
+  useIsoLayoutEffect(() => {
+    if (field.current?.classList.contains('ins-editor-source')) write(field.current.value);
+  }, [locked]);
+  /* The plugin copies the field's description and invalid state to the writing area once; a Field's later message reaches it here. */
+  const described = f['aria-describedby'];
+  const bad = !!f['aria-invalid'];
+  useIsoLayoutEffect(() => {
+    const area = field.current?.parentElement?.querySelector('.ins-editor-area');
+    if (!area) return;
+    if (described) area.setAttribute('aria-describedby', described);
+    else area.removeAttribute('aria-describedby');
+    if (bad) area.setAttribute('aria-invalid', 'true');
+    else area.removeAttribute('aria-invalid');
+  }, [described, bad]);
+  return (
+    <div className={className} style={style}>
+      <textarea ref={field} className={cx('ins-textarea', inputClassName)} defaultValue={initial} {...rest} {...f} />
     </div>
   );
 });

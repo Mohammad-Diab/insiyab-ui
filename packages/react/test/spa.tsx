@@ -12,6 +12,7 @@ import '../../../dist/plugins/insiyab-tree.js';
 import '../../../dist/plugins/insiyab-color.js';
 import '../../../dist/plugins/insiyab-carousel.js';
 import '../../../dist/plugins/insiyab-pick.js';
+import '../../../dist/plugins/insiyab-editor.js';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app.js';

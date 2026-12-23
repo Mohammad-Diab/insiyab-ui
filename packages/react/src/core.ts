@@ -126,6 +126,8 @@ export interface InsiyabApi {
   viewPicture?(src: string, options?: PictureOptions): Promise<void>;
   /** Opens a searchable pick's list. */
   pick?(target: Target): Element | null;
+  /** A rich-text editor's HTML, or set it (cleaned first); `clean` is the cleaning on its own. */
+  editor?: ((target: Target, html?: string) => string | null) & { clean(html: string): string };
 }
 
 /** Where a chart writes a value: on an axis, in the tooltip, in the legend, a donut's centre, or the words a screen reader gets. */
@@ -232,4 +234,9 @@ export function viewPicture(src: string, options?: PictureOptions): Promise<void
 /** Whether a guarded form holds changes it would lose; `false` keeps what it holds now as saved, `true` marks it unsaved. `false` without the core. */
 export function guard(form: Element | string, state?: boolean): boolean {
   return core()?.guard?.(form, state) ?? false;
+}
+
+/** The editor plugin's cleaning on its own: HTML down to the tags the editor keeps. `null` without the plugin. */
+export function cleanEditorHtml(html: string): string | null {
+  return core()?.editor?.clean(html) ?? null;
 }

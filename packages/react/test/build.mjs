@@ -14,7 +14,7 @@ await build({ ...common, entryPoints: [join(HERE, 'spa.tsx')], outfile: join(OUT
 await build({ ...common, entryPoints: [join(HERE, 'ssr.tsx')], outfile: join(OUT, 'ssr.mjs'), format: 'esm', platform: 'node', packages: 'external' });
 
 const DIST = '/dist';
-const PLUGINS = ['palette', 'otp', 'phone', 'file', 'scrollspy', 'timeline', 'tree', 'color', 'carousel', 'notify', 'birthdate', 'chart', 'month', 'sortable', 'picture', 'pick'];
+const PLUGINS = ['palette', 'otp', 'phone', 'file', 'scrollspy', 'timeline', 'tree', 'color', 'carousel', 'notify', 'birthdate', 'chart', 'month', 'sortable', 'picture', 'pick', 'repeat', 'editor'];
 const head = [
   `<link rel="stylesheet" href="${DIST}/insiyab.css">`,
   ...PLUGINS.map((p) => `<link rel="stylesheet" href="${DIST}/plugins/insiyab-${p}.css">`),
