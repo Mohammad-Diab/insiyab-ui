@@ -8,7 +8,7 @@ using Avalonia.Interactivity;
 
 namespace Insiyab.Avalonia.Controls;
 
-/// <summary>The web's «تخفيف المؤثرات» (<c>data-ins-fx="off"</c>) together with the system's reduced motion (Windows' animations off, Android's "Remove animations", a Linux desktop's animations off): while a window is still, hovers and presses lose their movement and keep their colour (a released press holds it a moment, <see cref="PressHold"/>), and motion run from code is skipped. A still window carries <c>:ins-still</c>.</summary>
+/// <summary>The web's «تخفيف المؤثرات» (<c>data-ins-fx="off"</c>) together with the system's reduced motion (Windows' animations off, Android's "Remove animations", a Linux desktop's animations off, Reduce motion on macOS, iOS and iPadOS): while a window is still, hovers and presses lose their movement and keep their colour (a released press holds it a moment, <see cref="PressHold"/>), and motion run from code is skipped. A still window carries <c>:ins-still</c>.</summary>
 public static class Motion
 {
     /// <summary>The pseudo-class a TopLevel carries while it is still.</summary>
@@ -26,7 +26,7 @@ public static class Motion
     public static bool GetStill(TopLevel top) => top.GetValue(StillProperty);
     public static void SetStill(TopLevel top, bool value) => top.SetValue(StillProperty, value);
 
-    /// <summary>Whether the system asks for less motion: Windows' "Show animations in Windows" turned off, Android's animator duration scale at 0 ("Remove animations"), or on Linux the desktop portal's reduced-motion, GNOME's animations turned off or KDE's animation speed at "Instant" (read without waiting; followed while the app runs). False on other systems.</summary>
+    /// <summary>Whether the system asks for less motion: Windows' "Show animations in Windows" turned off, Android's animator duration scale at 0 ("Remove animations"), on Linux the desktop portal's reduced-motion, GNOME's animations turned off or KDE's animation speed at "Instant" (read without waiting; followed while the app runs), or Reduce motion in the accessibility settings of macOS, iOS and iPadOS (read again each time the app comes back to the front). False on other systems.</summary>
     public static bool SystemReducesMotion => SystemOverride ?? (s_system ??= ReadSystem());
 
     // Tests stand in for the system setting.
@@ -36,7 +36,7 @@ public static class Motion
     public static bool IsStill(Visual? visual) =>
         SystemReducesMotion || (OverlayHost.Top(visual) is { } top && GetStill(top));
 
-    /// <summary>Raised on the UI thread when the system's setting changed while the app runs and the library saw it (on Linux, the desktop portal said so); every window has followed already.</summary>
+    /// <summary>Raised on the UI thread when the system's setting changed while the app runs and the library saw it (on Linux, the desktop portal said so; on macOS, iOS and iPadOS, the app came back to the front with the setting changed); every window has followed already.</summary>
     public static event EventHandler? SystemChanged;
 
     /// <summary>Reads the system setting again, after the user changed it, and updates the given windows.</summary>
@@ -46,7 +46,7 @@ public static class Motion
         foreach (var top in tops) Update(top);
     }
 
-    // Linux: the desktop portal told of a change (on the UI thread)
+    // Linux: the desktop portal told of a change; macOS, iOS: the app came back to the front (on the UI thread)
     internal static void SystemSettingChanged()
     {
         var before = s_system;
@@ -70,12 +70,18 @@ public static class Motion
         });
     }
 
-    // A setting changed while the app was away is read again when it comes back.
+    // A setting changed while the app was away is read again when it comes back. Apple systems change it in their Settings app, so the app is always away then (Avalonia raises the return as Background: applicationDidBecomeActive on macOS and iOS); there a change also raises SystemChanged, as Linux's does.
     private static void WatchReturn()
     {
-        if (s_watchingReturn || !Os.IsAndroid || Application.Current?.TryGetFeature<IActivatableLifetime>() is not { } life) return;
+        var apple = Os.IsMacOS || Os.IsIOS;
+        if (s_watchingReturn || !(Os.IsAndroid || apple) || Application.Current?.TryGetFeature<IActivatableLifetime>() is not { } life) return;
         s_watchingReturn = true;
-        life.Activated += (_, e) => { if (e.Kind == ActivationKind.Background) Refresh([.. Tops()]); };
+        life.Activated += (_, e) =>
+        {
+            if (e.Kind != ActivationKind.Background) return;
+            if (apple) SystemSettingChanged();
+            else Refresh([.. Tops()]);
+        };
     }
 
     private static void Remember(TopLevel top)
@@ -130,9 +136,24 @@ public static class Motion
     {
         if (Os.IsAndroid) return AndroidDevice.AnimatorScale == 0;
         if (Os.IsLinux) return OperatingSystem.IsLinux() && LinuxMotion.Read();
+        if (Os.IsMacOS || Os.IsIOS) return ReadApple();
         if (!Os.IsWindows) return false;
         try { return SystemParametersInfo(SpiGetClientAreaAnimation, 0, out var on, 0) != 0 && on == 0; }
         catch (Exception) { return false; }
+    }
+
+    // macOS: NSWorkspace's accessibilityDisplayShouldReduceMotion; iOS and iPadOS: UIAccessibilityIsReduceMotionEnabled. Written without a Mac or an iPad: untested.
+    private static bool ReadApple()
+    {
+        try
+        {
+            if (OperatingSystem.IsMacOS()) return AppleNative.MacReducesMotion();
+            if (OperatingSystem.IsIOS()) return AppleNative.IosReducesMotion();
+        }
+        catch (Exception)
+        {
+        }
+        return false;
     }
 
     private const uint SpiGetClientAreaAnimation = 0x1042;

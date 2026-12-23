@@ -13,7 +13,7 @@ namespace Insiyab.Avalonia.Controls;
 /// <summary>Where a <see cref="PictureWindow"/> stood: its top-left corner in screen pixels and its size in device-independent units.</summary>
 public sealed record PicturePlace(int X, int Y, double Width, double Height);
 
-/// <summary>A small window kept over the others, for a picture watched beside other work (a video, a call, a meeting): picture in picture on the desktop. It has no title bar and no buttons of its own; on Windows it keeps the system's frame (its rounded corners on Windows 11, its shadow, the resize edges). On Linux (X11 and XWayland, with Avalonia's drawn decorations on, as for <see cref="TitleBar"/>) it has the frame every window that draws its own title bar has there (a shadow, a hairline and the desktop's rounded corners, a 1 px line with no compositor), stays above the others through the window manager, resizes from its edges and corners through the window manager with the shape asked as aspect hints (WM_NORMAL_HINTS, the frame as the base size), and is set back to the shape once a resize rests if the window manager did not keep it; its sizes and places are the inside's, the frame's room added round it. Without drawn decorations the system's title bar stays. Any press that no control takes drags it; its edges resize it keeping <see cref="AspectRatio"/> (the picture's width over its height) as they are dragged. <see cref="Picture"/> fills it; <see cref="Overlay"/> (the app's buttons) shows over the picture while the pointer is on the window, fading unless <see cref="Motion"/> is still, and a tap shows it under a finger. With <see cref="PlaceKey"/> it opens where it was last left at the size it had (<see cref="LoadPlace"/>, <see cref="SavePlace"/>; kept for the run when the app keeps nothing); first, or when that place is off every screen, at the working area's bottom corner on the reading end. It never maximises. Put the content in <see cref="Picture"/>, not in <c>Content</c>. <see cref="ShowNote"/> shows a short note at its foot for a few seconds whatever the pointer does (a message that came, say), then fades it (at once when still); it sits over the picture, under the overlay, rising by <see cref="NoteLift"/> while the overlay shows so it never hides the overlay's own foot.</summary>
+/// <summary>A small window kept over the others, for a picture watched beside other work (a video, a call, a meeting): picture in picture on the desktop. It has no title bar and no buttons of its own; on Windows it keeps the system's frame (its rounded corners on Windows 11, its shadow, the resize edges). On Linux (X11 and XWayland, with Avalonia's drawn decorations on, as for <see cref="TitleBar"/>) it has the frame every window that draws its own title bar has there (a shadow, a hairline and the desktop's rounded corners, a 1 px line with no compositor), stays above the others through the window manager, resizes from its edges and corners through the window manager with the shape asked as aspect hints (WM_NORMAL_HINTS, the frame as the base size), and is set back to the shape once a resize rests if the window manager did not keep it; its sizes and places are the inside's, the frame's room added round it. Without drawn decorations the system's title bar stays. On macOS it is a titled window with no title and no traffic lights over a full-size content view (Avalonia's <c>BorderOnly</c> decorations: the system's shadow, rounded corners and resize edges), kept on the floating level above the others, and AppKit keeps the inside's shape while its edges are dragged (<c>NSWindow.contentAspectRatio</c>); written without a Mac, untested. Any press that no control takes drags it; its edges resize it keeping <see cref="AspectRatio"/> (the picture's width over its height) as they are dragged. <see cref="Picture"/> fills it; <see cref="Overlay"/> (the app's buttons) shows over the picture while the pointer is on the window, fading unless <see cref="Motion"/> is still, and a tap shows it under a finger. With <see cref="PlaceKey"/> it opens where it was last left at the size it had (<see cref="LoadPlace"/>, <see cref="SavePlace"/>; kept for the run when the app keeps nothing); first, or when that place is off every screen, at the working area's bottom corner on the reading end. It never maximises. Put the content in <see cref="Picture"/>, not in <c>Content</c>. <see cref="ShowNote"/> shows a short note at its foot for a few seconds whatever the pointer does (a message that came, say), then fades it (at once when still); it sits over the picture, under the overlay, rising by <see cref="NoteLift"/> while the overlay shows so it never hides the overlay's own foot.</summary>
 public class PictureWindow : Window
 {
     /// <summary>The picture's width over its height; the window's inside keeps it while resized. 0: any shape.</summary>
@@ -94,6 +94,9 @@ public class PictureWindow : Window
         Content = new Panel { Children = { _picture, _note, _overlay } };
         _noteTimer.Tick += (_, _) => HideNote();
         TitleBar.SetExtends(this, true);
+        // macOS: no title, no traffic lights, the system's frame (its shadow, corners and resize edges) round a content view that fills it
+        if (Os.IsMacOS)
+            WindowDecorations = WindowDecorations.BorderOnly;
         if (Os.IsWindows)
         {
             _hook = new SizingHook(this);
@@ -215,6 +218,22 @@ public class PictureWindow : Window
     {
         base.OnOpened(e);
         PlaceFirst();
+        KeepShapeOnMac();
+    }
+
+    // macOS: AppKit keeps the inside at the picture's shape while the person drags an edge (contentAspectRatio), as WM_SIZING does on Windows
+    private void KeepShapeOnMac()
+    {
+        if (!OperatingSystem.IsMacOS() || TryGetPlatformHandle() is not IMacOSTopLevelPlatformHandle { NSWindow: not 0 } handle)
+            return;
+        try
+        {
+            AppleNative.SetContentAspect(handle.NSWindow, AspectRatio);
+        }
+        catch (Exception)
+        {
+            // the shape is then set by the app's own resizes only
+        }
     }
 
     protected override void OnClosed(EventArgs e)
@@ -239,6 +258,7 @@ public class PictureWindow : Window
             if (AspectRatio > 0 && inside.Height > 0 && Math.Abs(inside.Width / inside.Height - AspectRatio) > 0.005)
                 Height = Math.Max(MinHeight, inside.Width / AspectRatio + _inset.Top + _inset.Bottom);
             Hint();
+            KeepShapeOnMac();
         }
         if (!DrawsFrame || !_placed)
             return;
