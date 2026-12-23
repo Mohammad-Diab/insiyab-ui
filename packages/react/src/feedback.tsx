@@ -1,5 +1,5 @@
 'use client';
-import { forwardRef, useImperativeHandle, useRef, type CSSProperties, type ElementType, type HTMLAttributes, type ProgressHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useImperativeHandle, useRef, type CSSProperties, type ElementType, type HTMLAttributes, type MeterHTMLAttributes, type ProgressHTMLAttributes, type ReactNode } from 'react';
 import { CloseButton } from './buttons.js';
 import { useStrings } from './provider.js';
 import { core, type Tone } from './core.js';
@@ -171,6 +171,14 @@ export const Meter = forwardRef<HTMLDivElement, MeterProps>(function Meter({ par
       </ul>
     </div>
   );
+});
+
+export interface GaugeProps extends MeterHTMLAttributes<HTMLMeterElement> {
+  size?: 'sm' | 'lg';
+}
+/* The native `<meter>`: a value in a known range, toned by the browser's own judgement when `low`, `high` and `optimum` are given. */
+export const Gauge = forwardRef<HTMLMeterElement, GaugeProps>(function Gauge({ size, className, ...rest }, ref) {
+  return <meter ref={ref} className={cx('ins-gauge', size && 'ins-gauge--' + size, className)} {...rest} />;
 });
 
 export interface SkeletonProps extends HTMLAttributes<HTMLElement> {

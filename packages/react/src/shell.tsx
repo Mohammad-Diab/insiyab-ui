@@ -68,10 +68,12 @@ export interface SidebarBrandProps extends AnchorHTMLAttributes<HTMLAnchorElemen
   name: ReactNode;
   /** A second line under the name. */
   sub?: ReactNode;
+  /** A long name on up to two balanced lines, a step smaller, instead of cut short. */
+  wrap?: boolean;
 }
-export const SidebarBrand = forwardRef<HTMLAnchorElement, SidebarBrandProps>(function SidebarBrand({ mark, name, sub, className, ...rest }, ref) {
+export const SidebarBrand = forwardRef<HTMLAnchorElement, SidebarBrandProps>(function SidebarBrand({ mark, name, sub, wrap, className, ...rest }, ref) {
   return (
-    <a ref={ref} className={cx('ins-shell-brand', className)} {...rest}>
+    <a ref={ref} className={cx('ins-shell-brand', wrap && 'ins-shell-brand--wrap', className)} {...rest}>
       {mark != null && <span className="ins-shell-mark">{mark}</span>}
       <span className="ins-shell-brand-text">
         <span className="ins-shell-brand-name">{name}</span>

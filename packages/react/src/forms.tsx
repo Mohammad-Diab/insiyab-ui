@@ -176,6 +176,15 @@ interface Outer {
   inputClassName?: string;
 }
 
+export interface BlankProps extends InputHTMLAttributes<HTMLInputElement> {
+  /** Judged: `ok` in the success tone, `bad` in the danger tone. */
+  verdict?: 'ok' | 'bad';
+}
+/* A field inside running text, on the line's baseline at the text's size. Give it an `aria-label`; `size` fixes its width. */
+export const Blank = forwardRef<HTMLInputElement, BlankProps>(function Blank({ verdict, className, ...rest }, ref) {
+  return <input ref={ref} className={cx('ins-blank', verdict && 'ins-blank--' + verdict, className)} {...rest} />;
+});
+
 export interface CheckProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>, Outer {
   label?: ReactNode;
   type?: 'checkbox' | 'radio';
