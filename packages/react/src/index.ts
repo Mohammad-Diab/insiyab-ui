@@ -22,4 +22,5 @@ export * from './sortable.js';
 export * from './chart.js';
 export * from './month.js';
 export * from './matrix.js';
+export * from './repeat.js';
 export { cx } from './util.js';
