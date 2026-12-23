@@ -32,4 +32,7 @@ internal static class Os
     /// <summary>iOS and iPadOS (Mac Catalyst too, which .NET counts as iOS).</summary>
     [SupportedOSPlatformGuard("ios")]
     public static bool IsIOS => Fake is { } f ? f == OsKind.IOS : OperatingSystem.IsIOS();
+
+    /// <summary>A phone or a tablet, used by a finger from the start: Android, iOS and iPadOS (Mac Catalyst has a mouse).</summary>
+    public static bool IsMobile => IsAndroid || (IsIOS && !OperatingSystem.IsMacCatalyst());
 }

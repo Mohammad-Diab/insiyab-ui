@@ -66,7 +66,7 @@ internal static class Touch
     }
 
     // A phone starts in touch, a desktop with its mouse; a desktop popup shares its window's state.
-    internal static State StateOf(TopLevel top) => s_states.GetValue(OverlayHost.Top(top) ?? top, _ => new State { IsTouch = Os.IsAndroid });
+    internal static State StateOf(TopLevel top) => s_states.GetValue(OverlayHost.Top(top) ?? top, _ => new State { IsTouch = Os.IsMobile });
 
     internal static State? StateOf(Visual? visual) => OverlayHost.Top(visual) is { } top ? StateOf(top) : null;
 
@@ -91,7 +91,7 @@ internal static class Touch
     private static void Show(TopLevel top, State st)
     {
         ((IPseudoClasses)top.Classes).Set(InsiyabTheme.TouchPseudoClass, st.IsTouch);
-        ((IPseudoClasses)top.Classes).Set(TouchScrollbars.PseudoClass, st.IsTouch && Os.IsAndroid);
+        ((IPseudoClasses)top.Classes).Set(TouchScrollbars.PseudoClass, st.IsTouch && Os.IsMobile);
     }
 
     private static void OnGotFocus(Control c, FocusChangedEventArgs e)

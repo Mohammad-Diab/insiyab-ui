@@ -60,10 +60,12 @@ public class TouchQuietTests
         Assert.Contains(":focus-visible", first.Classes);
     }
 
-    [AvaloniaFact]
-    public void On_a_phone_the_scrollbar_lies_over_the_content_and_shows_only_while_it_scrolls()
+    [AvaloniaTheory]
+    [InlineData(nameof(OsKind.Android))]
+    [InlineData(nameof(OsKind.IOS))]
+    public void On_a_phone_the_scrollbar_lies_over_the_content_and_shows_only_while_it_scrolls(string os)
     {
-        Os.Fake = OsKind.Android;
+        Os.Fake = Enum.Parse<OsKind>(os);
         try
         {
             var rows = new StackPanel();

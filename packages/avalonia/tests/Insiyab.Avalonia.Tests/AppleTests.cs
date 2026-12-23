@@ -119,6 +119,27 @@ public class AppleTests
     }
 
     [AvaloniaFact]
+    public void An_iphone_or_ipad_starts_in_touch_until_a_mouse_moves_and_a_mac_starts_with_its_mouse()
+    {
+        As(OsKind.IOS, () =>
+        {
+            var window = Show(new Button { Content = "One" });
+            Assert.Contains(InsiyabTheme.TouchPseudoClass, window.Classes);
+            Assert.Contains(TouchScrollbars.PseudoClass, window.Classes);
+            window.MouseMove(new Point(5, 5));
+            Assert.DoesNotContain(InsiyabTheme.TouchPseudoClass, window.Classes);
+            Assert.DoesNotContain(TouchScrollbars.PseudoClass, window.Classes);
+            window.Close();
+        });
+        As(OsKind.MacOS, () =>
+        {
+            var window = Show(new Button { Content = "One" });
+            Assert.DoesNotContain(InsiyabTheme.TouchPseudoClass, window.Classes);
+            window.Close();
+        });
+    }
+
+    [AvaloniaFact]
     public void The_find_bar_opens_with_command_f_on_an_ipad_s_keyboard_and_not_with_control_f()
     {
         As(OsKind.IOS, () =>
