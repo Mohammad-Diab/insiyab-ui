@@ -18,7 +18,7 @@ public enum CaptionPreview
     Inactive,
 }
 
-/// <summary>The window's minimise, maximise/restore and close buttons for a title bar drawn with TitleBar.Extends; shown only while that bar is active.</summary>
+/// <summary>The window's minimise, maximise/restore and close buttons for a title bar drawn with TitleBar.Extends; shown only while that bar is active, and never on macOS, where the system's traffic lights stay.</summary>
 [TemplatePart("PART_Minimize", typeof(Button))]
 [TemplatePart("PART_Maximize", typeof(Button))]
 [TemplatePart("PART_Close", typeof(Button))]
@@ -129,7 +129,7 @@ public class CaptionButtons : TemplatedControl, IWords
     {
         var preview = Preview;
         var w = preview == CaptionPreview.Off ? _window : null;
-        var shown = preview != CaptionPreview.Off || (w is not null && (ForceShown || TitleBar.IsActive(w)) && w.WindowState != WindowState.FullScreen);
+        var shown = preview != CaptionPreview.Off || (w is not null && (ForceShown || TitleBar.DrawsCaptions(w)) && w.WindowState != WindowState.FullScreen);
         var maximized = preview == CaptionPreview.Maximized || w?.WindowState == WindowState.Maximized;
         PseudoClasses.Set(":shown", shown);
         PseudoClasses.Set(":maximized", maximized);

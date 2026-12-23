@@ -650,6 +650,10 @@
           <Setter Property="BorderBrush" Value="{DynamicResource InsHr}" />
           <Setter Property="BorderThickness" Value="0,0,0,1" />
           <Setter Property="ins:ClassTheme.ChildTheme" Value="{StaticResource InsShellBrandRow}" />
+          <!-- macOS: a brand block under the traffic lights (a sidebar at the window's left) starts below them, as a Mac app's sidebar does -->
+          <Style Selector="^[(ins|ShellLook.UnderLights)=True]">
+            <Setter Property="Padding" Value="6,24,6,16" />
+          </Style>
         </Style>
       </ControlTheme>
 

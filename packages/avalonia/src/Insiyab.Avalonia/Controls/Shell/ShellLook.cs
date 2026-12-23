@@ -54,6 +54,10 @@ internal static class ShellLook
     public static readonly AttachedProperty<bool> EntersProperty =
         AvaloniaProperty.RegisterAttached<Control, bool>("Enters", typeof(ShellLook));
 
+    /// <summary>On a title bar drag area (<see cref="TitleBar.IsDragAreaProperty"/>), set by the library on macOS only: the area lies under the window's traffic lights (the system keeps them at the window's top left in both directions), so its theme leaves them room (<c>.topbar</c> at its left end, <c>.shell-brand</c> above it). Never set elsewhere, nor in full screen, where macOS hides the lights with its own bar.</summary>
+    public static readonly AttachedProperty<bool> UnderLightsProperty =
+        AvaloniaProperty.RegisterAttached<Control, bool>("UnderLights", typeof(ShellLook));
+
     /// <summary>On a back island (<c>.island.back</c>, set by the topbar's styles): while it shows, the brand island of its zone yields its place to it.</summary>
     public static readonly AttachedProperty<bool> BackProperty =
         AvaloniaProperty.RegisterAttached<Control, bool>("Back", typeof(ShellLook));
@@ -77,6 +81,8 @@ internal static class ShellLook
         BackProperty.Changed.AddClassHandler<Control>(Shell.BackChanged);
     }
 
+    public static bool GetUnderLights(Control control) => control.GetValue(UnderLightsProperty);
+    public static void SetUnderLights(Control control, bool value) => control.SetValue(UnderLightsProperty, value);
     public static bool GetInSplitView(StyledElement element) => element.GetValue(InSplitViewProperty);
     public static void SetInSplitView(StyledElement element, bool value) => element.SetValue(InSplitViewProperty, value);
     public static bool GetClosed(StyledElement element) => element.GetValue(ClosedProperty);

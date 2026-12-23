@@ -12,14 +12,14 @@ using static Insiyab.Avalonia.Controls.TitleBarNative;
 
 namespace Insiyab.Avalonia.Controls;
 
-/// <summary>A title bar the app draws itself on Windows and Linux, so the caption buttons follow the window's direction and sit in the app's top bar. On Linux the app turns on Avalonia's drawn decorations (<c>X11PlatformOptions.EnableDrawnDecorations</c>, experimental in Avalonia 12); without them the system's bar stays.</summary>
+/// <summary>A title bar the app draws itself on Windows and Linux, so the caption buttons follow the window's direction and sit in the app's top bar. On Linux the app turns on Avalonia's drawn decorations (<c>X11PlatformOptions.EnableDrawnDecorations</c>, experimental in Avalonia 12); without them the system's bar stays. On macOS the window's content takes the system's bar too (a full-size content view), so there is one bar: the system keeps its traffic lights at the window's top left in both directions, the drag areas under them leave them room (their themes, through <c>ShellLook.UnderLights</c>), <see cref="CaptionButtons"/> stay hidden, a drag area moves the window and a double-click on it does what the Mac's own setting says (zoom, minimise or nothing); in full screen the lights go with macOS's bar and the room with them. Written without a Mac: untested there.</summary>
 public static class TitleBar
 {
-    /// <summary>On a Window: on Windows and Linux the client area takes over the title bar (place a CaptionButtons and mark drag areas); elsewhere nothing changes.</summary>
+    /// <summary>On a Window: on Windows, Linux and macOS the client area takes over the title bar (place a CaptionButtons and mark drag areas; on macOS the system's traffic lights stay and the buttons hide); elsewhere nothing changes.</summary>
     public static readonly AttachedProperty<bool> ExtendsProperty =
         AvaloniaProperty.RegisterAttached<Window, bool>("Extends", typeof(TitleBar));
 
-    /// <summary>On any control: dragging it moves the window and a double-click maximises; focusable controls inside stay clickable. A right-click opens nothing on Windows, and the window manager's window menu on Linux.</summary>
+    /// <summary>On any control: dragging it moves the window and a double-click maximises (on macOS: what the Mac's setting says); focusable controls inside stay clickable. A right-click opens nothing on Windows and macOS, and the window manager's window menu on Linux.</summary>
     public static readonly AttachedProperty<bool> IsDragAreaProperty =
         AvaloniaProperty.RegisterAttached<Control, bool>("IsDragArea", typeof(TitleBar));
 
@@ -28,6 +28,11 @@ public static class TitleBar
         AvaloniaProperty.RegisterAttached<Control, bool>("IsSystemMenuArea", typeof(TitleBar));
 
     internal const double BandHeight = 40;
+
+    /// <summary>macOS: the box of the traffic lights from the window's top left corner (device-independent), as AppKit lays out a standard window's three buttons in its title bar, and the room a drag area under them leaves at its left end before its own padding.</summary>
+    internal static readonly Size MacLights = new(70, 28);
+
+    internal const double MacLightsRoom = 72;
 
     // Holds the role entry the library put on a focusable control inside a drag area; disposing it gives the control its own role back.
     private static readonly AttachedProperty<IDisposable?> KeptProperty =
@@ -74,11 +79,17 @@ public static class TitleBar
     public static bool GetIsSystemMenuArea(Control control) => control.GetValue(IsSystemMenuAreaProperty);
     public static void SetIsSystemMenuArea(Control control, bool value) => control.SetValue(IsSystemMenuAreaProperty, value);
 
-    /// <summary>True while the window draws its own title bar: Extends is on, the OS is Windows and Avalonia has extended it.</summary>
-    internal static bool IsActive(Window window) => GetExtends(window) && Draws && window.IsExtendedIntoWindowDecorations;
+    /// <summary>True while the window's content takes the title bar: Extends is on, the OS is Windows, Linux or macOS and Avalonia has extended it.</summary>
+    internal static bool IsActive(Window window) => GetExtends(window) && Extends && window.IsExtendedIntoWindowDecorations;
 
-    // the systems where the app draws its own title bar (Android's own Linux kernel aside: a phone has no windows)
+    /// <summary>True while the window's own caption buttons are the app's to draw (<see cref="CaptionButtons"/>): Windows and Linux; on macOS the system keeps its traffic lights.</summary>
+    internal static bool DrawsCaptions(Window window) => IsActive(window) && Draws;
+
+    // the systems where the app draws its own title bar and caption buttons (Android's own Linux kernel aside: a phone has no windows)
     private static bool Draws => Os.IsWindows || (Os.IsLinux && !Os.IsAndroid);
+
+    // the systems where the content takes the title bar: those, and macOS with its own traffic lights
+    private static bool Extends => Draws || Os.IsMacOS;
 
     static TitleBar()
     {
@@ -95,6 +106,7 @@ public static class TitleBar
                 control.PointerPressed += OnDragPressed;
                 control.PointerReleased += OnDragReleased;
             }
+            if (Os.IsMacOS) FollowLights(control, on);
             foreach (var inner in control.GetLogicalDescendants().OfType<Control>()) Keep(inner);
         });
         Control.LoadedEvent.AddClassHandler<Control>((control, _) => Keep(control));
@@ -132,7 +144,22 @@ public static class TitleBar
 
     private static void Apply(Window window, bool on)
     {
-        if (!Draws) return;
+        if (!Extends) return;
+        if (Os.IsMacOS)
+        {
+            // AppKit: a full-size content view under a see-through title bar; the traffic lights stay the system's (Avalonia.Native's SetExtendClientArea)
+            if (on)
+            {
+                window.ExtendClientAreaToDecorationsHint = true;
+                window.ExtendClientAreaTitleBarHeightHint = BandHeight;
+            }
+            else
+            {
+                window.ClearValue(Window.ExtendClientAreaToDecorationsHintProperty);
+                window.ClearValue(Window.ExtendClientAreaTitleBarHeightHintProperty);
+            }
+            return;
+        }
         if (on)
         {
             window.ExtendClientAreaToDecorationsHint = true;
@@ -200,17 +227,60 @@ public static class TitleBar
         return new RECT { Left = Math.Min(a.X, b.X), Top = Math.Min(a.Y, b.Y), Right = Math.Max(a.X, b.X), Bottom = Math.Max(a.Y, b.Y) };
     }
 
-    // Off Windows a press on a drag area moves the window through the window manager (its snapping stays), and a double-click maximises or restores it
+    // Off Windows a press on a drag area moves the window through the window manager (its snapping stays), and a double-click maximises or restores it (on macOS: what the Mac's own setting says)
     private static void OnDragPressed(object? sender, PointerPressedEventArgs e)
     {
         if (sender is not Control area || TopLevel.GetTopLevel(area) is not Window window || !IsActive(window)) return;
         if (!e.GetCurrentPoint(area).Properties.IsLeftButtonPressed || RoleAt(e.Source as Visual) != WindowDecorationsElementRole.None) return;
         if (e.ClickCount == 2)
         {
-            if (window.CanResize && window.CanMaximize) window.WindowState = window.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+            var action = Os.IsMacOS ? MacDoubleClickAction() : MacDoubleClick.Zoom;
+            if (action == MacDoubleClick.Minimize)
+            {
+                if (window.CanMinimize) window.WindowState = WindowState.Minimized;
+            }
+            else if (action == MacDoubleClick.Zoom && window.CanResize && window.CanMaximize)
+                window.WindowState = window.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
         }
         else window.BeginMoveDrag(e);
         e.Handled = true;
+    }
+
+    // the Mac's «Double-click a window's title bar to» setting, read at each double-click (zoom, its default, when it cannot be read); Avalonia's Maximized is AppKit's zoom
+    private static MacDoubleClick MacDoubleClickAction()
+    {
+        if (!OperatingSystem.IsMacOS()) return MacDoubleClick.Zoom;
+        try
+        {
+            return AppleNative.MacTitleBarDoubleClick();
+        }
+        catch (Exception)
+        {
+            return MacDoubleClick.Zoom;
+        }
+    }
+
+    // macOS: a drag area under the traffic lights is marked so its theme leaves them room; looked at after each layout pass (only while it is a drag area, only on a Mac)
+    private static void FollowLights(Control area, bool on)
+    {
+        area.LayoutUpdated -= OnMacLayout;
+        if (on) area.LayoutUpdated += OnMacLayout;
+        else area.ClearValue(ShellLook.UnderLightsProperty);
+    }
+
+    private static void OnMacLayout(object? sender, EventArgs e)
+    {
+        if (sender is not Control area) return;
+        var under = TopLevel.GetTopLevel(area) is Window window && IsActive(window) && window.WindowState != WindowState.FullScreen && UnderLights(area, window);
+        if (ShellLook.GetUnderLights(area) != under) ShellLook.SetUnderLights(area, under);
+    }
+
+    /// <summary>Whether a shown control's box (as drawn, a right-to-left one mirrored) meets the traffic lights' box at the window's top left.</summary>
+    internal static bool UnderLights(Control area, Visual window)
+    {
+        if (!area.IsEffectivelyVisible || area.TranslatePoint(default, window) is not { } a
+            || area.TranslatePoint(new Point(area.Bounds.Width, area.Bounds.Height), window) is not { } b) return false;
+        return Math.Min(a.X, b.X) < MacLights.Width && Math.Max(a.X, b.X) > 0 && Math.Min(a.Y, b.Y) < MacLights.Height && Math.Max(a.Y, b.Y) > 0;
     }
 
     // Off Windows a right-click on the bar opens the window manager's own window menu, as a system title bar's does there

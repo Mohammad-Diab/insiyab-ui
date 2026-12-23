@@ -139,6 +139,19 @@
           <Style Selector="^[(ins|ShellLook.Narrow)=True]">
             <Setter Property="Padding" Value="12,10" />
           </Style>
+          <!-- macOS: a bar under the traffic lights (at the window's left in both directions) leaves them their room at its left end; a right-to-left bar is mirrored, so its left end is its padding's right -->
+          <Style Selector="^[(ins|ShellLook.UnderLights)=True]">
+            <Setter Property="Padding" Value="88,12,16,12" />
+            <Style Selector="^[FlowDirection=RightToLeft]">
+              <Setter Property="Padding" Value="16,12,88,12" />
+            </Style>
+            <Style Selector="^[(ins|ShellLook.Narrow)=True]">
+              <Setter Property="Padding" Value="84,10,12,10" />
+              <Style Selector="^[FlowDirection=RightToLeft]">
+                <Setter Property="Padding" Value="12,10,84,10" />
+              </Style>
+            </Style>
+          </Style>
         </Style>
       </ControlTheme>
 
