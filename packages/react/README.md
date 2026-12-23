@@ -345,10 +345,10 @@ the page's direction.
 ```
 
 `Chart` draws with the chart plugin: `bar`, `hbar`, `histogram`, `line`, `area`,
-`donut`, `spark` and `radar`. `currency` writes money (compact on the axes);
+`donut`, `spark`, `radar`, `scatter` and `heatmap`. `currency` writes money (compact on the axes);
 `format(value, where)` writes anything else (`where` is `axis`, `tip`, `legend`,
 `total` or `aria`). `stack`, `max`/`min` (a radar's scale), `height`,
-`colors` (the series' colours, six at most), `center`/`centerLabel` (a donut). It is
+`colors` (the series' colours, six at most), `center`/`centerLabel` (a donut). `scatter` takes the first series along and each one after it up, a point per label; `refLine` (`diagonal`, or a value) draws a reference line. `heatmap` is a cell per label and series, as deep as its value; `min`/`max` fix its two ends. It is
 drawn again when the data changes, and let go when it unmounts.
 
 ```jsx
@@ -425,6 +425,7 @@ Some things follow from that:
 
 From the repository root, after `npm install` in this folder:
 
+<Chart type="scatter" labels={tasks} series={[planned, actual]} refLine="diagonal" />
 ```sh
 node test/run.mjs react
 ```

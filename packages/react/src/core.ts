@@ -138,6 +138,8 @@ export interface ChartDataSpec {
   stack?: boolean;
   min?: number;
   max?: number;
+  /** A scatter's reference line: `'diagonal'`, or a value on the up axis. */
+  ref?: string | number | null;
 }
 
 export interface MonthEventSpec {

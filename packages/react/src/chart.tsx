@@ -11,7 +11,7 @@ export interface ChartSeries {
 }
 
 export interface ChartProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
-  type?: 'bar' | 'hbar' | 'histogram' | 'line' | 'area' | 'donut' | 'spark' | 'radar';
+  type?: 'bar' | 'hbar' | 'histogram' | 'line' | 'area' | 'donut' | 'spark' | 'radar' | 'scatter' | 'heatmap';
   /** The categories: a bar's group, a point on the line, a slice, a radar's spoke. */
   labels: string[];
   series: ChartSeries[];
@@ -21,9 +21,11 @@ export interface ChartProps extends Omit<HTMLAttributes<HTMLElement>, 'children'
   currency?: string;
   /** Bars stacked rather than side by side. */
   stack?: boolean;
-  /** A radar's scale: its outer ring, and its centre. */
+  /** A radar's scale (its outer ring and centre), or a heatmap's two ends. */
   max?: number;
   min?: number;
+  /** A scatter's reference line: `diagonal` (the two values equal, both axes on one scale), or a value on the up axis. */
+  refLine?: 'diagonal' | number;
   /** The plot's height: `240` (pixels) or `15rem`. */
   height?: number | string;
   /** The series' colours, in order, in place of the brand and the tones. Six at most. */
@@ -36,13 +38,13 @@ export interface ChartProps extends Omit<HTMLAttributes<HTMLElement>, 'children'
 }
 
 export const Chart = forwardRef<HTMLElement, ChartProps>(function Chart(
-  { type = 'bar', labels, series, format, currency, stack, max, min, height, colors, caption, center, centerLabel, className, style, ...rest },
+  { type = 'bar', labels, series, format, currency, stack, max, min, refLine, height, colors, caption, center, centerLabel, className, style, ...rest },
   ref
 ) {
   const el = useRef<HTMLElement>(null);
   useImperativeHandle(ref, () => el.current!, []);
   const fmt = useLatest(format);
-  const key = JSON.stringify([type, labels, series, currency ?? null, !!stack, max ?? null, min ?? null, !!format, center ?? null, centerLabel ?? null]);
+  const key = JSON.stringify([type, labels, series, currency ?? null, !!stack, max ?? null, min ?? null, refLine ?? null, !!format, center ?? null, centerLabel ?? null]);
   useIsoLayoutEffect(() => {
     const fig = el.current, api = core();
     if (!fig || !api?.chart) return;
@@ -54,6 +56,7 @@ export const Chart = forwardRef<HTMLElement, ChartProps>(function Chart(
       stack: !!stack,
       max,
       min,
+      ref: refLine,
       format: format ? (v, where) => fmt.current?.(v, where) : null
     });
   }, [key]);

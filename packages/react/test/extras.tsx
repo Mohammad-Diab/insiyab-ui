@@ -325,6 +325,7 @@ function SortApp() {
 function ChartApp() {
   const [values, setValues] = useState([1200, 3400, 2100]);
   const [shown, setShown] = useState(true);
+  const [refLine, setRefLine] = useState<'diagonal' | number>('diagonal');
   return (
     <div lang="en" dir="ltr" style={{ inlineSize: '36rem' }}>
       {shown && (
@@ -351,6 +352,9 @@ function ChartApp() {
         format={(v, where) => (where === 'tip' ? v + '%' : undefined)}
         height="16rem"
       />
+      <Chart id="ch-scatter" type="scatter" labels={['a', 'b', 'c', 'd']} series={[{ name: 'Planned', values: [2, 4, 6, 8] }, { name: 'Actual', values: [3, 4, 5, 9] }]} refLine={refLine} height={200} />
+      <Chart id="ch-heat" type="heatmap" labels={['Mon', 'Tue']} series={[{ name: 'AM', values: [1, 4] }, { name: 'PM', values: [2, 8] }]} max={10} height={160} />
+      <Button id="ch-level" onClick={() => setRefLine(5)}>level</Button>
       <Button id="ch-more" onClick={() => setValues([5000, 400, 900])}>بيانات</Button>
       <Button id="ch-hide" onClick={() => setShown(false)}>إخفاء</Button>
     </div>
