@@ -15,11 +15,13 @@ import {
 } from 'react';
 import { Empty } from './feedback.js';
 import { useStrings } from './provider.js';
-import { cx, useControllable, useInsEvent, useInsId, useIsoLayoutEffect } from './util.js';
+import { cx, generatedAttr, generatedMark, useControllable, useInsEvent, useInsId, useIsoLayoutEffect } from './util.js';
 
 /* A table drawn from data, over the library's table classes. React owns everything in it: the order (the core's own sort is told no, so a server can sort), the selection (no `data-ins-select`, so the core does not keep it), the rows that open in place and the sections. What it draws is the markup the docs show, so the look, the selected row's marker and the stacked cards are the stylesheet's. */
 
 export type RowKey = string | number;
+/** A cell's tone, over its row's fill. */
+export type CellTone = 'ok' | 'warn' | 'bad' | 'info' | 'brand' | 'mute';
 
 export interface DataColumn<T> {
   /** The column's name: its sort key, and the field shown when there is no `render`. */
@@ -36,6 +38,10 @@ export interface DataColumn<T> {
   className?: string;
   /** Before each value once the rows stack as cards. The header, when it is text. */
   label?: string;
+  /** A cell's tone (`data-ins-tone`) over its row's fill; say what it means in the cell too. */
+  tone?: (row: T, index: number) => CellTone | null | undefined | false;
+  /** Content the system wrote itself: the spark first in the cell, named «توليد آلي» or by the string returned. */
+  generated?: (row: T, index: number) => boolean | string | null | undefined;
 }
 
 export interface DataSort {
@@ -219,15 +225,21 @@ function DataTableInner<T>(props: DataTableProps<T>, ref: Ref<HTMLTableElement>)
     </thead>
   );
 
-  const cell = (c: DataColumn<T>, row: T, index: number) => (
-    <td
-      key={c.key}
-      data-label={c.label ?? textOf(c.header)}
-      className={cx(c.numeric && 'ins-num', c.align && c.align !== 'start' && 'ins-text-' + c.align, c.className)}
-    >
-      {c.render ? c.render(row, index) : (row as Record<string, ReactNode>)[c.key]}
-    </td>
-  );
+  const cell = (c: DataColumn<T>, row: T, index: number) => {
+    const made = c.generated?.(row, index);
+    return (
+      <td
+        key={c.key}
+        data-label={c.label ?? textOf(c.header)}
+        className={cx(c.numeric && 'ins-num', c.align && c.align !== 'start' && 'ins-text-' + c.align, c.className)}
+        data-ins-tone={c.tone?.(row, index) || undefined}
+        data-ins-generated={generatedAttr(made)}
+      >
+        {made ? generatedMark(typeof made === 'string' ? made : s.generated, true) : null}
+        {c.render ? c.render(row, index) : (row as Record<string, ReactNode>)[c.key]}
+      </td>
+    );
+  };
 
   const line = (row: T, index: number) => {
     const key = keys[index];

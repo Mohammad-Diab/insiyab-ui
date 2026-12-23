@@ -7,8 +7,8 @@ import {
   type ReactNode,
   type TableHTMLAttributes
 } from 'react';
-import { drawLink, useInsiyab, type LinkAs } from './provider.js';
-import { cx } from './util.js';
+import { drawLink, useInsiyab, useStrings, type LinkAs } from './provider.js';
+import { cx, generatedAttr, generatedMark } from './util.js';
 
 export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
   /** The scrolling wrap around the table. On by default; off for a table that is already in one. */
@@ -68,10 +68,14 @@ export interface PillProps extends HTMLAttributes<HTMLElement> {
   dot?: boolean;
   /** `button` for a pill that filters, say. */
   as?: ElementType;
+  /** Content the system wrote itself: the spark first, named «توليد آلي» or by this string. */
+  generated?: boolean | string;
 }
-export const Pill = forwardRef<HTMLElement, PillProps>(function Pill({ tone, dot = true, as: Tag = 'span', className, children, ...rest }, ref) {
+export const Pill = forwardRef<HTMLElement, PillProps>(function Pill({ tone, dot = true, generated, as: Tag = 'span', className, children, ...rest }, ref) {
+  const s = useStrings();
   return (
-    <Tag ref={ref} className={cx('ins-pill', tone && 'ins-pill--' + tone, className)} {...rest}>
+    <Tag ref={ref} className={cx('ins-pill', tone && 'ins-pill--' + tone, className)} data-ins-generated={generatedAttr(generated)} {...rest}>
+      {generated ? generatedMark(typeof generated === 'string' ? generated : s.generated, true) : null}
       {dot && <span className="ins-pill-dot" />}
       {children}
     </Tag>
@@ -80,9 +84,36 @@ export const Pill = forwardRef<HTMLElement, PillProps>(function Pill({ tone, dot
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: 'ok' | 'warn' | 'bad' | 'info' | 'mute' | 'brand' | CategoryTone;
+  /** Content the system wrote itself: the spark first, named «توليد آلي» or by this string. */
+  generated?: boolean | string;
 }
-export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge({ tone, className, ...rest }, ref) {
-  return <span ref={ref} className={cx('ins-badge', tone && 'ins-badge--' + tone, className)} {...rest} />;
+export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge({ tone, generated, className, children, ...rest }, ref) {
+  const s = useStrings();
+  return (
+    <span ref={ref} className={cx('ins-badge', tone && 'ins-badge--' + tone, className)} data-ins-generated={generatedAttr(generated)} {...rest}>
+      {generated ? generatedMark(typeof generated === 'string' ? generated : s.generated, true) : null}
+      {children}
+    </span>
+  );
+});
+
+export interface GeneratedProps extends HTMLAttributes<HTMLElement> {
+  /** `p` by default. */
+  as?: ElementType;
+  /** The mark's words; «توليد آلي» by default. */
+  label?: string;
+}
+const ICON_HOSTS = /(^|\s)ins-(pill|badge|matrix-cell|btn|chip)(\s|$)/;
+/* Any element marked as generated content: the core's mark drawn first inside it, the spark and the words, or the spark alone where the core shows only that. */
+export const Generated = forwardRef<HTMLElement, GeneratedProps>(function Generated({ as: Tag = 'p', label, className, children, ...rest }, ref) {
+  const s = useStrings();
+  const icon = Tag === 'td' || Tag === 'th' || ICON_HOSTS.test(className ?? '');
+  return (
+    <Tag ref={ref} className={className} data-ins-generated={label ?? ''} {...rest}>
+      {generatedMark(label || s.generated, icon)}
+      {children}
+    </Tag>
+  );
 });
 
 export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {

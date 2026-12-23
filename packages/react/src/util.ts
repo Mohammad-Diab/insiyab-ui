@@ -167,6 +167,18 @@ export function newDot(on: boolean | undefined): ReactElement | null {
   return on ? createElement('span', { className: 'ins-dot', 'aria-hidden': 'true' }) : null;
 }
 
+/* `data-ins-generated`'s value: empty for the core's own words, the words given otherwise. */
+export function generatedAttr(on: boolean | string | null | undefined): string | undefined {
+  return on === true ? '' : on || undefined;
+}
+
+/* The generated-content mark the core puts first inside an element with `data-ins-generated`, drawn by React so the core finds it already there: the spark and the words, or the spark alone, named and with a tooltip. */
+export function generatedMark(label: string, icon: boolean): ReactElement {
+  return icon
+    ? createElement('span', { className: 'ins-generated ins-generated--icon', role: 'img', 'aria-label': label, 'data-ins-tip': '' })
+    : createElement('span', { className: 'ins-generated' }, label);
+}
+
 /* `--ins-ratio` as the core writes it from `data-ins-ratio`, so the box has its ratio before any script runs. */
 export function ratioStyle(ratio: string | number | undefined, style?: CSSProperties): CSSProperties | undefined {
   if (ratio === undefined) return style;
